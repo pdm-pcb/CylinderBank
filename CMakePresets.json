@@ -1,0 +1,98 @@
+{
+    "version": 6,
+    "configurePresets": [
+        {
+            "name": "base",
+            "hidden": true,
+            "generator": "Ninja",
+            "binaryDir": "${sourceDir}/build/${presetName}",
+            "cacheVariables": {
+                "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
+                "BUILD_TESTING": "ON"
+            }
+        },
+        {
+            "name": "debug",
+            "hidden": true,
+            "inherits": "base",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Debug"
+            }
+        },
+        {
+            "name": "linux-gcc",
+            "hidden": true,
+            "condition": {
+                "type": "equals",
+                "lhs": "${hostSystemName}",
+                "rhs": "Linux"
+            },
+            "cacheVariables": {
+                "CMAKE_CXX_COMPILER": "g++"
+            },
+            "vendor": {
+                "jetbrains.com/clion": {
+                    "toolchain": "GCC-x64"
+                }
+            }
+        },
+        {
+            "name": "linux-gcc-debug",
+            "displayName": "Linux GCC Debug",
+            "inherits": ["linux-gcc", "debug"]
+        },
+        {
+            "name": "windows-msvc",
+            "hidden": true,
+            "inherits": "base",
+            "condition": {
+                "type": "equals",
+                "lhs": "${hostSystemName}",
+                "rhs": "Windows"
+            },
+            "cacheVariables": {
+                "CMAKE_CXX_COMPILER": "cl"
+            },
+            "vendor": {
+                "jetbrains.com/clion": {
+                    "toolchain": "MSVC-x64"
+                }
+            }
+        },
+        {
+            "name": "windows-msvc-debug",
+            "displayName": "Windows MSVC Debug",
+            "inherits": ["windows-msvc", "debug"]
+        }
+    ],
+    "buildPresets": [
+        {
+            "name": "linux-gcc-debug-build",
+            "displayName": "Linux GCC Debug Build",
+            "configurePreset": "linux-gcc-debug"
+        },
+        {
+            "name": "windows-msvc-debug-build",
+            "displayName": "Windows MSVC Debug Build",
+            "configurePreset": "windows-msvc-debug"
+        }
+    ],
+    "testPresets": [
+        {
+            "name": "linux-gcc-debug-test",
+            "displayName": "Linux GCC Debug Test",
+            "configurePreset": "linux-gcc-debug",
+            "output": {
+                "outputOnFailure": true
+            }
+        },
+        {
+            "name": "windows-msvc-debug-test",
+            "displayName": "Windows MSVC Debug Test",
+            "configurePreset": "windows-msvc-debug",
+            "output": {
+                "outputOnFailure": true
+            }
+        }
+    ]
+}

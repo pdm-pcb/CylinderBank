@@ -1,0 +1,28 @@
+include(fetch_gtest)
+fetch_gtest()
+
+include(GoogleTest)
+
+if(CB_ENABLE_VULKAN)
+    add_executable(cylinderbank_unit_tests)
+
+    target_sources(
+            cylinderbank_unit_tests
+            PRIVATE
+            unit/api_version_tests.cpp
+    )
+
+    target_link_libraries(
+            cylinderbank_unit_tests
+            PRIVATE
+            CylinderBank::Vulkan
+            GTest::gtest_main
+    )
+
+    cb_configure_target(cylinderbank_unit_tests)
+
+    gtest_discover_tests(
+            cylinderbank_unit_tests
+            PROPERTIES LABELS "unit"
+    )
+endif()

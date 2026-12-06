@@ -1,0 +1,32 @@
+find_package(Vulkan 1.4 REQUIRED)
+
+add_library(CylinderBank_Vulkan STATIC)
+add_library(CylinderBank::Vulkan ALIAS CylinderBank_Vulkan)
+
+target_sources(
+    CylinderBank_Vulkan
+    PRIVATE
+        src/api_version.cpp
+)
+
+target_include_directories(
+    CylinderBank_Vulkan
+    PUBLIC
+        "${CMAKE_CURRENT_SOURCE_DIR}/include"
+)
+
+target_link_libraries(
+    CylinderBank_Vulkan
+    PUBLIC
+        Vulkan::Headers
+    PRIVATE
+        Vulkan::Vulkan
+)
+
+target_compile_definitions(
+    CylinderBank_Vulkan
+    PUBLIC
+        VULKAN_HPP_NO_STRUCT_CONSTRUCTORS
+)
+
+cb_configure_target(CylinderBank_Vulkan)

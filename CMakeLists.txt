@@ -1,11 +1,34 @@
-cmake_minimum_required(VERSION 3.16)
+cmake_minimum_required(VERSION 3.30)
 
 project(
     CylinderBank
-    VERSION "0.1.0"
-    DESCRIPTION "CylinderBank is a game eninge project based on the Hazel \
-                 engine YouTube series by TheCherno."
+    VERSION 0.1.0
+    LANGUAGES CXX
 )
 
-add_subdirectory(CylinderBank)
-add_subdirectory(Sandbox)
+option(CB_ENABLE_VULKAN  "Build CylinderBank Vulkan backend"             ON)
+option(CB_ENABLE_SANDBOX "Build CylinderBank sandbox application"        ON)
+option(CB_GPU_TESTS      "Enable CylinderBank Vulkan integration tests" OFF)
+
+set(CB_CXX_STANDARD 23 CACHE STRING "C++ standard")
+set_property(
+    CACHE CB_CXX_STANDARD
+    PROPERTY STRINGS 23 26
+)
+
+list(APPEND CMAKE_MODULE_PATH "${PROJECT_SOURCE_DIR}/cmake/")
+
+include(CTest)
+include(CompilerOptions)
+
+if(CB_ENABLE_VULKAN)
+    add_subdirectory(src/backends/vulkan/)
+endif()
+
+ if(CB_ENABLE_SANDBOX)
+     add_subdirectory(apps/sandbox/)
+ endif()
+
+if(BUILD_TESTING)
+    add_subdirectory(tests/)
+endif()
