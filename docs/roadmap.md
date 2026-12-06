@@ -3,7 +3,7 @@
 - [ ] Instance extension negotiation: Required/optional extensions and useful error reporting.
     | Status | Milestone Subject | Test type |
     | :--- | :--- | :--- |
-    | ❌ |Instance extension negotiation	| Unit |
+    | ✅ |Instance extension negotiation	| Unit |
     | ❌ |	Headless instance creation	| Integration |
     | ❌ |	Validation negotiation	| Unit |
     | ❌ |	Debug message collection	| Unit |
