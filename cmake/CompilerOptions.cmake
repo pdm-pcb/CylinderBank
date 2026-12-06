@@ -8,20 +8,19 @@ function(cb_configure_target target)
     )
 
     target_compile_features(
-            ${target}
-            PUBLIC
+        ${target}
+        PUBLIC
             cxx_std_${CB_CXX_STANDARD}
     )
 
-    if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+    if(CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "GNU")
         target_compile_options(
                 ${target} PRIVATE
                 -Wall
                 -Wextra
                 -Wpedantic
         )
-    elseif(CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC"
-       OR CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
+    elseif(CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC")
         target_compile_options(
             ${target} PRIVATE
             /W4

@@ -1,2 +1,7 @@
 BasedOnStyle: LLVM
 IndentWidth: 4
+BreakBeforeBraces: Allman
+NamespaceIndentation: None
+ColumnLimit: 80
+QualifierAlignment: Right
+AllowShortFunctionsOnASingleLine: None

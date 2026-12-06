@@ -44,7 +44,6 @@
         {
             "name": "windows-msvc",
             "hidden": true,
-            "inherits": "base",
             "condition": {
                 "type": "equals",
                 "lhs": "${hostSystemName}",
@@ -84,6 +83,9 @@
             "configurePreset": "linux-gcc-debug",
             "output": {
                 "outputOnFailure": true
+            },
+            "execution": {
+                "noTestsAction": "error"
             }
         },
         {
@@ -92,6 +94,9 @@
             "configurePreset": "windows-msvc-debug",
             "output": {
                 "outputOnFailure": true
+            },
+            "execution": {
+                "noTestsAction": "error"
             }
         }
     ]
