@@ -39,7 +39,7 @@ Instance::Instance() : Instance::Instance(Config { })
 { }
 
 // =============================================================================
-void Instance::_negotiate_api_version(std::uint32_t requested_version)
+void Instance::_negotiate_api_version(std::uint32_t const requested_version)
 {
     // First, establish what API versions we're working with. Vulkan 1.0
     // doesn't expose the enumerate function, hence this mess of a ternary if

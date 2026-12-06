@@ -11,6 +11,7 @@ if(CB_ENABLE_VULKAN)
         PRIVATE
             unit/api_version_tests.cpp
             unit/instance_extensions_tests.cpp
+            unit/validation_tests.cpp
     )
 
     target_link_libraries(

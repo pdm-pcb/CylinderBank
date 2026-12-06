@@ -14,7 +14,8 @@ enum class ApiVersionError : std::uint8_t
 };
 
 [[nodiscard]]
-std::expected<std::uint32_t, ApiVersionError> negotiate_api_version(std::uint32_t chosen_version);
+std::expected<std::uint32_t, ApiVersionError>
+negotiate_api_version(std::uint32_t chosen_version);
 
 } // namespace cb::vulkan
 
