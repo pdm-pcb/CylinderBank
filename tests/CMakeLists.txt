@@ -26,4 +26,29 @@ if(CB_ENABLE_VULKAN)
             cylinderbank_unit_tests
             PROPERTIES LABELS "unit"
     )
+
+    if(CB_ENABLE_GPU_TESTS)
+        add_executable(cylinderbank_integration_tests)
+
+        target_sources(
+            cylinderbank_integration_tests
+            PRIVATE
+                integration/instance_tests.cpp
+        )
+
+        target_link_libraries(
+            cylinderbank_integration_tests
+            PRIVATE
+                CylinderBank::Vulkan
+                GTest::gtest_main
+        )
+
+        cb_configure_target(cylinderbank_integration_tests)
+
+        gtest_discover_tests(
+            cylinderbank_integration_tests
+            PROPERTIES
+                LABELS "integration;vulkan"
+        )
+    endif()
 endif()

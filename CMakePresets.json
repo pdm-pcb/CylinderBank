@@ -16,7 +16,8 @@
             "hidden": true,
             "inherits": "base",
             "cacheVariables": {
-                "CMAKE_BUILD_TYPE": "Debug"
+                "CMAKE_BUILD_TYPE": "Debug",
+                "CB_ENABLE_GPU_TESTS": "ON"
             }
         },
         {

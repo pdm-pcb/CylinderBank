@@ -8,6 +8,7 @@ target_sources(
     PRIVATE
         src/api_version.cpp
         src/instance_extensions.cpp
+        src/Instance.cpp
 )
 
 target_include_directories(

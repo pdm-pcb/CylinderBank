@@ -6,9 +6,9 @@ project(
     LANGUAGES CXX
 )
 
-option(CB_ENABLE_VULKAN  "Build CylinderBank Vulkan backend"             ON)
-option(CB_ENABLE_SANDBOX "Build CylinderBank sandbox application"        ON)
-option(CB_GPU_TESTS      "Enable CylinderBank Vulkan integration tests" OFF)
+option(CB_ENABLE_VULKAN    "Build CylinderBank Vulkan backend"               ON)
+option(CB_ENABLE_SANDBOX   "Build CylinderBank sandbox application"          ON)
+option(CB_ENABLE_GPU_TESTS "Enable CylinderBank graphics integration tests" OFF)
 
 set(CB_CXX_STANDARD 23 CACHE STRING "C++ standard")
 set_property(

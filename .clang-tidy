@@ -11,7 +11,8 @@ Checks: 'bugprone-*,
          misc-static-assert,
          misc-unconventional-assign-operator,
          misc-unused-parameters,
-         modernize-*'
+         modernize-*,
+         -modernize-use-trailing-return-type'
 
 CheckOptions:
     readability-identifier-naming.NamespaceCase: lower_case
@@ -25,5 +26,6 @@ CheckOptions:
     readability-identifier-naming.VariableCase: lower_case
     readability-identifier-naming.ParameterCase: lower_case
     readability-identifier-naming.MemberCase: lower_case
+    readability-identifier-naming.PrivateMemberPrefix: '_'
     readability-identifier-naming.MacroDefinitionCase: UPPER_CASE
 ...
