@@ -7,14 +7,15 @@ if(CB_ENABLE_VULKAN)
     add_executable(cylinderbank_unit_tests)
 
     target_sources(
-            cylinderbank_unit_tests
-            PRIVATE
+        cylinderbank_unit_tests
+        PRIVATE
             unit/api_version_tests.cpp
+            unit/instance_extensions_tests.cpp
     )
 
     target_link_libraries(
-            cylinderbank_unit_tests
-            PRIVATE
+        cylinderbank_unit_tests
+        PRIVATE
             CylinderBank::Vulkan
             GTest::gtest_main
     )

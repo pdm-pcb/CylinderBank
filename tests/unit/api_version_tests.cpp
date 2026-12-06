@@ -5,10 +5,8 @@
 
 namespace {
 
-class UnsupportedApiVersionTest
-    : public ::testing::TestWithParam<std::uint32_t>
-{
-};
+class UnsupportedApiVersionTest : public ::testing::TestWithParam<std::uint32_t>
+{ };
 
 }
 
