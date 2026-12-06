@@ -1,6 +1,8 @@
 #ifndef CYLINDERBANK_VULKAN_INSTANCE_HPP
 #define CYLINDERBANK_VULKAN_INSTANCE_HPP
 
+#include "instance_extensions.hpp"
+
 #include <vulkan/vulkan_raii.hpp>
 
 namespace cb::vulkan
@@ -9,6 +11,15 @@ namespace cb::vulkan
 class Instance final
 {
 public:
+    struct Config final
+    {
+        std::string app_name { "CylinderBank Application" };
+        std::uint32_t app_version { vk::makeVersion(1, 0, 0)};
+        std::uint32_t api_version { vk::ApiVersion14 };
+        InstanceExtensions extensions { };
+    };
+
+    explicit Instance(Config const &config);
     Instance();
     ~Instance() = default;
 
@@ -17,13 +28,6 @@ public:
 
     Instance & operator=(Instance const &) = delete;
     Instance & operator=(Instance &&)      = delete;
-
-    struct Config final
-    {
-        std::string app_name;
-        std::uint32_t app_version { vk::makeVersion(1, 0, 0)};
-        std::uint32_t api_version { vk::ApiVersion14 };
-    };
 
     [[nodiscard]] auto const & native() const noexcept
     {
@@ -35,11 +39,21 @@ public:
         return _api_version;
     }
 
+    [[nodiscard]] auto enabled_extensions() const noexcept
+    {
+        return _enabled_extensions;
+    }
+
 private:
     vk::raii::Context _context;
     vk::raii::Instance _instance { nullptr };
 
     std::uint32_t _api_version { 0U };
+    std::vector<std::string> _enabled_extensions { };
+
+    void _negotiate_api_version(std::uint32_t requested_version);
+    void _negotiate_extensions(InstanceExtensions const &requested_extensions,
+                               std::vector<char const *> &extension_names);
 };
 
 } // namespace cb::vulkan
