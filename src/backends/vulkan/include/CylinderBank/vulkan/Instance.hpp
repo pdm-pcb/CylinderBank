@@ -45,7 +45,7 @@ public:
         return _api_version;
     }
 
-    [[nodiscard]] auto enabled_extensions() const noexcept
+    [[nodiscard]] auto & enabled_extensions() const noexcept
     {
         return _enabled_extensions;
     }

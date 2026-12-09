@@ -3,6 +3,7 @@
 
 #include <cstdint>
 #include <expected>
+#include <vector>
 
 namespace cb::vulkan
 {
@@ -15,7 +16,7 @@ enum class ApiVersionError : std::uint8_t
 
 [[nodiscard]]
 std::expected<std::uint32_t, ApiVersionError>
-negotiate_api_version(std::uint32_t chosen_version);
+negotiate_api_version(std::uint32_t chosen_version, std::uint32_t available_version);
 
 } // namespace cb::vulkan
 

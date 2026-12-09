@@ -21,6 +21,8 @@ list(APPEND CMAKE_MODULE_PATH "${PROJECT_SOURCE_DIR}/cmake/")
 include(CTest)
 include(CompilerOptions)
 
+find_package(Threads REQUIRED)
+
 if(CB_ENABLE_VULKAN)
     add_subdirectory(src/backends/vulkan/)
 endif()

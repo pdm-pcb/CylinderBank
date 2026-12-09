@@ -5,10 +5,49 @@
 namespace cb::vulkan
 {
 
+class ValidatedVulkanInstance : public ::testing::Test
+{
+protected:
+    std::shared_ptr<DiagCollector> _diagnostics {
+        std::make_shared<DiagCollector>()
+    };
+    std::unique_ptr<Instance> _instance;
+
+    void SetUp() override
+    {
+        Instance::Config const config {
+            .validation = ValidationMode::Required,
+            .diagnostics = _diagnostics,
+        };
+
+        _instance = std::make_unique<Instance>(config);
+    }
+
+    void TearDown() override
+    {
+        _instance.reset();
+
+        for (auto const &message : _diagnostics->snapshot())
+        {
+            EXPECT_NE(
+                message.severity,
+                vk::DebugUtilsMessageSeverityFlagBitsEXT::eError
+            ) << message.id << ": " << message.text;
+        }
+
+        EXPECT_EQ(_diagnostics->dropped_messages_count(), 0U);
+    }
+};
+
 TEST(InstanceIntegration, CreatesHeadlessInstance)
 {
     Instance const instance { };
-    EXPECT_TRUE(static_cast<bool>(*instance.native()));
+    EXPECT_TRUE(static_cast<bool>(*(instance.native())));
+}
+
+TEST_F(ValidatedVulkanInstance, CreatesHeadlessInstance)
+{
+    EXPECT_TRUE(static_cast<bool>(*(_instance->native())));
 }
 
 TEST(InstanceIntegration, NegotiatesApiVersion)
@@ -73,45 +112,31 @@ TEST(InstanceIntegration, ValidationDisabledByDefault)
     EXPECT_FALSE(instance.validation_enabled());
 }
 
-TEST(InstanceIntegration, EnablesRequiredValidation)
+TEST_F(ValidatedVulkanInstance, EnablesRequiredValidation)
 {
-    Instance::Config const config {
-        .validation = ValidationMode::Required
-    };
-
-    Instance const instance { config };
-    EXPECT_TRUE(instance.validation_enabled());
+    EXPECT_TRUE(_instance->validation_enabled());
 
     EXPECT_TRUE(std::ranges::contains(
-        instance.enabled_extensions(),
+        _instance->enabled_extensions(),
         VK_EXT_DEBUG_UTILS_EXTENSION_NAME
     ));
 }
 
-TEST(InstanceIntegration, ReceivesSubmittedDebugMessage)
+TEST_F(ValidatedVulkanInstance, ReceivesSubmittedDebugMessage)
 {
-    auto const diagnostics = std::make_shared<DiagCollector>();
-
-    Instance::Config const config {
-        .validation = ValidationMode::Required,
-        .diagnostics = diagnostics,
-    };
-
-    Instance const instance { config };
-
     vk::DebugUtilsMessengerCallbackDataEXT const msg_data {
         .pMessageIdName = "InstanceIntegration::ReceivesSubmittedDebugMessage",
         .messageIdNumber = 1U,
         .pMessage = "CB Instance integration debug warning."
     };
 
-    instance.native().submitDebugUtilsMessageEXT(
+    _instance->native().submitDebugUtilsMessageEXT(
         vk::DebugUtilsMessageSeverityFlagBitsEXT::eWarning,
         vk::DebugUtilsMessageTypeFlagBitsEXT::eGeneral,
         msg_data
     );
 
-    auto const messages = diagnostics->snapshot();
+    auto const messages = _diagnostics->snapshot();
 
     auto const found = std::ranges::find_if(
         messages,

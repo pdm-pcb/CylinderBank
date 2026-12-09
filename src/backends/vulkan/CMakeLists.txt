@@ -26,6 +26,8 @@ target_link_libraries(
         Vulkan::Headers
     PRIVATE
         Vulkan::Vulkan
+        Threads::Threads
+        ${CMAKE_DL_LIBS}
 )
 
 target_compile_definitions(

@@ -21,6 +21,7 @@ if(CB_ENABLE_VULKAN)
         PRIVATE
             CylinderBank::Vulkan
             GTest::gtest_main
+            Threads::Threads
     )
 
     cb_configure_target(cylinderbank_unit_tests)
@@ -44,6 +45,7 @@ if(CB_ENABLE_VULKAN)
             PRIVATE
                 CylinderBank::Vulkan
                 GTest::gtest_main
+                ${CMAKE_DL_LIBS}
         )
 
         cb_configure_target(cylinderbank_integration_tests)

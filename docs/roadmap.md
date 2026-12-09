@@ -6,8 +6,8 @@
     | ✅ |Instance extension negotiation	| Unit |
     | ✅ |	Headless instance creation	| Integration |
     | ✅ |	Validation negotiation	| Unit |
-    | ❌ |	Debug message collection	| Unit |
-    | ❌ |	Validation-enabled instance	| Integration |
+    | ✅ |	Debug message collection	| Unit |
+    | ✅ |	Validation-enabled instance	| Integration |
 
 
 - [ ] Physical device selection: Testable capability filtering and ranking.

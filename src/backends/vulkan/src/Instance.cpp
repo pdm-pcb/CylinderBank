@@ -18,12 +18,13 @@ Instance::Instance(Config const &config) :
     // Gather the available instance extensions
     auto const extension_props =
         _context.enumerateInstanceExtensionProperties();
-    std::vector<std::string> available_extensions;
-    available_extensions.reserve(extension_props.size());
+    std::vector<std::string> instance_extensions;
+    instance_extensions.reserve(extension_props.size());
     for (auto const &prop : extension_props)
     {
-        available_extensions.emplace_back(prop.extensionName.data());
+        instance_extensions.emplace_back(prop.extensionName.data());
     }
+
 
     // Checking for validation as a layer
     auto const available_layers = _context.enumerateInstanceLayerProperties();
@@ -38,19 +39,20 @@ Instance::Instance(Config const &config) :
 
     // Grab the validation related extensions. Some will already be captured in
     // the extension_props vector above, but some may not.
+    std::vector<std::string> validation_extensions;
     if (config.validation != ValidationMode::Disabled && validation_layer_available)
     {
         for (auto const &prop :
             _context.enumerateInstanceExtensionProperties(validation_layer_name))
         {
-            available_extensions.emplace_back(prop.extensionName.data());
+            validation_extensions.emplace_back(prop.extensionName.data());
         }
     }
 
     // Come to a final conclusion about whether we've got debug utils
     bool const debug_utils_available =
-        std::ranges::contains(available_extensions,
-                          VK_EXT_DEBUG_UTILS_EXTENSION_NAME);
+        std::ranges::contains(instance_extensions, VK_EXT_DEBUG_UTILS_EXTENSION_NAME)
+        || std::ranges::contains(validation_extensions, VK_EXT_DEBUG_UTILS_EXTENSION_NAME);
 
     auto const validation_result = negotiate_validation(
         config.validation,
@@ -82,12 +84,14 @@ Instance::Instance(Config const &config) :
 
     if (_validation_enabled)
     {
+        instance_extensions.append_range(validation_extensions);
+
         layer_names.emplace_back(validation_layer_name.c_str());
         requirements.required.emplace_back(VK_EXT_DEBUG_UTILS_EXTENSION_NAME);
     }
 
     auto const extensions = negotiate_instance_extensions(
-        available_extensions,
+        instance_extensions,
         requirements
     );
 
@@ -117,8 +121,10 @@ Instance::Instance(Config const &config) :
         extension_names.emplace_back(name.data());
     }
 
+    auto const messenger_info = make_debug_messenger_info(*_diagnostics);
+
     vk::InstanceCreateInfo const instance_create_info {
-        .pNext = nullptr,
+        .pNext = _validation_enabled ? &messenger_info : nullptr,
         .pApplicationInfo = &app_info,
         .enabledLayerCount = static_cast<uint32_t>(layer_names.size()),
         .ppEnabledLayerNames = layer_names.data(),
@@ -130,8 +136,7 @@ Instance::Instance(Config const &config) :
 
     if (_validation_enabled)
     {
-        auto const info = make_debug_messenger_info(*_diagnostics);
-        _debug_messenger = _instance.createDebugUtilsMessengerEXT(info);
+        _debug_messenger = _instance.createDebugUtilsMessengerEXT(messenger_info);
     }
 }
 
@@ -149,10 +154,8 @@ void Instance::_negotiate_api_version(std::uint32_t const requested_version)
         ? _context.enumerateInstanceVersion()
         : vk::ApiVersion10;
 
-    // Whoever wants a higher version, they can try for it
-    auto const version = std::max(available_version, requested_version);
-
-    auto const negotiated_version = negotiate_api_version(version);
+    auto const negotiated_version =
+        negotiate_api_version(requested_version, available_version);
 
     if (!negotiated_version)
     {
