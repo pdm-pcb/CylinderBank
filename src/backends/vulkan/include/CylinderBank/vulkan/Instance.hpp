@@ -1,8 +1,8 @@
 #ifndef CYLINDERBANK_VULKAN_INSTANCE_HPP
 #define CYLINDERBANK_VULKAN_INSTANCE_HPP
 
-#include "instance_extensions.hpp"
-#include "validation.hpp"
+#include "CylinderBank/vulkan/instance_extensions.hpp"
+#include "CylinderBank/vulkan/validation.hpp"
 
 #include <vulkan/vulkan_raii.hpp>
 
