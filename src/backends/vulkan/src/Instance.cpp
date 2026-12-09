@@ -10,8 +10,101 @@ namespace cb::vulkan
 Instance::Instance(Config const &config)
 {
     _negotiate_api_version(config.api_version);
-    std::vector<char const *> extension_names;
-    _negotiate_extensions(config.extensions, extension_names);
+
+    // Gather the available instance extensions
+    auto const extension_props =
+        _context.enumerateInstanceExtensionProperties();
+    std::vector<std::string> available_extensions;
+    available_extensions.reserve(extension_props.size());
+    for (auto const &prop : extension_props)
+    {
+        available_extensions.emplace_back(prop.extensionName.data());
+    }
+
+    // Checking for validation as a layer
+    auto const available_layers = _context.enumerateInstanceLayerProperties();
+    std::string const validation_layer_name { "VK_LAYER_KHRONOS_validation" };
+    bool const validation_layer_available = std::ranges::any_of(
+        available_layers,
+        [&validation_layer_name](auto const &layer)
+        {
+            return layer.layerName == validation_layer_name;
+        }
+    );
+
+    // Checking for validation as an extension
+    std::vector<std::string> validation_extensions;
+    if (config.validation_mode != ValidationMode::Disabled
+        && validation_layer_available)
+    {
+        for (auto const &prop :
+            _context.enumerateInstanceExtensionProperties(validation_layer_name))
+        {
+            validation_extensions.emplace_back(prop.extensionName.data());
+        }
+    }
+
+    // Come to a final conclusion about whether we've got debug utils
+    bool const debug_utils_available =
+        std::ranges::contains(available_extensions,
+                          VK_EXT_DEBUG_UTILS_EXTENSION_NAME)
+        || std::ranges::contains(validation_extensions,
+                             VK_EXT_DEBUG_UTILS_EXTENSION_NAME);
+
+    auto const validation_result = negotiate_validation(
+        config.validation_mode,
+        {
+            .validation_layer = validation_layer_available,
+            .debug_utils = debug_utils_available
+        }
+    );
+
+    if (!validation_result)
+    {
+        switch (validation_result.error())
+        {
+        case ValidationError::MissingValidationLayer:
+            throw std::runtime_error { "Required validation layer not available." };
+        case ValidationError::MissingDebugUtils:
+            throw std::runtime_error { "Required debug utils not available." };
+        default:
+            throw std::runtime_error { "Unknown validation negotiation failure." };
+        }
+    }
+
+    _validation_enabled = *validation_result;
+
+    // Here we're going to make a local copy of the requested extensions to make
+    // sure a request for validation includes debug utils, the layer c_str, etc
+    auto requirements = config.extensions;
+    std::vector<char const *> layer_names;
+
+    if (_validation_enabled)
+    {
+        layer_names.push_back(validation_layer_name.c_str());
+        requirements.required.emplace_back(VK_EXT_DEBUG_UTILS_EXTENSION_NAME);
+
+        available_extensions.insert(
+            validation_extensions.end(),
+            validation_extensions.begin(),
+            validation_extensions.end()
+        );
+    }
+
+    auto const extensions = negotiate_instance_extensions(
+        available_extensions,
+        requirements
+    );
+
+    if (!extensions)
+    {
+        throw std::runtime_error {
+            "Required instance extensions not available: "
+            + extensions.error().missing_extension
+        };
+    }
+
+    _enabled_extensions = *extensions;
 
     vk::ApplicationInfo const app_info {
         .pNext = nullptr,
@@ -22,11 +115,18 @@ Instance::Instance(Config const &config)
         .apiVersion = _api_version,
     };
 
+    std::vector<char const *> extension_names;
+    extension_names.reserve(_enabled_extensions.size());
+    for (auto const &name : _enabled_extensions)
+    {
+        extension_names.emplace_back(name.data());
+    }
+
     vk::InstanceCreateInfo const instance_create_info {
         .pNext = nullptr,
         .pApplicationInfo = &app_info,
-        .enabledLayerCount = 0U,
-        .ppEnabledLayerNames = nullptr,
+        .enabledLayerCount = static_cast<uint32_t>(layer_names.size()),
+        .ppEnabledLayerNames = layer_names.data(),
         .enabledExtensionCount = static_cast<uint32_t>(extension_names.size()),
         .ppEnabledExtensionNames = extension_names.data(),
     };
@@ -62,41 +162,6 @@ void Instance::_negotiate_api_version(std::uint32_t const requested_version)
     }
 
     _api_version = *negotiated_version;
-}
-
-// =============================================================================
-void Instance::_negotiate_extensions(InstanceExtensions const &requested_extensions,
-                                     std::vector<char const *> &extension_names)
-{
-    auto const props = _context.enumerateInstanceExtensionProperties();
-    std::vector<std::string> available_extensions;
-
-    for (auto const &prop : props)
-    {
-        available_extensions.emplace_back(prop.extensionName.data());
-    }
-
-    auto const extensions = negotiate_instance_extensions(
-        available_extensions,
-        requested_extensions
-    );
-
-    if (!extensions)
-    {
-        throw std::runtime_error {
-            "Required instance extensions not available: "
-            + extensions.error().missing_extension
-        };
-    }
-
-    _enabled_extensions = *extensions;
-
-    extension_names.clear();
-    extension_names.reserve(_enabled_extensions.size());
-    for (auto const &name : _enabled_extensions)
-    {
-        extension_names.emplace_back(name.data());
-    }
 }
 
 } // namespace cb::vulkan

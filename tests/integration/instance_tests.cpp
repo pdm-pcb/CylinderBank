@@ -30,7 +30,7 @@ TEST(InstanceIntegration, NegotiatesApiVersion)
 TEST(InstanceIntegration, RejectsMissingRequiredExtension)
 {
     Instance::Config const config {
-        .app_name = "CB Integration Test",
+        .app_name = "InstanceIntegration::RejectsMissingRequiredExtension",
         .extensions = {
             .required = {"VK_EXT_MAKE_BELIEVE" },
         },
@@ -42,7 +42,7 @@ TEST(InstanceIntegration, RejectsMissingRequiredExtension)
 TEST(InstanceIntegration, EnablesRequestedExtension)
 {
     Instance::Config const config {
-        .app_name = "CB Integration Test",
+        .app_name = "InstanceIntegration::EnablesRequestedExtension",
         .extensions = {
             .required = {VK_EXT_DEBUG_UTILS_EXTENSION_NAME },
         },
@@ -65,6 +65,27 @@ TEST(InstanceIntegration, SupportsParallelInstances)
     EXPECT_TRUE(static_cast<bool>(*second.native()));
 
     EXPECT_NE(*first.native(), *second.native());
+}
+
+TEST(InstanceIntegration, ValidationDisabledByDefault)
+{
+    Instance const instance;
+    EXPECT_FALSE(instance.validation_enabled());
+}
+
+TEST(InstanceIntegration, EnablesRequiredValidation)
+{
+    Instance::Config const config {
+        .validation_mode = ValidationMode::Required
+    };
+
+    Instance const instance { config };
+    EXPECT_TRUE(instance.validation_enabled());
+
+    EXPECT_TRUE(std::ranges::contains(
+        instance.enabled_extensions(),
+        VK_EXT_DEBUG_UTILS_EXTENSION_NAME
+    ));
 }
 
 } // namespace cb::vulkan

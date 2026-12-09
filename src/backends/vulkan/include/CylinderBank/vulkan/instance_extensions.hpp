@@ -15,13 +15,13 @@ struct InstanceExtensions
     std::vector<std::string> optional;
 };
 
-struct ExtensionError
+struct InstanceExtensionError
 {
     std::string missing_extension;
 };
 
 [[nodiscard]]
-std::expected<std::vector<std::string>, ExtensionError>
+std::expected<std::vector<std::string>, InstanceExtensionError>
 negotiate_instance_extensions(std::span<std::string const> available_extensions,
                               InstanceExtensions const &requested_extensions);
 

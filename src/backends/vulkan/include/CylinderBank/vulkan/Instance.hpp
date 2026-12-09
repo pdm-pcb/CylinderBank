@@ -2,6 +2,7 @@
 #define CYLINDERBANK_VULKAN_INSTANCE_HPP
 
 #include "instance_extensions.hpp"
+#include "validation.hpp"
 
 #include <vulkan/vulkan_raii.hpp>
 
@@ -17,6 +18,8 @@ public:
         std::uint32_t app_version { vk::makeVersion(1, 0, 0)};
         std::uint32_t api_version { vk::ApiVersion14 };
         InstanceExtensions extensions { };
+
+        ValidationMode validation_mode { ValidationMode::Disabled };
     };
 
     explicit Instance(Config const &config);
@@ -44,6 +47,11 @@ public:
         return _enabled_extensions;
     }
 
+    [[nodiscard]] auto validation_enabled() const noexcept
+    {
+        return _validation_enabled;
+    }
+
 private:
     vk::raii::Context _context;
     vk::raii::Instance _instance { nullptr };
@@ -51,9 +59,9 @@ private:
     std::uint32_t _api_version { 0U };
     std::vector<std::string> _enabled_extensions { };
 
+    bool _validation_enabled { false };
+
     void _negotiate_api_version(std::uint32_t requested_version);
-    void _negotiate_extensions(InstanceExtensions const &requested_extensions,
-                               std::vector<char const *> &extension_names);
 };
 
 } // namespace cb::vulkan
