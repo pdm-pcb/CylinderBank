@@ -3,6 +3,7 @@
 
 #include "CylinderBank/vulkan/instance_extensions.hpp"
 #include "CylinderBank/vulkan/validation.hpp"
+#include "CylinderBank/vulkan/DiagCollector.hpp"
 
 #include <vulkan/vulkan_raii.hpp>
 
@@ -15,11 +16,13 @@ public:
     struct Config final
     {
         std::string app_name { "CylinderBank Application" };
-        std::uint32_t app_version { vk::makeVersion(1, 0, 0)};
+        std::uint32_t app_version { vk::makeVersion(0, 0, 0)};
         std::uint32_t api_version { vk::ApiVersion14 };
         InstanceExtensions extensions { };
 
-        ValidationMode validation_mode { ValidationMode::Disabled };
+        ValidationMode validation { ValidationMode::Disabled };
+
+        std::shared_ptr<DiagCollector> diagnostics { nullptr };
     };
 
     explicit Instance(Config const &config);
@@ -53,13 +56,14 @@ public:
     }
 
 private:
-    vk::raii::Context _context;
-    vk::raii::Instance _instance { nullptr };
+    vk::raii::Context                _context         { };
+    std::shared_ptr<DiagCollector>   _diagnostics     { nullptr };
+    vk::raii::Instance               _instance        { nullptr };
+    vk::raii::DebugUtilsMessengerEXT _debug_messenger { nullptr };
 
     std::uint32_t _api_version { 0U };
-    std::vector<std::string> _enabled_extensions { };
-
     bool _validation_enabled { false };
+    std::vector<std::string> _enabled_extensions { };
 
     void _negotiate_api_version(std::uint32_t requested_version);
 };

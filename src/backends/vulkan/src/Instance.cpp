@@ -1,13 +1,17 @@
 #include "CylinderBank/vulkan/Instance.hpp"
 
 #include "CylinderBank/vulkan/api_version.hpp"
+#include "CylinderBank/vulkan/debug_messenger.hpp"
 #include "CylinderBank/vulkan/instance_extensions.hpp"
 
 namespace cb::vulkan
 {
 
 // =============================================================================
-Instance::Instance(Config const &config)
+Instance::Instance(Config const &config) :
+    _diagnostics { config.diagnostics
+                       ? config.diagnostics
+                       : std::make_shared<DiagCollector>()}
 {
     _negotiate_api_version(config.api_version);
 
@@ -32,27 +36,24 @@ Instance::Instance(Config const &config)
         }
     );
 
-    // Checking for validation as an extension
-    std::vector<std::string> validation_extensions;
-    if (config.validation_mode != ValidationMode::Disabled
-        && validation_layer_available)
+    // Grab the validation related extensions. Some will already be captured in
+    // the extension_props vector above, but some may not.
+    if (config.validation != ValidationMode::Disabled && validation_layer_available)
     {
         for (auto const &prop :
             _context.enumerateInstanceExtensionProperties(validation_layer_name))
         {
-            validation_extensions.emplace_back(prop.extensionName.data());
+            available_extensions.emplace_back(prop.extensionName.data());
         }
     }
 
     // Come to a final conclusion about whether we've got debug utils
     bool const debug_utils_available =
         std::ranges::contains(available_extensions,
-                          VK_EXT_DEBUG_UTILS_EXTENSION_NAME)
-        || std::ranges::contains(validation_extensions,
-                             VK_EXT_DEBUG_UTILS_EXTENSION_NAME);
+                          VK_EXT_DEBUG_UTILS_EXTENSION_NAME);
 
     auto const validation_result = negotiate_validation(
-        config.validation_mode,
+        config.validation,
         {
             .validation_layer = validation_layer_available,
             .debug_utils = debug_utils_available
@@ -81,14 +82,8 @@ Instance::Instance(Config const &config)
 
     if (_validation_enabled)
     {
-        layer_names.push_back(validation_layer_name.c_str());
+        layer_names.emplace_back(validation_layer_name.c_str());
         requirements.required.emplace_back(VK_EXT_DEBUG_UTILS_EXTENSION_NAME);
-
-        available_extensions.insert(
-            validation_extensions.end(),
-            validation_extensions.begin(),
-            validation_extensions.end()
-        );
     }
 
     auto const extensions = negotiate_instance_extensions(
@@ -132,6 +127,12 @@ Instance::Instance(Config const &config)
     };
 
     _instance = vk::raii::Instance(_context, instance_create_info);
+
+    if (_validation_enabled)
+    {
+        auto const info = make_debug_messenger_info(*_diagnostics);
+        _debug_messenger = _instance.createDebugUtilsMessengerEXT(info);
+    }
 }
 
 // =============================================================================

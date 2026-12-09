@@ -76,7 +76,7 @@ TEST(InstanceIntegration, ValidationDisabledByDefault)
 TEST(InstanceIntegration, EnablesRequiredValidation)
 {
     Instance::Config const config {
-        .validation_mode = ValidationMode::Required
+        .validation = ValidationMode::Required
     };
 
     Instance const instance { config };
@@ -86,6 +86,44 @@ TEST(InstanceIntegration, EnablesRequiredValidation)
         instance.enabled_extensions(),
         VK_EXT_DEBUG_UTILS_EXTENSION_NAME
     ));
+}
+
+TEST(InstanceIntegration, ReceivesSubmittedDebugMessage)
+{
+    auto const diagnostics = std::make_shared<DiagCollector>();
+
+    Instance::Config const config {
+        .validation = ValidationMode::Required,
+        .diagnostics = diagnostics,
+    };
+
+    Instance const instance { config };
+
+    vk::DebugUtilsMessengerCallbackDataEXT const msg_data {
+        .pMessageIdName = "InstanceIntegration::ReceivesSubmittedDebugMessage",
+        .messageIdNumber = 1U,
+        .pMessage = "CB Instance integration debug warning."
+    };
+
+    instance.native().submitDebugUtilsMessageEXT(
+        vk::DebugUtilsMessageSeverityFlagBitsEXT::eWarning,
+        vk::DebugUtilsMessageTypeFlagBitsEXT::eGeneral,
+        msg_data
+    );
+
+    auto const messages = diagnostics->snapshot();
+
+    auto const found = std::ranges::find_if(
+        messages,
+        [](auto const &message)
+        {
+            return message.id == "InstanceIntegration::ReceivesSubmittedDebugMessage"
+                && message.text == "CB Instance integration debug warning.";
+        }
+    );
+
+    ASSERT_NE(found, messages.end());
+    EXPECT_EQ(found->severity, vk::DebugUtilsMessageSeverityFlagBitsEXT::eWarning);
 }
 
 } // namespace cb::vulkan
