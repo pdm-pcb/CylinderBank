@@ -10,6 +10,8 @@ target_sources(
         src/instance_extensions.cpp
         src/Instance.cpp
         src/validation.cpp
+        src/DiagCollector.cpp
+        src/debug_messenger.cpp
 )
 
 target_include_directories(

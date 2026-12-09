@@ -12,6 +12,8 @@ if(CB_ENABLE_VULKAN)
             unit/api_version_tests.cpp
             unit/instance_extensions_tests.cpp
             unit/validation_tests.cpp
+            unit/diag_tests.cpp
+            unit/debug_messenger_tests.cpp
     )
 
     target_link_libraries(
