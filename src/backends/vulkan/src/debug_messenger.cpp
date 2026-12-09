@@ -5,6 +5,26 @@ namespace cb::vulkan
 {
 
 // =============================================================================
+vk::DebugUtilsMessengerCreateInfoEXT
+make_debug_messenger_info(DiagCollector &collector) noexcept
+{
+    return {
+        .messageSeverity =
+            vk::DebugUtilsMessageSeverityFlagBitsEXT::eWarning
+            | vk::DebugUtilsMessageSeverityFlagBitsEXT::eError,
+
+        .messageType =
+            vk::DebugUtilsMessageTypeFlagBitsEXT::eGeneral
+            | vk::DebugUtilsMessageTypeFlagBitsEXT::eValidation
+            | vk::DebugUtilsMessageTypeFlagBitsEXT::ePerformance,
+
+        .pfnUserCallback = &debug_messenger_callback,
+
+        .pUserData = &collector
+    };
+}
+
+// =============================================================================
 VKAPI_ATTR vk::Bool32 VKAPI_CALL debug_messenger_callback(
     vk::DebugUtilsMessageSeverityFlagBitsEXT severity,
     vk::DebugUtilsMessageTypeFlagsEXT types,

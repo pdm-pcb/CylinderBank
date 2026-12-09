@@ -101,4 +101,41 @@ TEST(DebugMessenger, CountsDroppedMessages)
     EXPECT_EQ(collector.dropped_messages_count(), 2U);
 }
 
+TEST(DebugMessenger, RequestsWarningAndErrorSeverity)
+{
+    DiagCollector collector;
+
+    auto const info = make_debug_messenger_info(collector);
+
+    auto const expected_severities =
+        vk::DebugUtilsMessageSeverityFlagBitsEXT::eWarning
+        | vk::DebugUtilsMessageSeverityFlagBitsEXT::eError;
+
+    EXPECT_EQ(info.messageSeverity, expected_severities);
+}
+
+TEST(DebugMessenger, RequestsAllMessageTypes)
+{
+    DiagCollector collector;
+
+    auto const info = make_debug_messenger_info(collector);
+
+    auto const expected_types =
+        vk::DebugUtilsMessageTypeFlagBitsEXT::eGeneral
+        | vk::DebugUtilsMessageTypeFlagBitsEXT::eValidation
+        | vk::DebugUtilsMessageTypeFlagBitsEXT::ePerformance;
+
+    EXPECT_EQ(info.messageType, expected_types);
+}
+
+TEST(DebugMessenger, ConnectsCallbackAndUserData)
+{
+    DiagCollector collector;
+    auto const info = make_debug_messenger_info(collector);
+
+    EXPECT_EQ(info.pfnUserCallback, &debug_messenger_callback);
+
+    EXPECT_EQ(info.pUserData, static_cast<void *>(&collector));
+}
+
 } // cb::vulkan

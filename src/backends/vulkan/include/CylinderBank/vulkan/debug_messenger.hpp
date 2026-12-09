@@ -6,6 +6,12 @@
 namespace cb::vulkan
 {
 
+class DiagCollector;
+
+[[nodiscard]]
+vk::DebugUtilsMessengerCreateInfoEXT
+make_debug_messenger_info(DiagCollector &collector) noexcept;
+
 VKAPI_ATTR vk::Bool32 VKAPI_CALL debug_messenger_callback(
     vk::DebugUtilsMessageSeverityFlagBitsEXT severity,
     vk::DebugUtilsMessageTypeFlagsEXT types,
