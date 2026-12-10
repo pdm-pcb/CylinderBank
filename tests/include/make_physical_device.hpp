@@ -1,0 +1,30 @@
+#ifndef CYLINDERBANK_MAKE_PHYSICAL_DEVICE_HPP
+#define CYLINDERBANK_MAKE_PHYSICAL_DEVICE_HPP
+
+#include "CylinderBank/vulkan/devices/physical_device_eval.hpp"
+
+namespace cb::vulkan
+{
+
+static PhysicalDeviceCapabilities make_physical_device()
+{
+    return {
+        .name = "Test GPU",
+        .api_version = vk::ApiVersion14,
+        .type = vk::PhysicalDeviceType::eDiscreteGpu,
+        .features = {
+            .sync2 = true,
+            .dynamic_rendering = true
+        },
+        .queue_families = {
+            {
+                .queueFlags = vk::QueueFlagBits::eGraphics,
+                .queueCount = 1U
+            }
+        }
+    };
+}
+
+} // namespace cb::vulkan
+
+#endif // CYLINDERBANK_MAKE_PHYSICAL_DEVICE_HPP

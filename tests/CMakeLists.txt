@@ -17,6 +17,7 @@ if(CB_ENABLE_VULKAN)
             unit/devices/physical_device_feature_tests.cpp
             unit/devices/device_queue_tests.cpp
             unit/devices/physical_device_eval_tests.cpp
+            unit/devices/physical_device_selection_tests.cpp
     )
 
     target_link_libraries(
@@ -25,6 +26,12 @@ if(CB_ENABLE_VULKAN)
             CylinderBank::Vulkan
             GTest::gtest_main
             Threads::Threads
+    )
+
+    target_include_directories(
+            cylinderbank_unit_tests
+            PRIVATE
+            "${CMAKE_CURRENT_SOURCE_DIR}/include"
     )
 
     cb_configure_target(cylinderbank_unit_tests)
