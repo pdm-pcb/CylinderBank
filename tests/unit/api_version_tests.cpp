@@ -21,6 +21,7 @@ TEST(ApiVersion, PreferVulkan14)
     ASSERT_TRUE(result.has_value());
     EXPECT_EQ(result.value(), vk::ApiVersion14);
 }
+
 TEST(ApiVersion, AllowVulkan13)
 {
     auto const result =
@@ -29,6 +30,7 @@ TEST(ApiVersion, AllowVulkan13)
     ASSERT_TRUE(result.has_value());
     EXPECT_EQ(result.value(), vk::ApiVersion13);
 }
+
 TEST(ApiVersion, FallbackFromVulkan14)
 {
     auto const result =
@@ -37,6 +39,7 @@ TEST(ApiVersion, FallbackFromVulkan14)
     ASSERT_TRUE(result.has_value());
     EXPECT_EQ(result.value(), vk::ApiVersion13);
 }
+
 TEST(ApiVersion, CapNewerVersionsAtVulkan14)
 {
     auto constexpr future_version =
@@ -48,6 +51,7 @@ TEST(ApiVersion, CapNewerVersionsAtVulkan14)
     ASSERT_TRUE(result.has_value());
     EXPECT_EQ(result.value(), vk::ApiVersion14);
 }
+
 TEST(ApiVersion, IgnorePatchVersion)
 {
     auto constexpr patch_version =
@@ -59,6 +63,7 @@ TEST(ApiVersion, IgnorePatchVersion)
     ASSERT_TRUE(result.has_value());
     EXPECT_EQ(result.value(), vk::ApiVersion13);
 }
+
 TEST(ApiVersion, RejectsNonzeroApiVariant)
 {
     auto constexpr variant_version =
@@ -69,6 +74,18 @@ TEST(ApiVersion, RejectsNonzeroApiVariant)
 
     ASSERT_FALSE(result.has_value());
     EXPECT_EQ(result.error(), ApiVersionError::UnsupportedVariant);
+}
+
+TEST(ApiVersion, TrimsMatchingPatchVersions)
+{
+    auto constexpr version =
+        vk::makeApiVersion(0, 1, 4, 363);
+
+    auto result =
+        negotiate_api_version(version, version);
+
+    ASSERT_TRUE(result.has_value());
+    EXPECT_EQ(*result, vk::ApiVersion14);
 }
 
 TEST_P(UnsupportedApiVersionTest, RejectUnsupportedChosenVersion)

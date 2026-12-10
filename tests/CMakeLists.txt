@@ -10,12 +10,13 @@ if(CB_ENABLE_VULKAN)
         cylinderbank_unit_tests
         PRIVATE
             unit/api_version_tests.cpp
-            unit/instance_extensions_tests.cpp
+            unit/extension_tests.cpp
             unit/validation_tests.cpp
             unit/diag_tests.cpp
             unit/debug_messenger_tests.cpp
             unit/devices/physical_device_feature_tests.cpp
             unit/devices/device_queue_tests.cpp
+            unit/devices/physical_device_eval_tests.cpp
     )
 
     target_link_libraries(

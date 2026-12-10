@@ -20,11 +20,6 @@ negotiate_api_version(std::uint32_t const chosen_version, std::uint32_t const av
         return std::unexpected(ApiVersionError::UnsupportedVersion);
     }
 
-    if (chosen_version == available_version)
-    {
-        return chosen_version;
-    }
-
     auto const trimmed_chosen = vk::makeApiVersion(
             vk::apiVersionVariant(0U),
             vk::apiVersionMajor(chosen_version),

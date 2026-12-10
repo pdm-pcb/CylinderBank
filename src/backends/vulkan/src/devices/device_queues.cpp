@@ -4,7 +4,7 @@ namespace cb::vulkan
 {
 
 [[nodiscard]]
-std::optional<std::uint32_t> select_graphics_family_queue(
+std::optional<std::uint32_t> select_graphics_queue_family(
     std::span<vk::QueueFamilyProperties const> const families)
 {
     for (std::size_t i = 0; i < families.size(); ++i)

@@ -7,7 +7,7 @@ namespace cb::vulkan
 
 TEST(DeviceQueueTests, RejectsEmptyQueueFamilies)
 {
-    auto const result = select_graphics_family_queue({});
+    auto const result = select_graphics_queue_family({});
 
     EXPECT_FALSE(result.has_value());
 }
@@ -21,7 +21,7 @@ TEST(DeviceQueueTests, SelectsGraphicsQueueFamily)
         },
     };
 
-    auto const result = select_graphics_family_queue(families);
+    auto const result = select_graphics_queue_family(families);
 
     ASSERT_TRUE(result.has_value());
     EXPECT_EQ(*result, 0U);
@@ -45,7 +45,7 @@ TEST(DeviceQueueTests, ReturnsCorrectFamilyIndex)
         },
     };
 
-    auto const result = select_graphics_family_queue(families);
+    auto const result = select_graphics_queue_family(families);
 
     ASSERT_TRUE(result.has_value());
     EXPECT_EQ(*result, 2U);
@@ -64,7 +64,7 @@ TEST(DeviceQueueTests, RejectsFamilyWithoutGraphicsQueue)
         },
     };
 
-    auto const result = select_graphics_family_queue(families);
+    auto const result = select_graphics_queue_family(families);
 
     EXPECT_FALSE(result.has_value());
 }
@@ -78,7 +78,7 @@ TEST(DeviceQueueTests, RejectsFamilyWithGraphicsButZeroQueues)
         },
     };
 
-    auto const result = select_graphics_family_queue(families);
+    auto const result = select_graphics_queue_family(families);
 
     EXPECT_FALSE(result.has_value());
 }

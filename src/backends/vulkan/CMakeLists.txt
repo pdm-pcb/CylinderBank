@@ -14,6 +14,7 @@ target_sources(
         src/debug_messenger.cpp
         src/devices/physical_device_features.cpp
         src/devices/device_queues.cpp
+        src/devices/physical_device_eval.cpp
 )
 
 target_include_directories(
