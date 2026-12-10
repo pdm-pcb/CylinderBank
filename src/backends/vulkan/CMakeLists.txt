@@ -12,6 +12,7 @@ target_sources(
         src/validation.cpp
         src/DiagCollector.cpp
         src/debug_messenger.cpp
+        src/devices/physical_device_features.cpp
 )
 
 target_include_directories(

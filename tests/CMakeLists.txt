@@ -14,6 +14,7 @@ if(CB_ENABLE_VULKAN)
             unit/validation_tests.cpp
             unit/diag_tests.cpp
             unit/debug_messenger_tests.cpp
+            unit/devices/physical_device_feature_tests.cpp
     )
 
     target_link_libraries(
@@ -28,7 +29,7 @@ if(CB_ENABLE_VULKAN)
 
     gtest_discover_tests(
             cylinderbank_unit_tests
-            PROPERTIES LABELS "unit"
+            PROPERTIES LABELS "unit;vulkan"
     )
 
     if(CB_ENABLE_GPU_TESTS)
@@ -38,6 +39,7 @@ if(CB_ENABLE_VULKAN)
             cylinderbank_integration_tests
             PRIVATE
                 integration/instance_tests.cpp
+                integration/devices/physical_device_tests.cpp
         )
 
         target_link_libraries(
@@ -46,6 +48,12 @@ if(CB_ENABLE_VULKAN)
                 CylinderBank::Vulkan
                 GTest::gtest_main
                 ${CMAKE_DL_LIBS}
+        )
+
+        target_include_directories(
+                cylinderbank_integration_tests
+                PRIVATE
+                "${CMAKE_CURRENT_SOURCE_DIR}/include"
         )
 
         cb_configure_target(cylinderbank_integration_tests)
