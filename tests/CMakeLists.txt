@@ -15,6 +15,7 @@ if(CB_ENABLE_VULKAN)
             unit/diag_tests.cpp
             unit/debug_messenger_tests.cpp
             unit/devices/physical_device_feature_tests.cpp
+            unit/devices/device_queue_tests.cpp
     )
 
     target_link_libraries(

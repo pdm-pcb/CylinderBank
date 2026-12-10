@@ -13,6 +13,7 @@ target_sources(
         src/DiagCollector.cpp
         src/debug_messenger.cpp
         src/devices/physical_device_features.cpp
+        src/devices/device_queues.cpp
 )
 
 target_include_directories(
