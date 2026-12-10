@@ -1,9 +1,9 @@
 #ifndef CYLINDERBANK_VULKAN_INSTANCE_HPP
 #define CYLINDERBANK_VULKAN_INSTANCE_HPP
 
-#include "CylinderBank/vulkan/instance_extensions.hpp"
-#include "CylinderBank/vulkan/validation.hpp"
 #include "CylinderBank/vulkan/DiagCollector.hpp"
+#include "CylinderBank/vulkan/extensions.hpp"
+#include "CylinderBank/vulkan/validation.hpp"
 
 #include <vulkan/vulkan_raii.hpp>
 
@@ -18,7 +18,7 @@ public:
         std::string app_name { "CylinderBank Application" };
         std::uint32_t app_version { vk::makeVersion(0, 0, 0)};
         std::uint32_t api_version { vk::ApiVersion14 };
-        InstanceExtensions extensions { };
+        Extensions extensions { };
 
         ValidationMode validation { ValidationMode::Disabled };
 

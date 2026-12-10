@@ -9,7 +9,8 @@ namespace cb::vulkan
 std::expected<std::uint32_t, ApiVersionError>
 negotiate_api_version(std::uint32_t const chosen_version, std::uint32_t const available_version)
 {
-    if (vk::apiVersionVariant(chosen_version) != 0U)
+    if (vk::apiVersionVariant(chosen_version) != 0U
+        || vk::apiVersionVariant(available_version) != 0U)
     {
         return std::unexpected(ApiVersionError::UnsupportedVariant);
     }
@@ -24,14 +25,21 @@ negotiate_api_version(std::uint32_t const chosen_version, std::uint32_t const av
         return chosen_version;
     }
 
-    auto const trimmed_version = vk::makeApiVersion(
+    auto const trimmed_chosen = vk::makeApiVersion(
             vk::apiVersionVariant(0U),
             vk::apiVersionMajor(chosen_version),
             vk::apiVersionMinor(chosen_version),
             vk::apiVersionPatch(0U)
+            );
+
+    auto const trimmed_available = vk::makeApiVersion(
+            vk::apiVersionVariant(0U),
+            vk::apiVersionMajor(available_version),
+            vk::apiVersionMinor(available_version),
+            vk::apiVersionPatch(0U)
     );
 
-    return std::min(trimmed_version, available_version);
+    return std::min(trimmed_chosen, trimmed_available);
 }
 
 } // namespace cb::vulkan

@@ -1,13 +1,13 @@
-#include "CylinderBank/vulkan/instance_extensions.hpp"
+#include "CylinderBank/vulkan/extensions.hpp"
 
 #include <algorithm>
 
 namespace cb::vulkan
 {
 
-std::expected<std::vector<std::string>, InstanceExtensionError>
-negotiate_instance_extensions(std::span<std::string const> available_extensions,
-                              InstanceExtensions const& requested_extensions)
+std::expected<std::vector<std::string>, ExtensionError>
+negotiate_extensions(std::span<std::string const> available_extensions,
+                     Extensions const& requested_extensions)
 {
     std::vector<std::string> enabled;
 
@@ -16,7 +16,7 @@ negotiate_instance_extensions(std::span<std::string const> available_extensions,
         if (!std::ranges::contains(available_extensions, required_extension))
         {
             return std::unexpected(
-                InstanceExtensionError { .missing_extension = required_extension }
+                ExtensionError { .missing_extension = required_extension }
             );
         }
 

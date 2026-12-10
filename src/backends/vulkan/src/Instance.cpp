@@ -2,7 +2,7 @@
 
 #include "CylinderBank/vulkan/api_version.hpp"
 #include "CylinderBank/vulkan/debug_messenger.hpp"
-#include "CylinderBank/vulkan/instance_extensions.hpp"
+#include "CylinderBank/vulkan/extensions.hpp"
 
 namespace cb::vulkan
 {
@@ -90,7 +90,7 @@ Instance::Instance(Config const &config) :
         requirements.required.emplace_back(VK_EXT_DEBUG_UTILS_EXTENSION_NAME);
     }
 
-    auto const extensions = negotiate_instance_extensions(
+    auto const extensions = negotiate_extensions(
         instance_extensions,
         requirements
     );
