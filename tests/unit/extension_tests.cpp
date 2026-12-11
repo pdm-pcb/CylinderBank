@@ -1,7 +1,7 @@
 #include <gtest/gtest.h>
 #include <vulkan/vulkan_raii.hpp>
 
-#include "CylinderBank/vulkan/extensions.hpp"
+#include "CylinderBank/vulkan/RequestedExtensions.hpp"
 
 namespace cb::vulkan
 {
@@ -16,7 +16,7 @@ TEST(VulkanInstanceExtensions, NoRequirementsSucceeds)
 TEST(InstanceExtensions, RequiredExtensionsSucceeds)
 {
     std::vector<std::string> const available { "VK_EXT_A" };
-    Extensions const extensions {
+    RequestedExtensions const extensions {
         .required = { "VK_EXT_A" },
     };
 
@@ -29,7 +29,7 @@ TEST(InstanceExtensions, RequiredExtensionsSucceeds)
 TEST(InstanceExtensions, RejectsMissingRequiredExtensions)
 {
     std::vector<std::string> const available { "VK_EXT_A" };
-    Extensions const extensions {
+    RequestedExtensions const extensions {
         .required = {
             "VK_EXT_A",
             "VK_EXT_B" ,
@@ -50,7 +50,7 @@ TEST(InstanceExtensions, EnablesAvailableOptionalExtensions)
         "VK_EXT_B",
     };
 
-    Extensions const extensions {
+    RequestedExtensions const extensions {
         .required = { "VK_EXT_A" },
         .optional = { "VK_EXT_B" },
     };
@@ -72,7 +72,7 @@ TEST(InstanceExtensions, IgnoresMissingOptionalExtensions)
         "VK_EXT_A",
     };
 
-    Extensions const extensions {
+    RequestedExtensions const extensions {
         .required = { "VK_EXT_A" },
         .optional = { "VK_EXT_B" },
     };
@@ -89,7 +89,7 @@ TEST(InstanceExtensions, DeduplicateRequests)
         "VK_EXT_B",
     };
 
-    Extensions const extensions {
+    RequestedExtensions const extensions {
         .required = {
             "VK_EXT_A",
             "VK_EXT_A",
@@ -120,7 +120,7 @@ TEST(InstanceExtensions, PreservesExtensionRequestOrder)
         "VK_EXT_C",
     };
 
-    Extensions const extensions {
+    RequestedExtensions const extensions {
         .required = {
             "VK_EXT_B",
             "VK_EXT_A",

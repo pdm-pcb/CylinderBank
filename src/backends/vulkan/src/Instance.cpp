@@ -1,8 +1,8 @@
 #include "CylinderBank/vulkan/Instance.hpp"
 
+#include "CylinderBank/vulkan/RequestedExtensions.hpp"
 #include "CylinderBank/vulkan/api_version.hpp"
 #include "CylinderBank/vulkan/debug_messenger.hpp"
-#include "CylinderBank/vulkan/extensions.hpp"
 
 namespace cb::vulkan
 {

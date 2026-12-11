@@ -68,7 +68,7 @@ PhysicalDeviceCapabilities discover_capabilities(
 
 // =============================================================================
 PhysicalDevice::PhysicalDevice(Instance const &instance,
-                               PhysicalDeviceRequirements const &requirements)
+                               PhysicalDeviceRequests const &requirements)
 {
     auto devices = instance.native().enumeratePhysicalDevices();
     std::vector<PhysicalDeviceCapabilities> capabilities;

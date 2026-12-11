@@ -17,7 +17,7 @@ struct PhysicalDeviceSelection final
 [[nodiscard]]
 std::optional<PhysicalDeviceSelection> select_physical_device(
     std::span<PhysicalDeviceCapabilities const> devices,
-    PhysicalDeviceRequirements const &requirements,
+    PhysicalDeviceRequests const &requirements,
     std::uint32_t instance_api_version
 );
 

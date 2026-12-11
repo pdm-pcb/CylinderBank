@@ -15,12 +15,12 @@ class PhysicalDevice final
 public:
     explicit PhysicalDevice(
         Instance const &instance,
-        PhysicalDeviceRequirements const &requirements = { }
+        PhysicalDeviceRequests const &requirements = { }
     );
 
     explicit PhysicalDevice(
         Instance const &&,
-        PhysicalDeviceRequirements const & = { }
+        PhysicalDeviceRequests const & = { }
     ) = delete;
 
     ~PhysicalDevice() = default;

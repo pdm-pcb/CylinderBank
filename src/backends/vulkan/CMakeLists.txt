@@ -7,7 +7,7 @@ target_sources(
     CylinderBank_Vulkan
     PRIVATE
         src/api_version.cpp
-        src/extensions.cpp
+        src/RequestedExtensions.cpp
         src/Instance.cpp
         src/validation.cpp
         src/DiagCollector.cpp

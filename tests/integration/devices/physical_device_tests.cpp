@@ -77,7 +77,7 @@ TEST_F(ValidatedVulkanInstance, SelectsRequiredFeatures)
 
 TEST_F(ValidatedVulkanInstance, NegotiatesOptionalFeatures)
 {
-    PhysicalDeviceRequirements requirements;
+    PhysicalDeviceRequests requirements;
     requirements.features.optional = {
         .fill_mode_nonsolid = true,
         .sampler_anisotropy = true,

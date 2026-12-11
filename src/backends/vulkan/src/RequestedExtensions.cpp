@@ -1,4 +1,4 @@
-#include "CylinderBank/vulkan/extensions.hpp"
+#include "CylinderBank/vulkan/RequestedExtensions.hpp"
 
 #include <algorithm>
 
@@ -7,7 +7,7 @@ namespace cb::vulkan
 
 std::expected<std::vector<std::string>, ExtensionError>
 negotiate_extensions(std::span<std::string const> available_extensions,
-                     Extensions const& requested_extensions)
+                     RequestedExtensions const& requested_extensions)
 {
     std::vector<std::string> enabled;
 

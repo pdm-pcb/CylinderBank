@@ -9,7 +9,7 @@
 namespace cb::vulkan
 {
 
-struct Extensions
+struct RequestedExtensions
 {
     std::vector<std::string> required;
     std::vector<std::string> optional;
@@ -23,7 +23,7 @@ struct ExtensionError
 [[nodiscard]]
 std::expected<std::vector<std::string>, ExtensionError>
 negotiate_extensions(std::span<std::string const> available_extensions,
-                     Extensions const &requested_extensions);
+                     RequestedExtensions const &requested_extensions);
 
 } // namespace cb::vulkan
 

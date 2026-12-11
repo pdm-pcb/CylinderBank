@@ -112,7 +112,7 @@ TEST(PhysicalDeviceEvalTests, EnablesOptionalFeatures)
     auto device = make_physical_device();
     device.features.sampler_anisotropy = true;
 
-    PhysicalDeviceRequirements const requirements {
+    PhysicalDeviceRequests const requirements {
         .features = {
             .required = { },
             .optional = { .sampler_anisotropy = true },
@@ -133,7 +133,7 @@ TEST(PhsyicalDeviceEvalTests, RejectsMissingRequiredExtensions)
 {
     auto const device = make_physical_device();
 
-    PhysicalDeviceRequirements const requirements {
+    PhysicalDeviceRequests const requirements {
         .extensions = {
             .required = { "VK_EXT_A" },
         },
@@ -154,7 +154,7 @@ TEST(PhysicalDeviceEvalTests, EnablesAvailableExtensions)
     auto device = make_physical_device();
     device.extensions = { "VK_EXT_A", "VK_EXT_B" };
 
-    PhysicalDeviceRequirements const requirements {
+    PhysicalDeviceRequests const requirements {
         .extensions = {
             .required = { "VK_EXT_A" },
             .optional = { "VK_EXT_B" },
@@ -176,7 +176,7 @@ TEST(PhysicalDeviceEvalTests, SkipsUnavailableOptionalExtensions)
     auto device = make_physical_device();
     device.extensions = { "VK_EXT_A" };
 
-    PhysicalDeviceRequirements const requirements {
+    PhysicalDeviceRequests const requirements {
         .extensions = {
             .required = { "VK_EXT_A" },
             .optional = { "VK_EXT_B" },

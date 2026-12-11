@@ -3,8 +3,8 @@
 
 #include <vulkan/vulkan_raii.hpp>
 
+#include "CylinderBank/vulkan/RequestedExtensions.hpp"
 #include "CylinderBank/vulkan/devices/physical_device_features.hpp"
-#include "CylinderBank/vulkan/extensions.hpp"
 
 namespace cb::vulkan
 {
@@ -22,10 +22,10 @@ struct PhysicalDeviceCapabilities final
     std::vector<std::string> extensions;
 };
 
-struct PhysicalDeviceRequirements final
+struct PhysicalDeviceRequests final
 {
     PhysicalDeviceRequestedFeatures features;
-    Extensions extensions;
+    RequestedExtensions extensions;
 };
 
 struct PhysicalDevicePlan final
@@ -48,7 +48,7 @@ enum class PhysicalDeviceRejection : std::uint8_t
 [[nodiscard]]
 std::expected<PhysicalDevicePlan, PhysicalDeviceRejection>
 evaluate_physical_device(PhysicalDeviceCapabilities const &capabilities,
-                         PhysicalDeviceRequirements const &requirements,
+                         PhysicalDeviceRequests const &requests,
                          std::uint32_t instance_api_version);
 
 } // namespace cb::vulkan

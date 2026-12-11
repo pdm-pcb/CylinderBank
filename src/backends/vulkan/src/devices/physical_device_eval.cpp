@@ -9,7 +9,7 @@ namespace cb::vulkan
 [[nodiscard]]
 std::expected<PhysicalDevicePlan, PhysicalDeviceRejection>
 evaluate_physical_device(PhysicalDeviceCapabilities const &capabilities,
-                         PhysicalDeviceRequirements const &requirements,
+                         PhysicalDeviceRequests const &requests,
                          std::uint32_t const instance_api_version)
 {
     auto const version = negotiate_api_version(
@@ -32,7 +32,7 @@ evaluate_physical_device(PhysicalDeviceCapabilities const &capabilities,
 
     auto const features = negotiate_physical_device_features(
         capabilities.features,
-        requirements.features
+        requests.features
     );
 
     if (!features)
@@ -42,7 +42,7 @@ evaluate_physical_device(PhysicalDeviceCapabilities const &capabilities,
 
     auto const extensions = negotiate_extensions(
         capabilities.extensions,
-        requirements.extensions
+        requests.extensions
     );
 
     if (!extensions)
