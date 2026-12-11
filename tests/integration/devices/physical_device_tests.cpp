@@ -1,4 +1,5 @@
 #include "fixtures/ValidatedVulkanInstance.hpp"
+#include "mock_physical_device.hpp"
 
 #include "CylinderBank/vulkan/devices/PhysicalDevice.hpp"
 
@@ -84,27 +85,6 @@ TEST_F(ValidatedVulkanInstance, NegotiatesOptionalFeatures)
     };
 
     PhysicalDevice const device { *_instance, requests };
-
-    auto const supported = device.native().getFeatures();
-    auto const &enabled = device.plan().features;
-
-    EXPECT_EQ(enabled.fill_mode_nonsolid,
-              supported.fillModeNonSolid == vk::True);
-
-    EXPECT_EQ(enabled.sampler_anisotropy,
-              supported.samplerAnisotropy == vk::True);
-}
-
-TEST_F(ValidatedVulkanInstance, RealInstanceNegotiatesOptionalFeatures)
-{
-    PhysicalDeviceRequests requests;
-    requests.features.optional = {
-        .fill_mode_nonsolid = true,
-        .sampler_anisotropy = true,
-    };
-
-    PhysicalDevice const device { *_instance, requests };
-    ASSERT_TRUE(static_cast<bool>(*device.native()));
 
     auto const supported = device.native().getFeatures();
     auto const &enabled = device.plan().features;

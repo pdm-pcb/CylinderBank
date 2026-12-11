@@ -1,13 +1,13 @@
 #include <gtest/gtest.h>
 
-#include "make_physical_device.hpp"
+#include "mock_physical_device.hpp"
 
 namespace cb::vulkan
 {
 
 TEST(PhysicalDeviceEvalTests, AcceptsSuitableDevice)
 {
-    auto const device = make_physical_device();
+    auto const device = mock_physical_device();
     auto const result = evaluate_physical_device(
         device,
 { },
@@ -20,7 +20,7 @@ TEST(PhysicalDeviceEvalTests, AcceptsSuitableDevice)
 
 TEST(PhysicalDeviceEvalTests, LimitsDeviceToInstanceVersion)
 {
-    auto const device = make_physical_device();
+    auto const device = mock_physical_device();
     auto const result = evaluate_physical_device(
         device,
 { },
@@ -33,7 +33,7 @@ TEST(PhysicalDeviceEvalTests, LimitsDeviceToInstanceVersion)
 
 TEST(PhsyicalDeviceEvalTests, RejectsOldCards)
 {
-    auto device = make_physical_device();
+    auto device = mock_physical_device();
     device.api_version = vk::ApiVersion12;
 
     auto const result = evaluate_physical_device(
@@ -51,7 +51,7 @@ TEST(PhsyicalDeviceEvalTests, RejectsOldCards)
 
 TEST(PhysicalDeviceEvalTests, RejectsMissingGraphicsQueue)
 {
-    auto device = make_physical_device();
+    auto device = mock_physical_device();
     device.queue_families[0].queueFlags = vk::QueueFlagBits::eCompute;
 
     auto const result = evaluate_physical_device(
@@ -66,7 +66,7 @@ TEST(PhysicalDeviceEvalTests, RejectsMissingGraphicsQueue)
 
 TEST(PhysicalDeviceEvalTests, AcceptsNonzeroGraphicsQueueFamilyIndex)
 {
-    auto device = make_physical_device();
+    auto device = mock_physical_device();
     device.queue_families = {
         {
             .queueFlags = vk::QueueFlagBits::eCompute,
@@ -94,7 +94,7 @@ TEST(PhysicalDeviceEvalTests, AcceptsNonzeroGraphicsQueueFamilyIndex)
 
 TEST(PhysicalDeviceEvalTests, RejectsMissingRequiredFeatures)
 {
-    auto device = make_physical_device();
+    auto device = mock_physical_device();
     device.features.dynamic_rendering = false;
 
     auto const result = evaluate_physical_device(
@@ -103,13 +103,13 @@ TEST(PhysicalDeviceEvalTests, RejectsMissingRequiredFeatures)
         vk::ApiVersion14
     );
 
-    EXPECT_FALSE(result.has_value());
+    ASSERT_FALSE(result.has_value());
     EXPECT_EQ(result.error(), PhysicalDeviceRejection::MissingRequiredFeature);
 }
 
 TEST(PhysicalDeviceEvalTests, EnablesOptionalFeatures)
 {
-    auto device = make_physical_device();
+    auto device = mock_physical_device();
     device.features.sampler_anisotropy = true;
 
     PhysicalDeviceRequests const requirements {
@@ -131,7 +131,7 @@ TEST(PhysicalDeviceEvalTests, EnablesOptionalFeatures)
 
 TEST(PhsyicalDeviceEvalTests, RejectsMissingRequiredExtensions)
 {
-    auto const device = make_physical_device();
+    auto const device = mock_physical_device();
 
     PhysicalDeviceRequests const requirements {
         .extensions = {
@@ -151,7 +151,7 @@ TEST(PhsyicalDeviceEvalTests, RejectsMissingRequiredExtensions)
 
 TEST(PhysicalDeviceEvalTests, EnablesAvailableExtensions)
 {
-    auto device = make_physical_device();
+    auto device = mock_physical_device();
     device.extensions = { "VK_EXT_A", "VK_EXT_B" };
 
     PhysicalDeviceRequests const requirements {
@@ -173,7 +173,7 @@ TEST(PhysicalDeviceEvalTests, EnablesAvailableExtensions)
 
 TEST(PhysicalDeviceEvalTests, SkipsUnavailableOptionalExtensions)
 {
-    auto device = make_physical_device();
+    auto device = mock_physical_device();
     device.extensions = { "VK_EXT_A" };
 
     PhysicalDeviceRequests const requirements {

@@ -73,6 +73,7 @@ if(CB_ENABLE_VULKAN)
             cylinderbank_integration_tests
             PROPERTIES
                 LABELS "integration;vulkan"
+                TIMEOUT 300
         )
     endif()
 endif()

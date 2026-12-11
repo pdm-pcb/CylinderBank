@@ -24,7 +24,7 @@ namespace cb::vulkan
 [[nodiscard]]
 std::optional<PhysicalDeviceSelection> select_physical_device(
     std::span<PhysicalDeviceCapabilities const> const devices,
-    PhysicalDeviceRequests const &requirements,
+    PhysicalDeviceRequests const &requests,
     std::uint32_t const instance_api_version)
 {
     std::optional<PhysicalDeviceSelection> best;
@@ -34,7 +34,7 @@ std::optional<PhysicalDeviceSelection> select_physical_device(
     {
         auto plan = evaluate_physical_device(
             devices[i],
-            requirements,
+            requests,
             instance_api_version
         );
 

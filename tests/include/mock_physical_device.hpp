@@ -1,12 +1,12 @@
-#ifndef CYLINDERBANK_MAKE_PHYSICAL_DEVICE_HPP
-#define CYLINDERBANK_MAKE_PHYSICAL_DEVICE_HPP
+#ifndef CYLINDERBANK_MOCK_PHYSICAL_DEVICE_HPP
+#define CYLINDERBANK_MOCK_PHYSICAL_DEVICE_HPP
 
 #include "CylinderBank/vulkan/devices/physical_device_eval.hpp"
 
 namespace cb::vulkan
 {
 
-static PhysicalDeviceCapabilities make_physical_device()
+static PhysicalDeviceCapabilities mock_physical_device()
 {
     return {
         .name = "Test GPU",
@@ -27,4 +27,4 @@ static PhysicalDeviceCapabilities make_physical_device()
 
 } // namespace cb::vulkan
 
-#endif // CYLINDERBANK_MAKE_PHYSICAL_DEVICE_HPP
+#endif // CYLINDERBANK_MOCK_PHYSICAL_DEVICE_HPP

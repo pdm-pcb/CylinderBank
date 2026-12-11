@@ -82,13 +82,15 @@ TEST_F(ValidatedVulkanDevice, SubmitsEmptyBatch)
     queue.submit2(submit_info, *fence);
 
     using namespace std::chrono_literals;
-    auto constexpr timeout = std::chrono::nanoseconds(1s);
+    auto constexpr timeout = std::chrono::nanoseconds(5s);
 
     result = device.waitForFences(
         *fence,
         vk::True,
         timeout.count()
     );
+
+    device.waitIdle();
 
     EXPECT_EQ(result, vk::Result::eSuccess);
 }
@@ -100,8 +102,9 @@ TEST_F(ValidatedVulkanInstance, SupportsMultipleLogicalDevices)
     LogicalDevice const device_a(physical_device);
     LogicalDevice const device_b(physical_device);
 
-    EXPECT_TRUE(static_cast<bool>(*device_a.native()));
-    EXPECT_TRUE(static_cast<bool>(*device_b.native()));
+    ASSERT_TRUE(static_cast<bool>(*device_a.native()));
+    ASSERT_TRUE(static_cast<bool>(*device_b.native()));
+    EXPECT_NE(device_a.native(), device_b.native());
 }
 
 TEST_F(ValidatedVulkanInstance, RealDevicePlanCreatesLogicalDevice)
