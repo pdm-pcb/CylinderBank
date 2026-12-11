@@ -107,11 +107,6 @@ TEST(PhysicalDeviceEvalTests, RejectsMissingRequiredFeatures)
     EXPECT_EQ(result.error(), PhysicalDeviceRejection::MissingRequiredFeature);
 }
 
-TEST(PhysicalDeviceEvalTests, EnablesRequiredFeaturesEvenWhenDisabled)
-{
-    auto device = make_physical_device();
-}
-
 TEST(PhysicalDeviceEvalTests, EnablesOptionalFeatures)
 {
     auto device = make_physical_device();
