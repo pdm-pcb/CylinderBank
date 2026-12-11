@@ -23,10 +23,15 @@ Validate primary platforms continuously and secondary platforms at relevant mile
 
 ## M1 — Vulkan foundation
 
-- [ ] Instance, validation, physical device, logical device, and queue initialization
-- [ ] Window surface, swapchain, resizing, and presentation
-- [ ] Command recording, synchronization2, dynamic rendering, and frame lifetimes
-- [ ] Shader compilation, graphics pipelines, and triangle rendering
+- [x] Instance, validation, physical device, logical device, and queues
+- [x] Command pools, command buffers, submission, and fences
+- [ ] VMA, buffer allocation, memory mapping, and transfers
+- [ ] Images, image views, layouts, transitions, and pipeline barriers
+- [ ] Shader compilation, graphics pipelines, and dynamic rendering
+- [ ] Offscreen rendering and readback
+- [ ] Window surfaces, swapchains, and presentation
+- [ ] Semaphores, frames in flight, and swapchain recreation
+- [ ] Hello, Triangle
 - [ ] Clean build instructions and basic Windows/Linux CI
 
 **Exit:** Render a triangle in a resizable window on both primary platforms, with passing tests and no unexpected validation errors.
