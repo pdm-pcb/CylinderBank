@@ -304,4 +304,49 @@ TEST_F(ValidatedVulkanDevice, ResetsAndReusesAllAllocatedCommandBuffers)
     EXPECT_EQ(result, vk::Result::eSuccess);
 }
 
+TEST_F(ValidatedVulkanDevice, ResetDoesNotAffectOtherPools)
+{
+    CommandPool pool_a {
+        *_logical_device,
+        _logical_device->graphics_queue_family_index()
+    };
+
+    CommandPool pool_b {
+        *_logical_device,
+        _logical_device->graphics_queue_family_index()
+    };
+
+    ASSERT_NE(*pool_a.native(), *pool_b.native());
+
+    auto const buffers_a = pool_a.allocate_primary();
+    ASSERT_EQ(buffers_a.size(), 1U);
+    auto const &buffer_a = buffers_a.front();
+
+    auto const buffers_b = pool_b.allocate_primary();
+    ASSERT_EQ(buffers_b.size(), 1U);
+    auto const &buffer_b = buffers_b.front();
+
+    buffer_a.begin(
+        vk::CommandBufferBeginInfo {
+            .flags = vk::CommandBufferUsageFlagBits::eOneTimeSubmit,
+        }
+    );
+    buffer_a.end();
+
+    buffer_b.begin(
+        vk::CommandBufferBeginInfo {
+            .flags = vk::CommandBufferUsageFlagBits::eOneTimeSubmit,
+        }
+    );
+    buffer_b.end();
+
+    auto result = submit_and_wait(*_logical_device, buffer_a);
+    ASSERT_EQ(result, vk::Result::eSuccess);
+
+    pool_a.reset();
+
+    result = submit_and_wait(*_logical_device, buffer_b);
+    EXPECT_EQ(result, vk::Result::eSuccess);
+}
+
 } // namespace cb::vulkan
