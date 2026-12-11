@@ -6,7 +6,7 @@ namespace cb::vulkan
 {
 
 [[nodiscard]]
-DeviceFeatureChain make_device_feature_chain(PhysicalDeviceFeatures const &features)
+DeviceFeatureChain make_device_feature_chain(PhysicalDeviceFeatureConfig const &features)
 {
     DeviceFeatureChain chain;
 

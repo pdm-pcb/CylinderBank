@@ -8,7 +8,7 @@
 namespace cb::vulkan
 {
 
-enum class PhysicalDeviceFeature : uint8_t
+enum class PhysicalDeviceFeatureError : uint8_t
 {
     FillModeNonSolid,
     SamplerAnisotropy,
@@ -16,27 +16,33 @@ enum class PhysicalDeviceFeature : uint8_t
     DynamicRendering,
 };
 
-struct PhysicalDeviceFeatures final
+struct PhysicalDeviceFeatureConfig final
 {
     bool fill_mode_nonsolid { false };
     bool sampler_anisotropy { false };
     bool sync2              { false };
     bool dynamic_rendering  { false };
 
-    bool operator==(PhysicalDeviceFeatures const& other) const = default;
+    bool operator==(PhysicalDeviceFeatureConfig const& other) const = default;
 };
 
-struct PhysicalDeviceFeatureRequirements final
+struct PhysicalDeviceConfigurableFeatures final
 {
-    PhysicalDeviceFeatures required;
-    PhysicalDeviceFeatures optional;
+    bool fill_mode_nonsolid { false };
+    bool sampler_anisotropy { false };
+};
+
+struct PhysicalDeviceRequestedFeatures final
+{
+    PhysicalDeviceConfigurableFeatures required;
+    PhysicalDeviceConfigurableFeatures optional;
 };
 
 [[nodiscard]]
-std::expected<PhysicalDeviceFeatures, PhysicalDeviceFeature>
+std::expected<PhysicalDeviceFeatureConfig, PhysicalDeviceFeatureError>
 negotiate_physical_device_features(
-    PhysicalDeviceFeatures const &available,
-    PhysicalDeviceFeatureRequirements const &requirements
+    PhysicalDeviceFeatureConfig const &available,
+    PhysicalDeviceRequestedFeatures const &requested
 );
 
 } // namespace cb::vulkan

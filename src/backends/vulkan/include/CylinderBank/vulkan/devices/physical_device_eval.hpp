@@ -16,7 +16,7 @@ struct PhysicalDeviceCapabilities final
     std::uint32_t api_version {};
     vk::PhysicalDeviceType type { vk::PhysicalDeviceType::eOther };
 
-    PhysicalDeviceFeatures features;
+    PhysicalDeviceFeatureConfig features;
 
     std::vector<vk::QueueFamilyProperties> queue_families;
     std::vector<std::string> extensions;
@@ -24,13 +24,7 @@ struct PhysicalDeviceCapabilities final
 
 struct PhysicalDeviceRequirements final
 {
-    PhysicalDeviceFeatureRequirements features {
-        .required = {
-            .sync2 = true,
-            .dynamic_rendering = true
-        }
-    };
-
+    PhysicalDeviceRequestedFeatures features;
     Extensions extensions;
 };
 
@@ -39,7 +33,7 @@ struct PhysicalDevicePlan final
     std::uint32_t api_version {};
     std::uint32_t graphics_queue_family_index {};
 
-    PhysicalDeviceFeatures features;
+    PhysicalDeviceFeatureConfig features;
     std::vector<std::string> extensions;
 };
 

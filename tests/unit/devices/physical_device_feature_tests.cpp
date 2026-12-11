@@ -5,13 +5,53 @@
 namespace cb::vulkan
 {
 
-TEST(PhysicalDeviceFeatureTests, DoesNotSelectUnrequestedFeatures)
+PhysicalDeviceFeatureConfig constexpr all_available {
+    .fill_mode_nonsolid = true,
+    .sampler_anisotropy = true,
+    .sync2              = true,
+    .dynamic_rendering  = true,
+};
+
+TEST(PhysicalDeviceFeatureTests, DoesNotSelectUnrequestedOptionalFeatures)
 {
-    PhysicalDeviceFeatures const available {
-        .fill_mode_nonsolid = true,
-        .sampler_anisotropy = true,
-        .sync2              = true,
-        .dynamic_rendering  = true,
+    auto const result = negotiate_physical_device_features(
+        all_available,
+        { }
+    );
+
+    ASSERT_TRUE(result.has_value());
+    EXPECT_EQ(result->fill_mode_nonsolid, false);
+    EXPECT_EQ(result->sampler_anisotropy, false);
+    EXPECT_EQ(result->sync2,              true);
+    EXPECT_EQ(result->dynamic_rendering,  true);
+}
+
+TEST(PhysicalDeviceFeatureTests, SelectsRequiredFeatures)
+{
+    PhysicalDeviceFeatureConfig const available {
+        .sync2 = true,
+        .dynamic_rendering = true,
+    };
+
+    PhysicalDeviceRequestedFeatures const requested { };
+
+    auto const result = negotiate_physical_device_features(
+        available,
+        requested
+    );
+
+    ASSERT_TRUE(result.has_value());
+    EXPECT_EQ(result->fill_mode_nonsolid, false);
+    EXPECT_EQ(result->sampler_anisotropy, false);
+    EXPECT_EQ(result->sync2,              true);
+    EXPECT_EQ(result->dynamic_rendering,  true);
+}
+
+TEST(PhysicalDeviceFeatureTests, RejectMissingRequiredSync2)
+{
+    PhysicalDeviceFeatureConfig const available {
+        .sync2 = false,
+        .dynamic_rendering = true,
     };
 
     auto const result = negotiate_physical_device_features(
@@ -19,109 +59,73 @@ TEST(PhysicalDeviceFeatureTests, DoesNotSelectUnrequestedFeatures)
         { }
     );
 
-    ASSERT_TRUE(result.has_value());
-    EXPECT_EQ(*result, PhysicalDeviceFeatures{ });
-}
-
-TEST(PhysicalDeviceFeatureTests, SelectsRequiredFeatures)
-{
-    PhysicalDeviceFeatures const available {
-        .sync2 = true,
-        .dynamic_rendering = true,
-    };
-
-    PhysicalDeviceFeatureRequirements const requirements {
-        .required = {
-            .sync2 = true,
-            .dynamic_rendering = true,
-        },
-    };
-
-    auto const result = negotiate_physical_device_features(
-        available,
-        requirements
-    );
-
-    ASSERT_TRUE(result.has_value());
-    EXPECT_EQ(*result, requirements.required);
-}
-
-TEST(PhysicalDeviceFeatureTests, RejectMissingRequiredSync2)
-{
-    PhysicalDeviceFeatureRequirements const requirements {
-        .required = {
-            .sync2 = true,
-        },
-    };
-
-    auto const result = negotiate_physical_device_features(
-        {},
-        requirements
-    );
-
     ASSERT_FALSE(result.has_value());
-    EXPECT_EQ(result.error(), PhysicalDeviceFeature::Sync2);
+    EXPECT_EQ(result.error(), PhysicalDeviceFeatureError::Sync2);
 }
 
 TEST(PhysicalDeviceFeatureTests, RejectMissingRequiredDynamicRendering)
 {
-    PhysicalDeviceFeatureRequirements const requirements {
-        .required = {
-            .dynamic_rendering = true,
-        },
+    PhysicalDeviceFeatureConfig const available {
+        .sync2 = true,
+        .dynamic_rendering = false,
     };
 
     auto const result = negotiate_physical_device_features(
-        {},
-        requirements
+        available,
+        { }
     );
 
     ASSERT_FALSE(result.has_value());
-    EXPECT_EQ(result.error(), PhysicalDeviceFeature::DynamicRendering);
+    EXPECT_EQ(result.error(), PhysicalDeviceFeatureError::DynamicRendering);
 }
 
 TEST(PhysicalDeviceFeatureTests, RejectMissingRequiredFillModeNonSolid)
 {
-    PhysicalDeviceFeatureRequirements const requirements {
+    PhysicalDeviceFeatureConfig const available {
+        .sync2 = true,
+        .dynamic_rendering = true,
+    };
+
+    PhysicalDeviceRequestedFeatures const requested {
         .required = {
             .fill_mode_nonsolid = true,
         },
     };
 
     auto const result = negotiate_physical_device_features(
-        {},
-        requirements
+        available,
+        requested
     );
 
     ASSERT_FALSE(result.has_value());
-    EXPECT_EQ(result.error(), PhysicalDeviceFeature::FillModeNonSolid);
+    EXPECT_EQ(result.error(), PhysicalDeviceFeatureError::FillModeNonSolid);
 }
 
 TEST(PhysicalDeviceFeatureTests, RejectMissingRequiredSamplerAnisotropy)
 {
-    PhysicalDeviceFeatureRequirements const requirements {
+    PhysicalDeviceFeatureConfig const available {
+        .sync2 = true,
+        .dynamic_rendering = true,
+    };
+
+    PhysicalDeviceRequestedFeatures const requested {
         .required = {
             .sampler_anisotropy = true,
         },
     };
 
     auto const result = negotiate_physical_device_features(
-        {},
-        requirements
+        available,
+        requested
     );
 
     ASSERT_FALSE(result.has_value());
-    EXPECT_EQ(result.error(), PhysicalDeviceFeature::SamplerAnisotropy);
+    EXPECT_EQ(result.error(), PhysicalDeviceFeatureError::SamplerAnisotropy);
 }
 
 TEST(PhysicalDeviceFeatureTests, SelectsSupportedOptionalFeatures)
 {
-    PhysicalDeviceFeatures const available {
-        .fill_mode_nonsolid = true,
-        .sampler_anisotropy = true,
-    };
-
-    PhysicalDeviceFeatureRequirements const requirements {
+    PhysicalDeviceRequestedFeatures const requested {
         .optional = {
             .fill_mode_nonsolid = true,
             .sampler_anisotropy = true,
@@ -129,26 +133,24 @@ TEST(PhysicalDeviceFeatureTests, SelectsSupportedOptionalFeatures)
     };
 
     auto const result = negotiate_physical_device_features(
-        available,
-        requirements
+        all_available,
+        requested
     );
 
     ASSERT_TRUE(result.has_value());
-    EXPECT_EQ(*result, requirements.optional);
+    EXPECT_EQ(result->fill_mode_nonsolid, true);
+    EXPECT_EQ(result->sampler_anisotropy, true);
 }
 
 TEST(PhysicalDeviceFeatureTests, IgnoreUnsupportedOptionalFeatures)
 {
-    PhysicalDeviceFeatures const available {
+    PhysicalDeviceFeatureConfig const available {
         .sync2 = true,
         .dynamic_rendering = true,
     };
 
-    PhysicalDeviceFeatureRequirements const requirements {
-        .required = {
-            .sync2 = true,
-            .dynamic_rendering = true,
-        },
+    PhysicalDeviceRequestedFeatures const requested {
+        .required = { },
         .optional = {
             .fill_mode_nonsolid = true,
             .sampler_anisotropy = true,
@@ -157,52 +159,50 @@ TEST(PhysicalDeviceFeatureTests, IgnoreUnsupportedOptionalFeatures)
 
     auto const result = negotiate_physical_device_features(
         available,
-        requirements
+        requested
     );
 
     ASSERT_TRUE(result.has_value());
-    EXPECT_EQ(*result, requirements.required);
+    EXPECT_EQ(result->fill_mode_nonsolid, false);
+    EXPECT_EQ(result->sampler_anisotropy, false);
 }
 
 TEST(PhysicalDeviceFeatureTests, SelectsCombinedOptionalAndRequired)
 {
-    PhysicalDeviceFeatures const available {
-        .sync2 = true,
-        .dynamic_rendering = true,
-    };
-
-    PhysicalDeviceFeatureRequirements const requirements {
-        .required = { .sync2 = true, },
-        .optional = { .dynamic_rendering = true, },
-    };
-
-    auto const result = negotiate_physical_device_features(
-        available,
-        requirements
-    );
-
-    ASSERT_TRUE(result.has_value());
-    EXPECT_EQ(*result, available);
-}
-
-TEST(PhysicalDeviceFeatureTests, HandlesRequiredAndOptionalDuplicates)
-{
-    PhysicalDeviceFeatures const available {
-        .sampler_anisotropy = true,
-    };
-
-    PhysicalDeviceFeatureRequirements const requirements {
-        .required = { .sampler_anisotropy = true, },
+    PhysicalDeviceRequestedFeatures const requested {
+        .required = { .fill_mode_nonsolid = true, },
         .optional = { .sampler_anisotropy = true, },
     };
 
     auto const result = negotiate_physical_device_features(
-        available,
-        requirements
+        all_available,
+        requested
     );
 
     ASSERT_TRUE(result.has_value());
-    EXPECT_EQ(*result, available);
+    EXPECT_EQ(result->fill_mode_nonsolid, true);
+    EXPECT_EQ(result->sampler_anisotropy, true);
+}
+
+TEST(PhysicalDeviceFeatureTests, HandlesRequiredAndOptionalDuplicates)
+{
+    PhysicalDeviceRequestedFeatures const requested {
+        .required = {
+            .sampler_anisotropy = true,
+        },
+        .optional = {
+            .fill_mode_nonsolid = true,
+            .sampler_anisotropy = true,
+        },
+    };
+
+    auto const result = negotiate_physical_device_features(
+        all_available,
+        requested
+    );
+
+    ASSERT_TRUE(result.has_value());
+    EXPECT_EQ(*result, all_available);
 }
 
 } // namespace cb::vulkan

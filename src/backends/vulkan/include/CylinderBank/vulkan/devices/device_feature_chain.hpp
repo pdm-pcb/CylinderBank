@@ -12,10 +12,10 @@ using DeviceFeatureChain =
     vk::StructureChain<vk::PhysicalDeviceFeatures2,
                        vk::PhysicalDeviceVulkan13Features>;
 
-struct PhysicalDeviceFeatures;
+struct PhysicalDeviceFeatureConfig;
 
 [[nodiscard]]
-DeviceFeatureChain make_device_feature_chain(PhysicalDeviceFeatures const &features);
+DeviceFeatureChain make_device_feature_chain(PhysicalDeviceFeatureConfig const &features);
 
 } // namespace cb::vulkan
 

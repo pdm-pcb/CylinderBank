@@ -107,6 +107,11 @@ TEST(PhysicalDeviceEvalTests, RejectsMissingRequiredFeatures)
     EXPECT_EQ(result.error(), PhysicalDeviceRejection::MissingRequiredFeature);
 }
 
+TEST(PhysicalDeviceEvalTests, EnablesRequiredFeaturesEvenWhenDisabled)
+{
+    auto device = make_physical_device();
+}
+
 TEST(PhysicalDeviceEvalTests, EnablesOptionalFeatures)
 {
     auto device = make_physical_device();
@@ -114,7 +119,7 @@ TEST(PhysicalDeviceEvalTests, EnablesOptionalFeatures)
 
     PhysicalDeviceRequirements const requirements {
         .features = {
-            .required = { .sync2 = true, .dynamic_rendering = true, },
+            .required = { },
             .optional = { .sampler_anisotropy = true },
         },
     };

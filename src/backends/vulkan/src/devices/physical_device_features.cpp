@@ -4,41 +4,55 @@ namespace cb::vulkan
 {
 
 [[nodiscard]]
-std::expected<PhysicalDeviceFeatures, PhysicalDeviceFeature>
+std::expected<PhysicalDeviceFeatureConfig, PhysicalDeviceFeatureError>
 negotiate_physical_device_features(
-    PhysicalDeviceFeatures const &available,
-    PhysicalDeviceFeatureRequirements const &requirements
+    PhysicalDeviceFeatureConfig const &available,
+    PhysicalDeviceRequestedFeatures const &requested
 )
 {
-    if (requirements.required.sync2 && !available.sync2)
+    if (!available.sync2)
     {
-        return std::unexpected { PhysicalDeviceFeature::Sync2 };
+        return std::unexpected { PhysicalDeviceFeatureError::Sync2 };
     }
-    if (requirements.required.dynamic_rendering && !available.dynamic_rendering)
+    if (!available.dynamic_rendering)
     {
-        return std::unexpected { PhysicalDeviceFeature::DynamicRendering };
-    }
-    if (requirements.required.fill_mode_nonsolid && !available.fill_mode_nonsolid)
-    {
-        return std::unexpected { PhysicalDeviceFeature::FillModeNonSolid };
-    }
-    if (requirements.required.sampler_anisotropy && !available.sampler_anisotropy)
-    {
-        return std::unexpected { PhysicalDeviceFeature::SamplerAnisotropy };
+        return std::unexpected { PhysicalDeviceFeatureError::DynamicRendering };
     }
 
-    auto selected = requirements.required;
+    PhysicalDeviceFeatureConfig selected {
+        .sync2 = true,
+        .dynamic_rendering = true,
+    };
+
+    if (requested.required.fill_mode_nonsolid)
+    {
+        if (!available.fill_mode_nonsolid)
+        {
+            return std::unexpected {
+                PhysicalDeviceFeatureError::FillModeNonSolid
+            };
+        }
+
+        selected.fill_mode_nonsolid = true;
+    }
+
+    if (requested.required.sampler_anisotropy)
+    {
+        if (!available.sampler_anisotropy)
+        {
+            return std::unexpected {
+                PhysicalDeviceFeatureError::SamplerAnisotropy
+            };
+        }
+
+        selected.sampler_anisotropy = true;
+    }
 
     selected.fill_mode_nonsolid |=
-        (requirements.optional.fill_mode_nonsolid && available.fill_mode_nonsolid);
+        (requested.optional.fill_mode_nonsolid && available.fill_mode_nonsolid);
 
     selected.sampler_anisotropy |=
-        (requirements.optional.sampler_anisotropy && available.sampler_anisotropy);
-
-    selected.sync2 |= (requirements.optional.sync2 && available.sync2);
-
-    selected.dynamic_rendering |=
-        (requirements.optional.dynamic_rendering && available.dynamic_rendering);
+        (requested.optional.sampler_anisotropy && available.sampler_anisotropy);
 
     return selected;
 }
