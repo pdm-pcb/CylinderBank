@@ -14,7 +14,7 @@ class PhysicalDevice final
 {
 public:
     explicit PhysicalDevice(
-        Instance const& instance,
+        Instance const &&instance,
         PhysicalDeviceRequirements const &requirements = { }
     );
 

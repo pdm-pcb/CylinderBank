@@ -67,7 +67,7 @@ PhysicalDeviceCapabilities discover_capabilities(
 }
 
 // =============================================================================
-PhysicalDevice::PhysicalDevice(Instance const &instance,
+PhysicalDevice::PhysicalDevice(Instance const &&instance,
                                PhysicalDeviceRequirements const &requirements)
 {
     auto devices = instance.native().enumeratePhysicalDevices();

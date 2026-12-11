@@ -125,7 +125,7 @@ TEST(PhysicalDeviceEvalTests, EnablesOptionalFeatures)
         vk::ApiVersion14
     );
 
-    EXPECT_TRUE(result.has_value());
+    ASSERT_TRUE(result.has_value());
     EXPECT_EQ(result->features.sampler_anisotropy, true);
 }
 
@@ -167,7 +167,7 @@ TEST(PhysicalDeviceEvalTests, EnablesAvailableExtensions)
         vk::ApiVersion14
     );
 
-    EXPECT_TRUE(result.has_value());
+    ASSERT_TRUE(result.has_value());
     EXPECT_EQ(result->extensions.size(), 2U);
 }
 
@@ -189,7 +189,7 @@ TEST(PhysicalDeviceEvalTests, SkipsUnavailableOptionalExtensions)
         vk::ApiVersion14
     );
 
-    EXPECT_TRUE(result.has_value());
+    ASSERT_TRUE(result.has_value());
     EXPECT_EQ(result->extensions.size(), 1U);
 }
 
