@@ -5,6 +5,15 @@
 namespace cb::vulkan
 {
 
+namespace
+{
+
+static_assert(std::is_constructible_v<PhysicalDevice, Instance const &>);
+static_assert(!std::is_constructible_v<PhysicalDevice, Instance &&>);
+static_assert(!std::is_constructible_v<PhysicalDevice, Instance const &&>);
+
+}
+
 TEST_F(ValidatedVulkanInstance, SelectsPhysicalDevice)
 {
     PhysicalDevice const device { *_instance };
