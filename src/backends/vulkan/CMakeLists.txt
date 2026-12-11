@@ -16,6 +16,7 @@ target_sources(
         src/devices/device_queues.cpp
         src/devices/physical_device_eval.cpp
         src/devices/physical_device_selection.cpp
+        src/devices/PhysicalDevice.cpp
 )
 
 target_include_directories(
