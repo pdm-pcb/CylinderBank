@@ -3,6 +3,7 @@
 namespace cb::vulkan
 {
 
+// =============================================================================
 CommandPool::CommandPool(LogicalDevice const &device,
                          std::uint32_t const queue_family_index) :
     _device { device },
@@ -17,6 +18,24 @@ CommandPool::CommandPool(LogicalDevice const &device,
         _device.native(),
         create_info
     };
+}
+
+// =============================================================================
+[[nodiscard]]
+vk::raii::CommandBuffers CommandPool::allocate_primary(std::uint32_t count) &
+{
+    if (count == 0U)
+    {
+        throw std::invalid_argument { "Cannot allocate zero command buffers." };
+    }
+
+    vk::CommandBufferAllocateInfo const alloc_info {
+        .commandPool = *_native,
+        .level = vk::CommandBufferLevel::ePrimary,
+        .commandBufferCount = count,
+    };
+
+    return { _device.native(), alloc_info };
 }
 
 } // namespace cb::vulkan

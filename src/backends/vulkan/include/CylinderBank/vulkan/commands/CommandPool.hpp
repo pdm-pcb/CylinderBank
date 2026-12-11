@@ -22,6 +22,9 @@ public:
     CommandPool & operator=(CommandPool const &) = delete;
     CommandPool & operator=(CommandPool &&) = delete;
 
+    [[nodiscard]]
+    vk::raii::CommandBuffers allocate_primary(std::uint32_t count = 1U) &;
+
     [[nodiscard]] auto const & native()const noexcept
     {
         return _native;

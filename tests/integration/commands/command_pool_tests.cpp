@@ -18,16 +18,20 @@ static_assert(!std::is_move_assignable_v   <CommandPool>);
 
 TEST_F(ValidatedVulkanDevice, CreatesCommandPool)
 {
-    CommandPool const pool(*_logical_device,
-                           _logical_device->graphics_queue_family_index());
+    CommandPool const pool {
+        *_logical_device,
+        _logical_device->graphics_queue_family_index()
+    };
 
     EXPECT_TRUE(static_cast<bool>(*pool.native()));
 }
 
 TEST_F(ValidatedVulkanDevice, CommandPoolUsesGraphicsQueueFamilyIndex)
 {
-    CommandPool const pool(*_logical_device,
-                           _logical_device->graphics_queue_family_index());
+    CommandPool const pool {
+        *_logical_device,
+        _logical_device->graphics_queue_family_index()
+    };
 
     EXPECT_EQ(pool.queue_family_index(),
               _logical_device->graphics_queue_family_index());
