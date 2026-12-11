@@ -8,9 +8,15 @@ namespace cb::vulkan
 namespace
 {
 
+static_assert(std::is_constructible_v<PhysicalDevice, Instance &>);
 static_assert(std::is_constructible_v<PhysicalDevice, Instance const &>);
 static_assert(!std::is_constructible_v<PhysicalDevice, Instance &&>);
 static_assert(!std::is_constructible_v<PhysicalDevice, Instance const &&>);
+
+static_assert(!std::is_copy_constructible_v<PhysicalDevice>);
+static_assert(!std::is_copy_assignable_v   <PhysicalDevice>);
+static_assert(!std::is_move_constructible_v<PhysicalDevice>);
+static_assert(!std::is_move_assignable_v   <PhysicalDevice>);
 
 }
 

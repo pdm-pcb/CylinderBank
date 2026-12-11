@@ -2,56 +2,57 @@
 
 #include "CylinderBank/vulkan/devices/LogicalDevice.hpp"
 #include "CylinderBank/vulkan/devices/PhysicalDevice.hpp"
-#include "fixtures/ValidatedVulkanInstance.hpp"
+#include "fixtures/ValidatedVulkanDevice.hpp"
 
 namespace cb::vulkan
 {
 
-TEST_F(ValidatedVulkanInstance, CreatesLogicalDevice)
+namespace
 {
-    PhysicalDevice const physical_device { *_instance };
-    LogicalDevice const logical_device { physical_device };
 
-    EXPECT_TRUE(static_cast<bool>(*logical_device.native()));
+static_assert(std::is_constructible_v<LogicalDevice,  PhysicalDevice &>);
+static_assert(std::is_constructible_v<LogicalDevice,  PhysicalDevice const &>);
+static_assert(!std::is_constructible_v<LogicalDevice, PhysicalDevice &&>);
+static_assert(!std::is_constructible_v<LogicalDevice, PhysicalDevice const &&>);
+
+static_assert(!std::is_copy_constructible_v<LogicalDevice>);
+static_assert(!std::is_copy_assignable_v   <LogicalDevice>);
+static_assert(!std::is_move_constructible_v<LogicalDevice>);
+static_assert(!std::is_move_assignable_v   <LogicalDevice>);
+
 }
 
-TEST_F(ValidatedVulkanInstance, RetrievesGraphicsQueue)
+TEST_F(ValidatedVulkanDevice, CreatesLogicalDevice)
 {
-    PhysicalDevice const physical_device { *_instance };
-    LogicalDevice const logical_device { physical_device };
-
-    EXPECT_TRUE(static_cast<bool>(*logical_device.graphics_queue()));
+    EXPECT_TRUE(static_cast<bool>(*_logical_device->native()));
 }
 
-TEST_F(ValidatedVulkanInstance, PreservesGraphicsQueueFamilyIndex)
+TEST_F(ValidatedVulkanDevice, RetrievesGraphicsQueue)
 {
-    PhysicalDevice const physical_device { *_instance };
-    LogicalDevice const logical_device { physical_device };
-
-    EXPECT_EQ(logical_device.graphics_queue_family_index(),
-              physical_device.plan().graphics_queue_family_index);
+    EXPECT_TRUE(static_cast<bool>(*_logical_device->graphics_queue()));
 }
 
-TEST_F(ValidatedVulkanInstance, RetrievesExpectedGraphicsQueue)
+TEST_F(ValidatedVulkanDevice, PreservesGraphicsQueueFamilyIndex)
 {
-    PhysicalDevice const physical_device { *_instance };
-    LogicalDevice const logical_device { physical_device };
+    EXPECT_EQ(_logical_device->graphics_queue_family_index(),
+              _physical_device->plan().graphics_queue_family_index);
+}
 
+TEST_F(ValidatedVulkanDevice, RetrievesExpectedGraphicsQueue)
+{
     auto const expected_queue =
-        logical_device.native().getQueue(
-            physical_device.plan().graphics_queue_family_index,
+        _logical_device->native().getQueue(
+            _physical_device->plan().graphics_queue_family_index,
             0U
         );
 
-    EXPECT_EQ(*logical_device.graphics_queue(), *expected_queue);
+    EXPECT_EQ(*_logical_device->graphics_queue(), *expected_queue);
 }
 
-TEST_F(ValidatedVulkanInstance, LogicalApiVersionMatchesPhysicalApiVersion)
+TEST_F(ValidatedVulkanDevice, LogicalApiVersionMatchesPhysicalApiVersion)
 {
-    PhysicalDevice const physical_device { *_instance };
-    LogicalDevice const logical_device { physical_device };
-
-    EXPECT_EQ(logical_device.api_version(), physical_device.plan().api_version);
+    EXPECT_EQ(_logical_device->api_version(),
+              _physical_device->plan().api_version);
 }
 
 } // namespace cb::vulkan

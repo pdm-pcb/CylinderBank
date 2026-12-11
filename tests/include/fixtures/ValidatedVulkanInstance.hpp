@@ -1,9 +1,9 @@
-#ifndef TESTS_INCLUDE_FIXTURES_VALIDATED_VULKAN_INSTANCE_UTILS_INSTANCES
-#define TESTS_INCLUDE_FIXTURES_VALIDATED_VULKAN_INSTANCE_UTILS_INSTANCES
-
-#include "CylinderBank/vulkan/Instance.hpp"
+#ifndef FIXTURES_VALIDATED_VULKAN_INSTANCE_HPP
+#define FIXTURES_VALIDATED_VULKAN_INSTANCE_HPP
 
 #include <gtest/gtest.h>
+
+#include "CylinderBank/vulkan/Instance.hpp"
 
 namespace cb::vulkan
 {
@@ -42,6 +42,6 @@ protected:
     }
 };
 
-} // namespace cb::vulkan::tests
+} // namespace cb::vulkan
 
-#endif // TESTS_INCLUDE_FIXTURES_VALIDATED_VULKAN_INSTANCE_UTILS_INSTANCES
+#endif // FIXTURES_VALIDATED_VULKAN_INSTANCE_HPP
