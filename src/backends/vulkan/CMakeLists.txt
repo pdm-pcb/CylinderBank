@@ -19,6 +19,7 @@ target_sources(
         src/devices/PhysicalDevice.cpp
         src/devices/device_feature_chain.cpp
         src/devices/LogicalDevice.cpp
+        src/commands/CommandPool.cpp
 )
 
 target_include_directories(

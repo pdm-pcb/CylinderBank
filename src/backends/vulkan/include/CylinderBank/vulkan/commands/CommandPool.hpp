@@ -1,0 +1,44 @@
+#ifndef CYLINDERBANK_VULKAN_COMMANDS_COMMAND_POOL_HPP
+#define CYLINDERBANK_VULKAN_COMMANDS_COMMAND_POOL_HPP
+
+#include <vulkan/vulkan_raii.hpp>
+
+#include "CylinderBank/vulkan/devices/LogicalDevice.hpp"
+
+namespace cb::vulkan
+{
+
+class CommandPool final
+{
+public:
+    CommandPool(LogicalDevice const &device, std::uint32_t queue_family_index);
+    CommandPool(LogicalDevice const &&, std::uint32_t queue_family_index) = delete;
+
+    ~CommandPool() = default;
+
+    CommandPool(CommandPool const &) = delete;
+    CommandPool(CommandPool &&) = delete;
+
+    CommandPool & operator=(CommandPool const &) = delete;
+    CommandPool & operator=(CommandPool &&) = delete;
+
+    [[nodiscard]] auto const & native()const noexcept
+    {
+        return _native;
+    }
+
+    [[nodiscard]] auto queue_family_index() const noexcept
+    {
+        return _queue_family_index;
+    }
+
+private:
+    LogicalDevice const &_device;
+    std::uint32_t _queue_family_index { std::numeric_limits<std::uint32_t>::max() };
+
+    vk::raii::CommandPool _native { nullptr };
+};
+
+} // namespace cb::vulkan
+
+#endif // CYLINDERBANK_VULKAN_COMMANDS_COMMAND_POOL_HPP

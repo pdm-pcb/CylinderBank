@@ -1,0 +1,36 @@
+#include <gtest/gtest.h>
+
+#include "CylinderBank/vulkan/commands/CommandPool.hpp"
+#include "fixtures/ValidatedVulkanDevice.hpp"
+
+namespace cb::vulkan
+{
+
+static_assert(std::is_constructible_v<CommandPool,  LogicalDevice &, std::uint32_t>);
+static_assert(std::is_constructible_v<CommandPool,  LogicalDevice const &, std::uint32_t>);
+static_assert(!std::is_constructible_v<CommandPool, LogicalDevice &&, std::uint32_t>);
+static_assert(!std::is_constructible_v<CommandPool, LogicalDevice const &&, std::uint32_t>);
+
+static_assert(!std::is_copy_constructible_v<CommandPool>);
+static_assert(!std::is_copy_assignable_v   <CommandPool>);
+static_assert(!std::is_move_constructible_v<CommandPool>);
+static_assert(!std::is_move_assignable_v   <CommandPool>);
+
+TEST_F(ValidatedVulkanDevice, CreatesCommandPool)
+{
+    CommandPool const pool(*_logical_device,
+                           _logical_device->graphics_queue_family_index());
+
+    EXPECT_TRUE(static_cast<bool>(*pool.native()));
+}
+
+TEST_F(ValidatedVulkanDevice, CommandPoolUsesGraphicsQueueFamilyIndex)
+{
+    CommandPool const pool(*_logical_device,
+                           _logical_device->graphics_queue_family_index());
+
+    EXPECT_EQ(pool.queue_family_index(),
+              _logical_device->graphics_queue_family_index());
+}
+
+} // namespace cb::vulkan

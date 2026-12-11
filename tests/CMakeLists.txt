@@ -51,6 +51,7 @@ if(CB_ENABLE_VULKAN)
                 integration/instance_tests.cpp
                 integration/devices/physical_device_tests.cpp
                 integration/devices/logical_device_tests.cpp
+                integration/commands/command_pool_tests.cpp
         )
 
         target_link_libraries(
