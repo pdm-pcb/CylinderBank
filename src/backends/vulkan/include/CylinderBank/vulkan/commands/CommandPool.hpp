@@ -25,6 +25,13 @@ public:
     [[nodiscard]]
     vk::raii::CommandBuffers allocate_primary(std::uint32_t count = 1U) &;
 
+    // Any buffers allocated from this pool must not have pending execution
+    // in order for the pool to reset.
+    void reset() const &
+    {
+        _native.reset();
+    }
+
     [[nodiscard]] auto const & native()const noexcept
     {
         return _native;

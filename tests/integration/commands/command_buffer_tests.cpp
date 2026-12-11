@@ -7,6 +7,103 @@
 
 namespace cb::vulkan
 {
+namespace
+{
+
+[[nodiscard]]
+vk::Result submit_and_wait(LogicalDevice const &logical_device,
+                           vk::raii::CommandBuffer const &cmd_buffer)
+{
+    vk::CommandBufferSubmitInfo cmd_submit_info {
+        .commandBuffer = *cmd_buffer,
+        .deviceMask = 1U,
+    };
+
+    vk::SubmitInfo2 const submit_info {
+        .commandBufferInfoCount = 1U,
+        .pCommandBufferInfos = &cmd_submit_info,
+    };
+
+    auto const &device = logical_device.native();
+    auto const &queue = logical_device.graphics_queue();
+
+    vk::raii::Fence const fence {
+        device,
+        vk::FenceCreateInfo { }
+    };
+
+    queue.submit2(submit_info, *fence);
+
+    using namespace std::chrono_literals;
+    auto constexpr timeout = std::chrono::nanoseconds(5s);
+
+    auto const result = device.waitForFences(
+        *fence,
+        vk::True,
+        timeout.count()
+    );
+
+    if (result == vk::Result::eTimeout)
+    {
+        queue.waitIdle();
+    }
+
+    return result;
+}
+
+[[nodiscard]]
+vk::Result one_time_submit_and_wait(LogicalDevice const &logical_device,
+                                    vk::raii::CommandBuffers const &cmd_buffers)
+{
+    std::vector<vk::CommandBufferSubmitInfo> cmd_submit_infos(cmd_buffers.size());
+
+    auto const &device = logical_device.native();
+    auto const &queue = logical_device.graphics_queue();
+
+    for (std::size_t i = 0U; i < cmd_buffers.size(); ++i)
+    {
+        cmd_buffers[i].begin(
+            vk::CommandBufferBeginInfo {
+                .flags = vk::CommandBufferUsageFlagBits::eOneTimeSubmit,
+            }
+        );
+
+        cmd_buffers[i].end();
+
+        cmd_submit_infos[i].commandBuffer = *cmd_buffers[i];
+        cmd_submit_infos[i].deviceMask = 1U;
+    }
+
+    vk::SubmitInfo2 const submit_info {
+        .commandBufferInfoCount = static_cast<std::uint32_t>(cmd_submit_infos.size()),
+        .pCommandBufferInfos = cmd_submit_infos.data(),
+    };
+
+    vk::raii::Fence const fence {
+        device,
+        vk::FenceCreateInfo { }
+    };
+
+    queue.submit2(submit_info, *fence);
+
+    using namespace std::chrono_literals;
+    auto constexpr timeout = std::chrono::nanoseconds(5s);
+
+    auto const result = device.waitForFences(
+        *fence,
+        vk::True,
+        timeout.count()
+    );
+
+    if (result == vk::Result::eTimeout)
+    {
+        queue.waitIdle();
+    }
+
+    return result;
+}
+
+}
 
 TEST_F(ValidatedVulkanDevice, AllocatesPrimaryCommandBuffer)
 {
@@ -127,40 +224,7 @@ TEST_F(ValidatedVulkanDevice, SubmitsRecordedCommandBuffer)
 
     cmd_buffer.end();
 
-    auto const &device = _logical_device->native();
-    auto const &queue = _logical_device->graphics_queue();
-
-    vk::CommandBufferSubmitInfo cmd_submit_info {
-        .commandBuffer = *cmd_buffer,
-        .deviceMask = 1U,
-    };
-
-    vk::SubmitInfo2 const submit_info {
-        .commandBufferInfoCount = 1U,
-        .pCommandBufferInfos = &cmd_submit_info,
-    };
-
-    vk::raii::Fence const fence {
-        device,
-        vk::FenceCreateInfo { }
-    };
-
-    queue.submit2(submit_info, *fence);
-
-    using namespace std::chrono_literals;
-    auto constexpr timeout = std::chrono::nanoseconds(5s);
-
-    auto const result = device.waitForFences(
-        *fence,
-        vk::True,
-        timeout.count()
-    );
-
-    if (result == vk::Result::eTimeout)
-    {
-        queue.waitIdle();
-    }
-
+    auto const result = submit_and_wait(*_logical_device, cmd_buffer);
     EXPECT_EQ(result, vk::Result::eSuccess);
 }
 
@@ -174,53 +238,69 @@ TEST_F(ValidatedVulkanDevice, SubmitsMultipleCommandBuffers)
     auto const buffers = pool.allocate_primary(3U);
     ASSERT_EQ(buffers.size(), 3U);
 
-    std::vector<vk::CommandBufferSubmitInfo> cmd_submit_infos(buffers.size());
+    auto const result = one_time_submit_and_wait(*_logical_device, buffers);
+    EXPECT_EQ(result, vk::Result::eSuccess);
+}
 
-    auto const &device = _logical_device->native();
-    auto const &queue = _logical_device->graphics_queue();
+TEST_F(ValidatedVulkanDevice, ReusesBufferAfterPoolReset)
+{
+    CommandPool pool {
+        *_logical_device,
+        _logical_device->graphics_queue_family_index()
+    };
 
-    for (std::size_t i = 0U; i < buffers.size(); ++i)
+    auto const buffers = pool.allocate_primary();
+    ASSERT_EQ(buffers.size(), 1U);
+
+    auto const &cmd_buffer = buffers.front();
+    auto const original_handle = *cmd_buffer;
+
+    for (std::size_t i = 0U; i < 3U; ++i)
     {
-        buffers[i].begin(
+        cmd_buffer.begin(
             vk::CommandBufferBeginInfo {
                 .flags = vk::CommandBufferUsageFlagBits::eOneTimeSubmit,
             }
         );
+        cmd_buffer.end();
 
-        buffers[i].end();
+        auto const result = submit_and_wait(*_logical_device, cmd_buffer);
+        ASSERT_EQ(result, vk::Result::eSuccess);
 
-        ASSERT_LT(i, cmd_submit_infos.size());
+        pool.reset();
 
-        cmd_submit_infos[i].commandBuffer = *buffers[i];
-        cmd_submit_infos[i].deviceMask = 1U;
+        EXPECT_EQ(*cmd_buffer, original_handle);
     }
+}
 
-    vk::SubmitInfo2 const submit_info {
-        .commandBufferInfoCount = static_cast<std::uint32_t>(cmd_submit_infos.size()),
-        .pCommandBufferInfos = cmd_submit_infos.data(),
+TEST_F(ValidatedVulkanDevice, ResetsAndReusesAllAllocatedCommandBuffers)
+{
+    CommandPool pool {
+        *_logical_device,
+        _logical_device->graphics_queue_family_index()
     };
 
-    vk::raii::Fence const fence {
-        device,
-        vk::FenceCreateInfo { }
-    };
+    auto const buffers = pool.allocate_primary(3U);
+    ASSERT_EQ(buffers.size(), 3U);
 
-    queue.submit2(submit_info, *fence);
+    std::vector<vk::CommandBuffer> original_handles;
 
-    using namespace std::chrono_literals;
-    auto constexpr timeout = std::chrono::nanoseconds(5s);
-
-    auto const result = device.waitForFences(
-        *fence,
-        vk::True,
-        timeout.count()
-    );
-
-    if (result == vk::Result::eTimeout)
+    for (auto const &buffer : buffers)
     {
-        queue.waitIdle();
+        original_handles.push_back(*buffer);
     }
 
+    auto result = one_time_submit_and_wait(*_logical_device, buffers);
+    ASSERT_EQ(result, vk::Result::eSuccess);
+
+    pool.reset();
+
+    for (std::size_t i = 0U; i < buffers.size(); ++i)
+    {
+        EXPECT_EQ(*buffers[i], original_handles[i]);
+    }
+
+    result = one_time_submit_and_wait(*_logical_device, buffers);
     EXPECT_EQ(result, vk::Result::eSuccess);
 }
 
