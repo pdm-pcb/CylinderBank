@@ -4,6 +4,8 @@
 #include "CylinderBank/vulkan/devices/PhysicalDevice.hpp"
 #include "fixtures/ValidatedVulkanDevice.hpp"
 
+#include <chrono>
+
 namespace cb::vulkan
 {
 
@@ -53,6 +55,42 @@ TEST_F(ValidatedVulkanDevice, LogicalApiVersionMatchesPhysicalApiVersion)
 {
     EXPECT_EQ(_logical_device->api_version(),
               _physical_device->plan().api_version);
+}
+
+TEST_F(ValidatedVulkanDevice, SubmitsEmptyBatch)
+{
+    auto const &device = _logical_device->native();
+    auto const &queue = _logical_device->graphics_queue();
+
+    vk::raii::Fence const fence {
+        device,
+        vk::FenceCreateInfo { },
+    };
+
+    ASSERT_EQ(fence.getStatus(), vk::Result::eNotReady);
+
+    auto result = device.waitForFences(
+        *fence,
+        vk::True,
+        0U
+    );
+
+    EXPECT_EQ(result, vk::Result::eTimeout);
+
+    vk::SubmitInfo2 const submit_info { };
+
+    queue.submit2(submit_info, *fence);
+
+    using namespace std::chrono_literals;
+    auto constexpr timeout = std::chrono::nanoseconds(1s);
+
+    result = device.waitForFences(
+        *fence,
+        vk::True,
+        timeout.count()
+    );
+
+    EXPECT_EQ(result, vk::Result::eSuccess);
 }
 
 } // namespace cb::vulkan
