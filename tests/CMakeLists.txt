@@ -50,6 +50,7 @@ if(CB_ENABLE_VULKAN)
             PRIVATE
                 integration/instance_tests.cpp
                 integration/devices/physical_device_tests.cpp
+                integration/devices/logical_device_tests.cpp
         )
 
         target_link_libraries(

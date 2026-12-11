@@ -18,6 +18,7 @@ target_sources(
         src/devices/physical_device_selection.cpp
         src/devices/PhysicalDevice.cpp
         src/devices/device_feature_chain.cpp
+        src/devices/LogicalDevice.cpp
 )
 
 target_include_directories(
