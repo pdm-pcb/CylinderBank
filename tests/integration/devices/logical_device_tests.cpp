@@ -93,4 +93,30 @@ TEST_F(ValidatedVulkanDevice, SubmitsEmptyBatch)
     EXPECT_EQ(result, vk::Result::eSuccess);
 }
 
+TEST_F(ValidatedVulkanInstance, SupportsMultipleLogicalDevices)
+{
+    PhysicalDevice const physical_device(*_instance);
+
+    LogicalDevice const device_a(physical_device);
+    LogicalDevice const device_b(physical_device);
+
+    EXPECT_TRUE(static_cast<bool>(*device_a.native()));
+    EXPECT_TRUE(static_cast<bool>(*device_b.native()));
+}
+
+TEST_F(ValidatedVulkanInstance, RealDevicePlanCreatesLogicalDevice)
+{
+    PhysicalDeviceRequests requests;
+    requests.features.optional = {
+        .fill_mode_nonsolid = true,
+        .sampler_anisotropy = true,
+    };
+
+    PhysicalDevice const physical_device { *_instance, requests };
+    ASSERT_TRUE(static_cast<bool>(*physical_device.native()));
+
+    LogicalDevice const logical_device(physical_device);
+    EXPECT_TRUE(static_cast<bool>(*logical_device.native()));
+}
+
 } // namespace cb::vulkan

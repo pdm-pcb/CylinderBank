@@ -31,12 +31,12 @@ TEST_F(ValidatedVulkanInstance, SelectsCompatibleApiVersion)
     PhysicalDevice const device { *_instance };
 
     auto const available_version = device.native().getProperties().apiVersion;
-    auto const selected_version = device.plan().api_version;
+    auto const device_version = device.plan().api_version;
 
-    EXPECT_GE(selected_version, vk::ApiVersion13);
-    EXPECT_LE(selected_version, vk::ApiVersion14);
-    EXPECT_LE(selected_version, available_version);
-    EXPECT_LE(selected_version, _instance->api_version());
+    EXPECT_GE(device_version, vk::ApiVersion13);
+    EXPECT_LE(device_version, vk::ApiVersion14);
+    EXPECT_LE(device_version, available_version);
+    EXPECT_LE(device_version, _instance->api_version());
 }
 
 TEST_F(ValidatedVulkanInstance, SelectsDeviceWithGraphicsQueueFamily)
@@ -59,10 +59,10 @@ TEST_F(ValidatedVulkanInstance, SelectsRequiredFeatures)
 {
     PhysicalDevice const device { *_instance };
 
-    auto const &selected = device.plan().features;
+    auto const &enabled = device.plan().features;
 
-    EXPECT_TRUE(selected.sync2);
-    EXPECT_TRUE(selected.dynamic_rendering);
+    EXPECT_TRUE(enabled.sync2);
+    EXPECT_TRUE(enabled.dynamic_rendering);
 
     auto const supported = device.native().getFeatures2<
         vk::PhysicalDeviceFeatures2,
@@ -77,26 +77,43 @@ TEST_F(ValidatedVulkanInstance, SelectsRequiredFeatures)
 
 TEST_F(ValidatedVulkanInstance, NegotiatesOptionalFeatures)
 {
-    PhysicalDeviceRequests requirements;
-    requirements.features.optional = {
+    PhysicalDeviceRequests requests;
+    requests.features.optional = {
         .fill_mode_nonsolid = true,
         .sampler_anisotropy = true,
     };
 
-    PhysicalDevice const device { *_instance, requirements };
+    PhysicalDevice const device { *_instance, requests };
 
     auto const supported = device.native().getFeatures();
-    auto const &selected = device.plan().features;
+    auto const &enabled = device.plan().features;
 
-    EXPECT_EQ(
-        selected.fill_mode_nonsolid,
-        supported.fillModeNonSolid == vk::True
-    );
+    EXPECT_EQ(enabled.fill_mode_nonsolid,
+              supported.fillModeNonSolid == vk::True);
 
-    EXPECT_EQ(
-        selected.sampler_anisotropy,
-        supported.samplerAnisotropy == vk::True
-    );
+    EXPECT_EQ(enabled.sampler_anisotropy,
+              supported.samplerAnisotropy == vk::True);
+}
+
+TEST_F(ValidatedVulkanInstance, RealInstanceNegotiatesOptionalFeatures)
+{
+    PhysicalDeviceRequests requests;
+    requests.features.optional = {
+        .fill_mode_nonsolid = true,
+        .sampler_anisotropy = true,
+    };
+
+    PhysicalDevice const device { *_instance, requests };
+    ASSERT_TRUE(static_cast<bool>(*device.native()));
+
+    auto const supported = device.native().getFeatures();
+    auto const &enabled = device.plan().features;
+
+    EXPECT_EQ(enabled.fill_mode_nonsolid,
+              supported.fillModeNonSolid == vk::True);
+
+    EXPECT_EQ(enabled.sampler_anisotropy,
+              supported.samplerAnisotropy == vk::True);
 }
 
 } // namespace cb::vulkan
