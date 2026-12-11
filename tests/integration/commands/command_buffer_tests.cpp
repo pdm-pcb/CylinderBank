@@ -3,6 +3,8 @@
 #include "CylinderBank/vulkan/commands/CommandPool.hpp"
 #include "fixtures/ValidatedVulkanDevice.hpp"
 
+#include <chrono>
+
 namespace cb::vulkan
 {
 
@@ -82,6 +84,144 @@ TEST_F(ValidatedVulkanDevice, RejectsZeroCommandBufferAllocation)
         static_cast<void>(pool.allocate_primary(0U)),
         std::invalid_argument
     );
+}
+
+TEST_F(ValidatedVulkanDevice, RecordPrimaryCommandBuffer)
+{
+    CommandPool pool {
+        *_logical_device,
+        _logical_device->graphics_queue_family_index()
+    };
+
+    auto const buffers = pool.allocate_primary();
+    ASSERT_EQ(buffers.size(), 1U);
+
+    auto const &cmd_buffer = buffers.front();
+
+    cmd_buffer.begin(
+        vk::CommandBufferBeginInfo {
+            .flags = vk::CommandBufferUsageFlagBits::eOneTimeSubmit,
+        }
+    );
+
+    cmd_buffer.end();
+}
+
+TEST_F(ValidatedVulkanDevice, SubmitsRecordedCommandBuffer)
+{
+    CommandPool pool {
+        *_logical_device,
+        _logical_device->graphics_queue_family_index()
+    };
+
+    auto const buffers = pool.allocate_primary();
+    ASSERT_EQ(buffers.size(), 1U);
+
+    auto const &cmd_buffer = buffers.front();
+
+    cmd_buffer.begin(
+        vk::CommandBufferBeginInfo {
+            .flags = vk::CommandBufferUsageFlagBits::eOneTimeSubmit,
+        }
+    );
+
+    cmd_buffer.end();
+
+    auto const &device = _logical_device->native();
+    auto const &queue = _logical_device->graphics_queue();
+
+    vk::CommandBufferSubmitInfo cmd_submit_info {
+        .commandBuffer = *cmd_buffer,
+        .deviceMask = 1U,
+    };
+
+    vk::SubmitInfo2 const submit_info {
+        .commandBufferInfoCount = 1U,
+        .pCommandBufferInfos = &cmd_submit_info,
+    };
+
+    vk::raii::Fence const fence {
+        device,
+        vk::FenceCreateInfo { }
+    };
+
+    queue.submit2(submit_info, *fence);
+
+    using namespace std::chrono_literals;
+    auto constexpr timeout = std::chrono::nanoseconds(5s);
+
+    auto const result = device.waitForFences(
+        *fence,
+        vk::True,
+        timeout.count()
+    );
+
+    if (result == vk::Result::eTimeout)
+    {
+        queue.waitIdle();
+    }
+
+    EXPECT_EQ(result, vk::Result::eSuccess);
+}
+
+TEST_F(ValidatedVulkanDevice, SubmitsMultipleCommandBuffers)
+{
+    CommandPool pool {
+        *_logical_device,
+        _logical_device->graphics_queue_family_index()
+    };
+
+    auto const buffers = pool.allocate_primary(3U);
+    ASSERT_EQ(buffers.size(), 3U);
+
+    std::vector<vk::CommandBufferSubmitInfo> cmd_submit_infos(buffers.size());
+
+    auto const &device = _logical_device->native();
+    auto const &queue = _logical_device->graphics_queue();
+
+    for (std::size_t i = 0U; i < buffers.size(); ++i)
+    {
+        buffers[i].begin(
+            vk::CommandBufferBeginInfo {
+                .flags = vk::CommandBufferUsageFlagBits::eOneTimeSubmit,
+            }
+        );
+
+        buffers[i].end();
+
+        ASSERT_LT(i, cmd_submit_infos.size());
+
+        cmd_submit_infos[i].commandBuffer = *buffers[i];
+        cmd_submit_infos[i].deviceMask = 1U;
+    }
+
+    vk::SubmitInfo2 const submit_info {
+        .commandBufferInfoCount = static_cast<std::uint32_t>(cmd_submit_infos.size()),
+        .pCommandBufferInfos = cmd_submit_infos.data(),
+    };
+
+    vk::raii::Fence const fence {
+        device,
+        vk::FenceCreateInfo { }
+    };
+
+    queue.submit2(submit_info, *fence);
+
+    using namespace std::chrono_literals;
+    auto constexpr timeout = std::chrono::nanoseconds(5s);
+
+    auto const result = device.waitForFences(
+        *fence,
+        vk::True,
+        timeout.count()
+    );
+
+    if (result == vk::Result::eTimeout)
+    {
+        queue.waitIdle();
+    }
+
+    EXPECT_EQ(result, vk::Result::eSuccess);
 }
 
 } // namespace cb::vulkan

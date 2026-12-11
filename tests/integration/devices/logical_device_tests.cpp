@@ -88,9 +88,12 @@ TEST_F(ValidatedVulkanDevice, SubmitsEmptyBatch)
         *fence,
         vk::True,
         timeout.count()
-    );
+        );
 
-    device.waitIdle();
+    if (result == vk::Result::eTimeout)
+    {
+        queue.waitIdle();
+    }
 
     EXPECT_EQ(result, vk::Result::eSuccess);
 }
