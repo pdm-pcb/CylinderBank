@@ -18,6 +18,7 @@ if(CB_ENABLE_VULKAN)
             unit/devices/device_queue_tests.cpp
             unit/devices/physical_device_eval_tests.cpp
             unit/devices/physical_device_selection_tests.cpp
+            unit/devices/device_feature_chain_tests.cpp
     )
 
     target_link_libraries(
