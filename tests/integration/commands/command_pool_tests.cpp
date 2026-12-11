@@ -16,6 +16,17 @@ static_assert(!std::is_copy_assignable_v   <CommandPool>);
 static_assert(!std::is_move_constructible_v<CommandPool>);
 static_assert(!std::is_move_assignable_v   <CommandPool>);
 
+template<typename T>
+concept CanAllocatePrimary = requires(T &&pool)
+{
+    std::forward<T>(pool).allocate_primary();
+};
+
+static_assert( CanAllocatePrimary<CommandPool &>);
+static_assert(!CanAllocatePrimary<CommandPool const &>);
+static_assert(!CanAllocatePrimary<CommandPool &&>);
+static_assert(!CanAllocatePrimary<CommandPool const &&>);
+
 TEST_F(ValidatedVulkanDevice, CreatesCommandPool)
 {
     CommandPool const pool {
