@@ -45,6 +45,17 @@ LogicalDevice::LogicalDevice(PhysicalDevice const &physical_device)
         physical_device.native(),
         device_create_info,
     };
+
+    _graphics_queue_family_index = plan.graphics_queue_family_index;
+
+    _graphics_queue = vk::raii::Queue {
+        _native,
+        _graphics_queue_family_index,
+        0U
+    };
+
+    _api_version = plan.api_version;
+
 }
 
 } // namespace cb::vulkan

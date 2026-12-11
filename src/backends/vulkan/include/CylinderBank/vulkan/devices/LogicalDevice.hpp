@@ -28,8 +28,30 @@ public:
         return _native;
     }
 
+    [[nodiscard]] auto const & graphics_queue() const noexcept
+    {
+        return _graphics_queue;
+    }
+
+    [[nodiscard]] std::uint32_t graphics_queue_family_index() const noexcept
+    {
+        return _graphics_queue_family_index;
+    }
+
+    [[nodiscard]] std::uint32_t api_version() const noexcept
+    {
+        return _api_version;
+    }
+
 private:
-    vk::raii::Device _native { nullptr };
+    vk::raii::Device _native         { nullptr };
+    vk::raii::Queue  _graphics_queue { nullptr };
+
+    std::uint32_t _graphics_queue_family_index {
+        std::numeric_limits<std::uint32_t>::max()
+    };
+
+    std::uint32_t _api_version { vk::ApiVersion14 };
 };
 
 } // namespace cb::vulkan
