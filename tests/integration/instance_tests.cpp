@@ -89,21 +89,30 @@ TEST_F(ValidatedVulkanInstance, EnablesRequiredValidation)
     ));
 }
 
-TEST_F(ValidatedVulkanInstance, ReceivesSubmittedDebugMessage)
+TEST(InstanceIntegration, ReceivesSubmittedDebugMessage)
 {
+    auto const diagnostics = std::make_shared<DiagCollector>();
+
+    Instance const instance {
+        Instance::Config {
+            .validation = ValidationMode::Required,
+            .diagnostics = diagnostics,
+        },
+    };
+
     vk::DebugUtilsMessengerCallbackDataEXT const msg_data {
         .pMessageIdName = "InstanceIntegration::ReceivesSubmittedDebugMessage",
         .messageIdNumber = 1U,
         .pMessage = "CB Instance integration debug warning."
     };
 
-    _instance->native().submitDebugUtilsMessageEXT(
+    instance.native().submitDebugUtilsMessageEXT(
         vk::DebugUtilsMessageSeverityFlagBitsEXT::eWarning,
         vk::DebugUtilsMessageTypeFlagBitsEXT::eGeneral,
         msg_data
     );
 
-    auto const messages = _diagnostics->snapshot();
+    auto const messages = diagnostics->snapshot();
 
     auto const found = std::ranges::find_if(
         messages,

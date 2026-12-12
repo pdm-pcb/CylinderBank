@@ -32,9 +32,9 @@ protected:
 
         for (auto const &message : _diagnostics->snapshot())
         {
-            EXPECT_NE(
-                message.severity,
-                vk::DebugUtilsMessageSeverityFlagBitsEXT::eError
+            EXPECT_FALSE(
+                message.severity == vk::DebugUtilsMessageSeverityFlagBitsEXT::eError
+                || message.severity == vk::DebugUtilsMessageSeverityFlagBitsEXT::eWarning
             ) << message.id << ": " << message.text;
         }
 

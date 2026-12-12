@@ -67,6 +67,7 @@ if(CB_ENABLE_VULKAN)
             PRIVATE
                 CylinderBank::Vulkan
                 GTest::gtest_main
+                GTest::gmock
                 ${CMAKE_DL_LIBS}
         )
 
@@ -83,6 +84,7 @@ if(CB_ENABLE_VULKAN)
             PROPERTIES
                 LABELS "integration;vulkan"
                 TIMEOUT 300
+                ENVIRONMENT "VK_VALIDATION_VALIDATE_SYNC=1;DISABLE_RTSS_LAYER=1"
         )
     endif()
 endif()
