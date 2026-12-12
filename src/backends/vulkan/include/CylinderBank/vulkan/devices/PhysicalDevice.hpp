@@ -43,9 +43,16 @@ public:
         return _plan;
     }
 
+    [[nodiscard]] auto const & instance() const noexcept
+    {
+        return _instance;
+    }
+
 private:
     vk::raii::PhysicalDevice _native { nullptr };
     PhysicalDevicePlan _plan;
+
+    Instance const &_instance;
 };
 
 } // namespace cb::vulkan

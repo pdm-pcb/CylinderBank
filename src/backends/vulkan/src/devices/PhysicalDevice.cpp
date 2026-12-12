@@ -68,23 +68,24 @@ PhysicalDeviceCapabilities discover_capabilities(
 
 // =============================================================================
 PhysicalDevice::PhysicalDevice(Instance const &instance,
-                               PhysicalDeviceRequests const &requirements)
+                               PhysicalDeviceRequests const &requirements) :
+    _instance { instance}
 {
-    auto devices = instance.native().enumeratePhysicalDevices();
+    auto devices = _instance.native().enumeratePhysicalDevices();
     std::vector<PhysicalDeviceCapabilities> capabilities;
     capabilities.reserve(devices.size());
 
     for (auto const &device : devices)
     {
         capabilities.emplace_back(
-            discover_capabilities(device, instance.api_version())
+            discover_capabilities(device, _instance.api_version())
         );
     }
 
     auto selection = select_physical_device(
         capabilities,
         requirements,
-        instance.api_version()
+        _instance.api_version()
     );
 
     if (!selection)

@@ -1,5 +1,8 @@
 find_package(Vulkan 1.4 REQUIRED)
 
+include(fetch_vma)
+fetch_vma()
+
 add_library(CylinderBank_Vulkan STATIC)
 add_library(CylinderBank::Vulkan ALIAS CylinderBank_Vulkan)
 
@@ -20,6 +23,8 @@ target_sources(
         src/devices/device_feature_chain.cpp
         src/devices/LogicalDevice.cpp
         src/commands/CommandPool.cpp
+        src/memory/vma.cpp
+        src/memory/MemoryAllocator.cpp
 )
 
 target_include_directories(
@@ -32,6 +37,7 @@ target_link_libraries(
     CylinderBank_Vulkan
     PUBLIC
         Vulkan::Headers
+        GPUOpen::VulkanMemoryAllocator
     PRIVATE
         Vulkan::Vulkan
         Threads::Threads
@@ -42,6 +48,8 @@ target_compile_definitions(
     CylinderBank_Vulkan
     PUBLIC
         VULKAN_HPP_NO_STRUCT_CONSTRUCTORS
+        VMA_STATIC_VULKAN_FUNCTIONS=0
+        VMA_DYNAMIC_VULKAN_FUNCTIONS=1
 )
 
 cb_configure_target(CylinderBank_Vulkan)

@@ -43,6 +43,11 @@ public:
         return _api_version;
     }
 
+    [[nodiscard]] auto const & physical_device() const noexcept
+    {
+        return _physical_device;
+    }
+
 private:
     vk::raii::Device _native         { nullptr };
     vk::raii::Queue  _graphics_queue { nullptr };
@@ -52,6 +57,8 @@ private:
     };
 
     std::uint32_t _api_version { vk::ApiVersion14 };
+
+    PhysicalDevice const &_physical_device;
 };
 
 } // namespace cb::vulkan

@@ -39,7 +39,9 @@ if(CB_ENABLE_VULKAN)
 
     gtest_discover_tests(
             cylinderbank_unit_tests
-            PROPERTIES LABELS "unit;vulkan"
+            PROPERTIES
+                LABELS "unit;vulkan"
+                TIMEOUT 300
     )
 
     if(CB_ENABLE_GPU_TESTS)
@@ -53,6 +55,7 @@ if(CB_ENABLE_VULKAN)
                 integration/devices/logical_device_tests.cpp
                 integration/commands/command_pool_tests.cpp
                 integration/commands/command_buffer_tests.cpp
+                integration/memory/memory_allocator_tests.cpp
         )
 
         target_link_libraries(

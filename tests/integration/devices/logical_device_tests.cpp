@@ -125,4 +125,9 @@ TEST_F(ValidatedVulkanInstance, RealDevicePlanCreatesLogicalDevice)
     EXPECT_TRUE(static_cast<bool>(*logical_device.native()));
 }
 
+TEST_F(ValidatedVulkanDevice, PreservesPhysicalDeviceParent)
+{
+    EXPECT_EQ(&_logical_device->physical_device(), _physical_device.get());
+}
+
 } // namespace cb::vulkan

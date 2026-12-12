@@ -7,9 +7,10 @@ namespace cb::vulkan
 {
 
 // =============================================================================
-LogicalDevice::LogicalDevice(PhysicalDevice const &physical_device)
+LogicalDevice::LogicalDevice(PhysicalDevice const &physical_device) :
+    _physical_device { physical_device }
 {
-    auto const &plan = physical_device.plan();
+    auto const &plan = _physical_device.plan();
 
     float constexpr queue_priority = 1.0f;
 
@@ -42,7 +43,7 @@ LogicalDevice::LogicalDevice(PhysicalDevice const &physical_device)
     };
 
     _native = vk::raii::Device {
-        physical_device.native(),
+        _physical_device.native(),
         device_create_info,
     };
 
