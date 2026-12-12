@@ -125,6 +125,8 @@ TEST(InstanceIntegration, ReceivesSubmittedDebugMessage)
 
     ASSERT_NE(found, messages.end());
     EXPECT_EQ(found->severity, vk::DebugUtilsMessageSeverityFlagBitsEXT::eWarning);
+
+    EXPECT_EQ(diagnostics->dropped_messages_count(), 0U);
 }
 
 } // namespace cb::vulkan

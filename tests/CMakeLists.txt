@@ -42,7 +42,7 @@ if(CB_ENABLE_VULKAN)
     gtest_discover_tests(
             cylinderbank_unit_tests
             PROPERTIES
-                LABELS "unit;vulkan"
+                LABELS "unit\;vulkan"
                 TIMEOUT 300
     )
 
@@ -82,9 +82,9 @@ if(CB_ENABLE_VULKAN)
         gtest_discover_tests(
             cylinderbank_integration_tests
             PROPERTIES
-                LABELS "integration;vulkan"
+                LABELS "integration\;vulkan"
                 TIMEOUT 300
-                ENVIRONMENT "VK_VALIDATION_VALIDATE_SYNC=1;DISABLE_RTSS_LAYER=1"
+                ENVIRONMENT "VK_VALIDATION_VALIDATE_SYNC=1\;DISABLE_RTSS_LAYER=1"
         )
     endif()
 endif()
