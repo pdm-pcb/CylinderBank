@@ -1,8 +1,8 @@
 #ifndef CYLINDERBANK_VULKAN_MEMORY_BUFFER_HPP
 #define CYLINDERBANK_VULKAN_MEMORY_BUFFER_HPP
 
-#include<vulkan/vulkan.hpp>
-#include<vk_mem_alloc.h>
+#include <vulkan/vulkan.hpp>
+#include <vk_mem_alloc.h>
 
 #include "CylinderBank/vulkan/memory/memory_access.hpp"
 

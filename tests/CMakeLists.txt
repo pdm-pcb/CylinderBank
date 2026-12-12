@@ -59,6 +59,7 @@ if(CB_ENABLE_VULKAN)
                 integration/commands/command_buffer_tests.cpp
                 integration/memory/memory_allocator_tests.cpp
                 integration/memory/buffer_tests.cpp
+                integration/memory/buffer_transfer_tests.cpp
         )
 
         target_link_libraries(

@@ -2,6 +2,7 @@
 #define FIXTURES_VALIDATED_VULKAN_MEMORY_HPP
 
 #include "fixtures/ValidatedVulkanDevice.hpp"
+#include "CylinderBank/vulkan/memory/MemoryAllocator.hpp"
 
 namespace cb::vulkan
 {
