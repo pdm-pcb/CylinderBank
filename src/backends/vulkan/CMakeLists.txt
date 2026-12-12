@@ -25,6 +25,9 @@ target_sources(
         src/commands/CommandPool.cpp
         src/memory/vma.cpp
         src/memory/MemoryAllocator.cpp
+        src/memory/memory_access.cpp
+        src/memory/Buffer.cpp
+        src/memory/Buffer.cpp
 )
 
 target_include_directories(

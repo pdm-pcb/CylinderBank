@@ -38,11 +38,12 @@ Validate primary platforms continuously and secondary platforms at relevant mile
 
 ## M2 — Interactive rendering sandbox
 
-- [ ] VMA, buffers, images, depth testing, textures, samplers, and mipmaps
+- [ ] Depth testing, textures, samplers, and mipmaps
 - [ ] Math utilities, transforms, projections, and free-flight camera
 - [ ] Keyboard, mouse, gamepad, and action-based input
 - [ ] Independent frame/simulation clocks; pause, single-step, time scaling
 - [ ] Dear ImGui, RenderDoc capture support, Tracy, and GPU timing
+- [ ] Configurable logging, diagnostic console, and user-facing error reporting
 - [ ] Installable CMake package, exported targets, and independent consumer tests
 
 **Exit:** Navigate, inspect, pause, and profile a textured scene; build a separate application against CylinderBank.
