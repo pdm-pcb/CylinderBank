@@ -32,6 +32,16 @@ public:
     Buffer & operator=(const Buffer&) = delete;
     Buffer & operator=(Buffer &&) = delete;
 
+    // Caller must ensure no conflicting GPU access to the written range is
+    // pending
+    void write_from(std::span<std::byte const> source,
+                    vk::DeviceSize offset = 0U);
+
+    // Caller must establish visibility and completion of relevant GPU writes
+    // before reading
+    void read_into(std::span<std::byte> destination,
+                   vk::DeviceSize offset = 0U) const;
+
     [[nodiscard]] auto native() const noexcept
     {
         return vk::Buffer(_native);

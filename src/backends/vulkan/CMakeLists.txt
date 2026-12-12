@@ -27,7 +27,7 @@ target_sources(
         src/memory/MemoryAllocator.cpp
         src/memory/memory_access.cpp
         src/memory/Buffer.cpp
-        src/memory/Buffer.cpp
+        src/memory/validate_range.cpp
 )
 
 target_include_directories(

@@ -1,0 +1,30 @@
+#ifndef FIXTURES_VALIDATED_VULKAN_MEMORY_HPP
+#define FIXTURES_VALIDATED_VULKAN_MEMORY_HPP
+
+#include "fixtures/ValidatedVulkanDevice.hpp"
+
+namespace cb::vulkan
+{
+
+class ValidatedVulkanMemory : public ValidatedVulkanDevice
+{
+protected:
+    std::unique_ptr<MemoryAllocator> _allocator;
+
+    void SetUp() override
+    {
+        ValidatedVulkanDevice::SetUp();
+        _allocator = std::make_unique<MemoryAllocator>(*_logical_device);
+    }
+
+    void TearDown() override
+    {
+        _allocator.reset();
+
+        ValidatedVulkanDevice::TearDown();
+    }
+};
+
+} // namespace cb::vulkan
+
+#endif // FIXTURES_VALIDATED_VULKAN_MEMORY_HPP

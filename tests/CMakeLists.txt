@@ -20,6 +20,7 @@ if(CB_ENABLE_VULKAN)
             unit/devices/physical_device_selection_tests.cpp
             unit/devices/device_feature_chain_tests.cpp
             unit/memory/memory_access_tests.cpp
+            unit/memory/validate_range_tests.cpp
     )
 
     target_link_libraries(
