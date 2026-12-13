@@ -25,7 +25,7 @@ Validate primary platforms continuously and secondary platforms at relevant mile
 
 - [x] Instance, validation, physical device, logical device, and queues
 - [x] Command pools, command buffers, submission, and fences
-- [ ] VMA, buffer allocation, memory mapping, and transfers
+- [x] VMA, buffer allocation, memory mapping, and transfers
 - [ ] Images, image views, layouts, transitions, and pipeline barriers
 - [ ] Shader compilation, graphics pipelines, and dynamic rendering
 - [ ] Offscreen rendering and readback
