@@ -6,7 +6,8 @@
 namespace cb::vulkan
 {
 
-static PhysicalDeviceCapabilities mock_physical_device()
+[[nodiscard]] inline
+PhysicalDeviceCapabilities mock_physical_device()
 {
     return {
         .name = "Test GPU",

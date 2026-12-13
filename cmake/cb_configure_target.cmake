@@ -20,6 +20,19 @@ function(cb_configure_target target)
                 -Wextra
                 -Wpedantic
         )
+
+        if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+            target_compile_options(
+                    ${target} PRIVATE
+                    -Wno-missing-field-initializers
+            )
+        elseif(CMAKE_CXX_COMPILER_ID MATCHES "^(Apple)?Clang$")
+            target_compile_options(
+                    ${target} PRIVATE
+                    -Wno-missing-designated-field-initializers
+            )
+        endif()
+
     elseif(CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC")
         target_compile_options(
             ${target} PRIVATE

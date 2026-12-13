@@ -3,6 +3,7 @@
 
 #include <vulkan/vulkan_raii.hpp>
 #include <mutex>
+#include <atomic>
 
 namespace cb::vulkan
 {

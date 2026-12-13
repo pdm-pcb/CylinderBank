@@ -19,7 +19,7 @@ set_property(
 list(APPEND CMAKE_MODULE_PATH "${PROJECT_SOURCE_DIR}/cmake/")
 
 include(CTest)
-include(CompilerOptions)
+include(cb_configure_target)
 
 find_package(Threads REQUIRED)
 

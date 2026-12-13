@@ -328,13 +328,12 @@ TEST_F(ValidatedVulkanMemory, WritesUploadBufferAtOffset)
 
     auto const bytes = std::as_bytes(std::span { original });
 
-    auto const src_size = bytes.size();
-    auto const dst_size = std::as_bytes(std::span { expected }).size();
+    auto const buffer_size = std::as_bytes(std::span { expected }).size();
 
     Buffer source {
         *_allocator,
         {
-            .size = dst_size,
+            .size = buffer_size,
             .usage = vk::BufferUsageFlagBits::eTransferSrc,
             .access = MemoryAccess::Upload,
         },
@@ -343,7 +342,7 @@ TEST_F(ValidatedVulkanMemory, WritesUploadBufferAtOffset)
     Buffer const destination {
         *_allocator,
         {
-            .size = dst_size,
+            .size = buffer_size,
             .usage = vk::BufferUsageFlagBits::eTransferDst,
             .access = MemoryAccess::Readback,
         },
@@ -375,7 +374,7 @@ TEST_F(ValidatedVulkanMemory, WritesUploadBufferAtOffset)
     vk::BufferCopy2 const region {
         .srcOffset = 0U,
         .dstOffset = 0U,
-        .size = dst_size,
+        .size = buffer_size,
     };
 
     vk::CopyBufferInfo2 const copy_info {
@@ -399,7 +398,7 @@ TEST_F(ValidatedVulkanMemory, WritesUploadBufferAtOffset)
 
         .buffer = destination.native(),
         .offset = 0U,
-        .size = dst_size,
+        .size = buffer_size,
     };
 
     vk::DependencyInfo const copy_dependency {
@@ -436,7 +435,6 @@ TEST_F(ValidatedVulkanMemory, ReadsReadbackBufferAtOffset)
     auto const bytes = std::as_bytes(std::span { original });
 
     auto const buffer_size = bytes.size();
-    auto const read_size = std::as_bytes(std::span { expected }).size();
 
     Buffer source {
         *_allocator,

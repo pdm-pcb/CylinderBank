@@ -37,7 +37,24 @@
             },
             "vendor": {
                 "jetbrains.com/clion": {
-                    "toolchain": "GCC-x64"
+                    "toolchain": "GCC"
+                }
+            }
+        },
+        {
+            "name": "linux-llvm",
+            "hidden": true,
+            "condition": {
+                "type": "equals",
+                "lhs": "${hostSystemName}",
+                "rhs": "Linux"
+            },
+            "cacheVariables": {
+                "CMAKE_CXX_COMPILER": "clang++"
+            },
+            "vendor": {
+                "jetbrains.com/clion": {
+                    "toolchain": "LLVM"
                 }
             }
         },
@@ -45,6 +62,11 @@
             "name": "linux-gcc-debug",
             "displayName": "Linux GCC Debug",
             "inherits": ["linux-gcc", "debug"]
+        },
+        {
+            "name": "linux-llvm-debug",
+            "displayName": "Linux LLVM Debug",
+            "inherits": ["linux-llvm", "debug"]
         },
         {
             "name": "windows-msvc",
@@ -59,7 +81,7 @@
             },
             "vendor": {
                 "jetbrains.com/clion": {
-                    "toolchain": "MSVC-x64"
+                    "toolchain": "MSVC"
                 }
             }
         },
@@ -74,6 +96,11 @@
             "name": "linux-gcc-debug-build",
             "displayName": "Linux GCC Debug Build",
             "configurePreset": "linux-gcc-debug"
+        },
+        {
+            "name": "linux-llvm-debug-build",
+            "displayName": "Linux LLVM Debug Build",
+            "configurePreset": "linux-llvm-debug"
         },
         {
             "name": "windows-msvc-debug-build",

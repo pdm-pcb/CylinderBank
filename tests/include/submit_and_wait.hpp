@@ -7,7 +7,7 @@
 
 namespace cb::vulkan
 {
-[[nodiscard]] static
+[[nodiscard]] inline
 vk::Result submit_and_wait(LogicalDevice const &logical_device,
                            vk::raii::CommandBuffer const &cmd_buffer)
 {
@@ -48,7 +48,7 @@ vk::Result submit_and_wait(LogicalDevice const &logical_device,
     return result;
 }
 
-[[nodiscard]] static
+[[nodiscard]] inline
 vk::Result one_time_submit_and_wait(LogicalDevice const &logical_device,
                                     vk::raii::CommandBuffers const &cmd_buffers)
 {
