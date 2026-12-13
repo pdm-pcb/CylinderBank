@@ -35,9 +35,20 @@ function(cb_configure_target target)
 
     elseif(CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC")
         target_compile_options(
-            ${target} PRIVATE
-            /W4
-            /permissive-
+                ${target} PRIVATE
+                /W4
         )
+
+        if(CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
+            target_compile_options(
+                    ${target} PRIVATE
+                    /clang:-Wno-missing-designated-field-initializers
+            )
+        elseif(CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
+            target_compile_options(
+                    ${target} PRIVATE
+                    /permissive-
+            )
+        endif()
     endif()
 endfunction()

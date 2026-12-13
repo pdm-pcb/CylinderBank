@@ -1,5 +1,5 @@
 {
-    "version": 12,
+    "version": 11,
     "configurePresets": [
         {
             "name": "base",
@@ -8,7 +8,6 @@
             "binaryDir": "${sourceDir}/build/${presetName}",
             "cacheVariables": {
                 "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
-                "BUILD_TESTING": "ON",
                 "CMAKE_COLOR_DIAGNOSTICS": "ON"
             },
             "environment": {
@@ -16,12 +15,26 @@
             }
         },
         {
-            "name": "debug",
+            "name": "development",
             "hidden": true,
             "inherits": "base",
             "cacheVariables": {
-                "CMAKE_BUILD_TYPE": "Debug",
+                "BUILD_TESTING": "ON",
                 "CB_ENABLE_GPU_TESTS": "ON"
+            }
+        },
+        {
+            "name": "debug",
+            "hidden": true,
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Debug"
+            }
+        },
+        {
+            "name": "release",
+            "hidden": true,
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Release"
             }
         },
         {
@@ -61,12 +74,22 @@
         {
             "name": "linux-gcc-debug",
             "displayName": "Linux GCC Debug",
-            "inherits": ["linux-gcc", "debug"]
+            "inherits": ["linux-gcc", "debug", "development"]
         },
         {
             "name": "linux-llvm-debug",
             "displayName": "Linux LLVM Debug",
-            "inherits": ["linux-llvm", "debug"]
+            "inherits": ["linux-llvm", "debug", "development"]
+        },
+        {
+            "name": "linux-gcc-release",
+            "displayName": "Linux GCC Release",
+            "inherits": ["linux-gcc", "release", "development"]
+        },
+        {
+            "name": "linux-llvm-release",
+            "displayName": "Linux LLVM Release",
+            "inherits": ["linux-llvm", "release", "development"]
         },
         {
             "name": "windows-msvc",
@@ -86,9 +109,41 @@
             }
         },
         {
+            "name": "windows-clangcl",
+            "hidden": true,
+            "condition": {
+                "type": "equals",
+                "lhs": "${hostSystemName}",
+                "rhs": "Windows"
+            },
+            "cacheVariables": {
+                "CMAKE_CXX_COMPILER": "clang-cl"
+            },
+            "vendor": {
+                "jetbrains.com/clion": {
+                    "toolchain": "ClangCL"
+                }
+            }
+        },
+        {
             "name": "windows-msvc-debug",
             "displayName": "Windows MSVC Debug",
-            "inherits": ["windows-msvc", "debug"]
+            "inherits": ["windows-msvc", "debug", "development"]
+        },
+        {
+            "name": "windows-clangcl-debug",
+            "displayName": "Windows ClangCL Debug",
+            "inherits": ["windows-clangcl", "debug", "development"]
+        },
+        {
+            "name": "windows-msvc-release",
+            "displayName": "Windows MSVC Release",
+            "inherits": ["windows-msvc", "release", "development"]
+        },
+        {
+            "name": "windows-clangcl-release",
+            "displayName": "Windows ClangCL Release",
+            "inherits": ["windows-clangcl", "release", "development"]
         }
     ],
     "buildPresets": [
@@ -103,9 +158,34 @@
             "configurePreset": "linux-llvm-debug"
         },
         {
+            "name": "linux-gcc-release-build",
+            "displayName": "Linux GCC Release Build",
+            "configurePreset": "linux-gcc-release"
+        },
+        {
+            "name": "linux-llvm-release-build",
+            "displayName": "Linux LLVM Release Build",
+            "configurePreset": "linux-llvm-release"
+        },
+        {
             "name": "windows-msvc-debug-build",
             "displayName": "Windows MSVC Debug Build",
             "configurePreset": "windows-msvc-debug"
+        },
+        {
+            "name": "windows-clangcl-debug-build",
+            "displayName": "Windows ClangCL Debug Build",
+            "configurePreset": "windows-clangcl-debug"
+        },
+        {
+            "name": "windows-msvc-release-build",
+            "displayName": "Windows MSVC Release Build",
+            "configurePreset": "windows-msvc-release"
+        },
+        {
+            "name": "windows-clangcl-release-build",
+            "displayName": "Windows ClangCL Release Build",
+            "configurePreset": "windows-clangcl-release"
         }
     ],
     "testPresets": [
@@ -122,9 +202,81 @@
             }
         },
         {
+            "name": "linux-llvm-debug-test",
+            "displayName": "Linux LLVM Debug Test",
+            "configurePreset": "linux-llvm-debug",
+            "output": {
+                "outputOnFailure": true
+            },
+            "execution": {
+                "noTestsAction": "error",
+                "jobs": ""
+            }
+        },
+        {
+            "name": "linux-gcc-release-test",
+            "displayName": "Linux GCC Release Test",
+            "configurePreset": "linux-gcc-release",
+            "output": {
+                "outputOnFailure": true
+            },
+            "execution": {
+                "noTestsAction": "error",
+                "jobs": ""
+            }
+        },
+        {
+            "name": "linux-llvm-release-test",
+            "displayName": "Linux LLVM Release Test",
+            "configurePreset": "linux-llvm-release",
+            "output": {
+                "outputOnFailure": true
+            },
+            "execution": {
+                "noTestsAction": "error",
+                "jobs": ""
+            }
+        },
+        {
             "name": "windows-msvc-debug-test",
             "displayName": "Windows MSVC Debug Test",
             "configurePreset": "windows-msvc-debug",
+            "output": {
+                "outputOnFailure": true
+            },
+            "execution": {
+                "noTestsAction": "error",
+                "jobs": ""
+            }
+        },
+        {
+            "name": "windows-clangcl-debug-test",
+            "displayName": "Windows ClangCL Debug Test",
+            "configurePreset": "windows-clangcl-debug",
+            "output": {
+                "outputOnFailure": true
+            },
+            "execution": {
+                "noTestsAction": "error",
+                "jobs": ""
+            }
+        },
+        {
+            "name": "windows-msvc-release-test",
+            "displayName": "Windows MSVC Release Test",
+            "configurePreset": "windows-msvc-release",
+            "output": {
+                "outputOnFailure": true
+            },
+            "execution": {
+                "noTestsAction": "error",
+                "jobs": ""
+            }
+        },
+        {
+            "name": "windows-clangcl-release-test",
+            "displayName": "Windows ClangCL Release Test",
+            "configurePreset": "windows-clangcl-release",
             "output": {
                 "outputOnFailure": true
             },
