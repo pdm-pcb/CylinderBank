@@ -1,5 +1,5 @@
-#include <gtest/gtest.h>
 #include <gmock/gmock.h>
+#include <gtest/gtest.h>
 
 #include "CylinderBank/vulkan/commands/CommandPool.hpp"
 #include "CylinderBank/vulkan/memory/Buffer.hpp"
@@ -11,7 +11,7 @@
 namespace cb::vulkan
 {
 
-    TEST_F(ValidatedVulkanMemory, CopiesBufferContents)
+TEST_F(ValidatedVulkanMemory, CopiesBufferContents)
 {
     std::array<std::uint32_t, 4> constexpr expected {
         0x12345678U,
@@ -388,8 +388,7 @@ TEST_F(ValidatedVulkanMemory, WritesUploadBufferAtOffset)
     cmd_buffer.copyBuffer2(copy_info);
 
     vk::BufferMemoryBarrier2 const copy_barrier {
-        .srcStageMask = vk::PipelineStageFlagBits2::eClear
-                        | vk::PipelineStageFlagBits2::eCopy,
+        .srcStageMask = vk::PipelineStageFlagBits2::eClear | vk::PipelineStageFlagBits2::eCopy,
         .srcAccessMask = vk::AccessFlagBits2::eTransferWrite,
 
         .dstStageMask = vk::PipelineStageFlagBits2::eHost,
@@ -526,16 +525,11 @@ TEST_F(ValidatedVulkanMemory, CopiesLargerBufferContents)
 {
     constexpr auto buffer_size = 64U * 1024U;
 
-    std::vector<std::uint32_t> expected(
-        buffer_size / sizeof(std::uint32_t)
-    );
+    std::vector<std::uint32_t> expected(buffer_size / sizeof(std::uint32_t));
 
     std::mt19937 generator { 42U };
 
-    std::ranges::generate(expected, [&generator]()
-    {
-        return generator();
-    });
+    std::ranges::generate(expected, [&generator]() { return generator(); });
 
     auto const bytes = std::as_bytes(std::span { expected });
 
@@ -623,6 +617,143 @@ TEST_F(ValidatedVulkanMemory, CopiesLargerBufferContents)
     std::array<std::uint32_t, (buffer_size / sizeof(std::uint32_t))> actual { };
     destination.read_into(std::as_writable_bytes(std::span { actual }));
     EXPECT_THAT(actual, testing::ElementsAreArray(expected));
+}
+
+TEST_F(ValidatedVulkanMemory, CopiesThroughDevicePreferredBuffer)
+{
+    std::array<std::uint32_t, 4> constexpr expected {
+        0x12345678U,
+        0xABCDEF01U,
+        0xDEADBEEFU,
+        0x87654321U,
+    };
+
+    auto const bytes = std::as_bytes(std::span { expected });
+    auto const buffer_size = bytes.size();
+
+    Buffer source {
+        *_allocator,
+        {
+            .size = buffer_size,
+            .usage = vk::BufferUsageFlagBits::eTransferSrc,
+            .access = MemoryAccess::Upload,
+        },
+    };
+
+    Buffer const intermediate
+    {
+        *_allocator,
+        {
+            .size = buffer_size,
+            .usage = vk::BufferUsageFlagBits::eTransferDst
+                    | vk::BufferUsageFlagBits::eTransferSrc,
+            .access = MemoryAccess::DevicePreferred,
+        },
+    };
+
+    Buffer const destination {
+        *_allocator,
+        {
+            .size = buffer_size,
+            .usage = vk::BufferUsageFlagBits::eTransferDst,
+            .access = MemoryAccess::Readback,
+        },
+    };
+
+    source.write_from(bytes);
+
+    CommandPool pool {
+        *_logical_device,
+        _logical_device->graphics_queue_family_index(),
+    };
+
+    auto const cmd_buffers = pool.allocate_primary();
+    ASSERT_EQ(cmd_buffers.size(), 1U);
+
+    auto const &cmd_buffer = cmd_buffers.front();
+
+    cmd_buffer.begin(
+        vk::CommandBufferBeginInfo {
+            .flags = vk::CommandBufferUsageFlagBits::eOneTimeSubmit,
+        }
+    );
+
+    vk::BufferCopy2 const region {
+        .srcOffset = 0U,
+        .dstOffset = 0U,
+        .size = buffer_size,
+    };
+
+    vk::CopyBufferInfo2 const staging_copy_info {
+        .srcBuffer = source.native(),
+        .dstBuffer = intermediate.native(),
+        .regionCount = 1U,
+        .pRegions = &region,
+    };
+
+    cmd_buffer.copyBuffer2(staging_copy_info);
+
+    vk::BufferMemoryBarrier2 const staging_barrier {
+        .srcStageMask = vk::PipelineStageFlagBits2::eCopy,
+        .srcAccessMask = vk::AccessFlagBits2::eTransferWrite,
+
+        .dstStageMask = vk::PipelineStageFlagBits2::eCopy,
+        .dstAccessMask = vk::AccessFlagBits2::eTransferRead,
+
+        .srcQueueFamilyIndex = vk::QueueFamilyIgnored,
+        .dstQueueFamilyIndex = vk::QueueFamilyIgnored,
+
+        .buffer = intermediate.native(),
+        .offset = 0U,
+        .size = buffer_size,
+    };
+
+    vk::DependencyInfo const staging_dependency_info {
+        .bufferMemoryBarrierCount = 1U,
+        .pBufferMemoryBarriers = &staging_barrier,
+    };
+
+    cmd_buffer.pipelineBarrier2(staging_dependency_info);
+
+    vk::CopyBufferInfo2 const dst_copy_info {
+        .srcBuffer = intermediate.native(),
+        .dstBuffer = destination.native(),
+        .regionCount = 1U,
+        .pRegions = &region,
+    };
+
+    cmd_buffer.copyBuffer2(dst_copy_info);
+
+    vk::BufferMemoryBarrier2 const dst_barrier {
+        .srcStageMask = vk::PipelineStageFlagBits2::eCopy,
+        .srcAccessMask = vk::AccessFlagBits2::eTransferWrite,
+
+        .dstStageMask = vk::PipelineStageFlagBits2::eHost,
+        .dstAccessMask = vk::AccessFlagBits2::eHostRead,
+
+        .srcQueueFamilyIndex = vk::QueueFamilyIgnored,
+        .dstQueueFamilyIndex = vk::QueueFamilyIgnored,
+
+        .buffer = destination.native(),
+        .offset = 0U,
+        .size = buffer_size,
+    };
+
+    vk::DependencyInfo const dst_dependency_info {
+        .bufferMemoryBarrierCount = 1U,
+        .pBufferMemoryBarriers = &dst_barrier,
+    };
+
+    cmd_buffer.pipelineBarrier2(dst_dependency_info);
+
+    cmd_buffer.end();
+
+    auto const result = submit_and_wait(*_logical_device, cmd_buffer);
+    ASSERT_EQ(result, vk::Result::eSuccess);
+
+    std::array<std::uint32_t, 4> actual { };
+    destination.read_into(std::as_writable_bytes(std::span { actual }));
+    EXPECT_EQ(actual, expected);
 }
 
 } // namespace cb::vulkan

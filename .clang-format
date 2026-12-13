@@ -4,6 +4,8 @@ BreakBeforeBraces: Allman
 NamespaceIndentation: None
 ColumnLimit: 100
 QualifierAlignment: Right
+AllowShortFunctionsOnASingleLine: None
+AllowShortBlocksOnASingleLine: Never
 SpaceBeforeParens: Never
 SpaceBeforeCpp11BracedList: true
 Cpp11BracedListStyle: false
