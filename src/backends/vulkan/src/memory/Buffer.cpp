@@ -56,7 +56,7 @@ Buffer::~Buffer() noexcept
 }
 
 // =============================================================================
-void Buffer::write_from(std::span<std::byte const> source, vk::DeviceSize offset)
+void Buffer::write_from(std::span<std::byte const> source, vk::DeviceSize offset) const
 {
     if (_access != MemoryAccess::Upload)
     {

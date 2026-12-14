@@ -35,7 +35,7 @@ public:
     // Caller must ensure no conflicting GPU access to the written range is
     // pending
     void write_from(std::span<std::byte const> source,
-                    vk::DeviceSize offset = 0U);
+                    vk::DeviceSize offset = 0U) const;
 
     // Caller must establish visibility and completion of relevant GPU writes
     // before reading

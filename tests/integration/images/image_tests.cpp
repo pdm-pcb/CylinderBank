@@ -1,0 +1,138 @@
+#include <gtest/gtest.h>
+
+#include "CylinderBank/vulkan/images/Image.hpp"
+#include "fixtures/ValidatedVulkanMemory.hpp"
+
+namespace cb::vulkan
+{
+
+TEST_F(ValidatedVulkanMemory, CreatesAndDestroysImage)
+{
+    Image const image {
+        *_allocator,
+        {
+            .extent = { 256U, 256U },
+            .format = vk::Format::eR8G8B8A8Unorm,
+            .usage = vk::ImageUsageFlagBits::eSampled | vk::ImageUsageFlagBits::eTransferDst,
+        },
+    };
+
+    ASSERT_TRUE(image.native());
+
+    EXPECT_EQ(image.description().extent.width, 256U);
+    EXPECT_EQ(image.description().extent.height, 256U);
+    EXPECT_EQ(image.description().format, vk::Format::eR8G8B8A8Unorm);
+}
+
+TEST_F(ValidatedVulkanMemory, RejectsInvalidDescription)
+{
+    ImageDesc const invalid_desc {
+        .extent = { 0U, 256U },
+        .format = vk::Format::eR8G8B8A8Unorm,
+        .usage = vk::ImageUsageFlagBits::eSampled,
+    };
+
+    EXPECT_THROW(
+        ( Image { *_allocator, invalid_desc } ),
+        std::invalid_argument
+    );
+}
+
+TEST_F(ValidatedVulkanMemory, MoveConstructsImage)
+{
+    Image image_a {
+        *_allocator,
+        {
+            .extent = { 256U, 256U },
+            .format = vk::Format::eR8G8B8A8Unorm,
+            .usage = vk::ImageUsageFlagBits::eSampled | vk::ImageUsageFlagBits::eTransferDst,
+        },
+    };
+
+    ASSERT_TRUE(image_a.native());
+    auto const original_handle = image_a.native();
+
+    Image image_b { std::move(image_a) };
+
+    EXPECT_EQ(image_b.native(), original_handle);
+    EXPECT_FALSE(image_a.native());
+}
+
+TEST_F(ValidatedVulkanMemory, MoveAssignsImage)
+{
+    ImageDesc const desc {
+        .extent = { 256U, 256U },
+        .format = vk::Format::eR8G8B8A8Unorm,
+        .usage = vk::ImageUsageFlagBits::eSampled | vk::ImageUsageFlagBits::eTransferDst,
+    };
+
+    Image image_a { *_allocator, desc };
+    Image image_b { *_allocator, desc };
+
+    ASSERT_TRUE(image_a.native());
+    ASSERT_TRUE(image_b.native());
+    ASSERT_NE(image_a.native(), image_b.native());
+
+    auto const original_handle = image_a.native();
+
+    image_b = std::move(image_a);
+
+    EXPECT_EQ(image_b.native(), original_handle);
+    EXPECT_FALSE(image_a.native());
+}
+
+TEST_F(ValidatedVulkanMemory, SupportsSelfMoveAssignment)
+{
+    Image image_a {
+        *_allocator,
+        {
+            .extent = { 256U, 256U },
+            .format = vk::Format::eR8G8B8A8Unorm,
+            .usage = vk::ImageUsageFlagBits::eSampled | vk::ImageUsageFlagBits::eTransferDst,
+        },
+    };
+
+    ASSERT_TRUE(image_a.native());
+
+    auto const original_handle = image_a.native();
+
+    image_a = std::move(image_a);
+
+    EXPECT_EQ(image_a.native(), original_handle);
+}
+
+TEST_F(ValidatedVulkanMemory, PreservesDescriptionAfterMove)
+{
+    Image image_a {
+        *_allocator,
+        {
+            .extent = { 256U, 256U },
+            .format = vk::Format::eR8G8B8A8Unorm,
+            .usage = vk::ImageUsageFlagBits::eSampled,
+        },
+    };
+
+    ASSERT_TRUE(image_a.native());
+    EXPECT_EQ(image_a.description().extent.width, 256U);
+    EXPECT_EQ(image_a.description().usage, vk::ImageUsageFlagBits::eSampled);
+
+    Image image_b {
+        *_allocator,
+        {
+            .extent = { 512U, 512U },
+            .format = vk::Format::eR8G8B8A8Unorm,
+            .usage = vk::ImageUsageFlagBits::eColorAttachment,
+        },
+    };
+
+    ASSERT_TRUE(image_b.native());
+
+    image_a = std::move(image_b);
+
+    EXPECT_TRUE(image_a.native());
+    EXPECT_FALSE(image_b.native());
+    EXPECT_EQ(image_a.description().extent.width, 512U);
+    EXPECT_EQ(image_a.description().usage, vk::ImageUsageFlagBits::eColorAttachment);
+}
+
+} // namespace cb::vulkan

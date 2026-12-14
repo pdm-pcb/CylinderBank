@@ -28,6 +28,8 @@ target_sources(
         src/memory/memory_access.cpp
         src/memory/Buffer.cpp
         src/memory/validate_range.cpp
+        src/images/image_desc.cpp
+        src/images/Image.cpp
 )
 
 target_include_directories(
