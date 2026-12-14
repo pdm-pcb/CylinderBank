@@ -58,9 +58,7 @@ vk::ImageCreateInfo make_image_create_info(ImageDesc const &desc)
     return {
         .imageType = vk::ImageType::e2D,
         .format = desc.format,
-        .extent = {
-            desc.extent.width, desc.extent.height, 1U,
-        },
+        .extent = { .width = desc.extent.width, .height = desc.extent.height, .depth = 1U },
         .mipLevels = desc.mip_levels,
         .arrayLayers = desc.array_layers,
         .samples = vk::SampleCountFlagBits::e1,
