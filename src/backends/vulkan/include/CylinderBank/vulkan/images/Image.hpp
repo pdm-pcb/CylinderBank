@@ -26,7 +26,7 @@ public:
     Image & operator=(Image const &) = delete;
 
     // As above, this move operator will destroy an existing image if it has
-    // one, so all pending GPU operations that reference it must be allowed\
+    // one, so all pending GPU operations that reference it must be allowed
     // to complete before moving something else in
     Image & operator=(Image &&rhs) noexcept;
 

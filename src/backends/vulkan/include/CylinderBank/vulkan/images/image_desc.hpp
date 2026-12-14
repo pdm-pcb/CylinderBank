@@ -8,7 +8,7 @@ namespace cb::vulkan
 
 struct ImageDesc final
 {
-    vk::Extent3D extent { };
+    vk::Extent2D extent { };
     vk::Format format { vk::Format::eUndefined };
     vk::ImageUsageFlags usage { };
     std::uint32_t mip_levels { 1U };

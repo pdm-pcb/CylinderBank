@@ -11,7 +11,7 @@ TEST_F(ValidatedVulkanMemory, CreatesAndDestroysImage)
     Image const image {
         *_allocator,
         {
-            .extent = { 256U, 256U },
+            .extent = { .width = 256U, .height = 256U },
             .format = vk::Format::eR8G8B8A8Unorm,
             .usage = vk::ImageUsageFlagBits::eSampled | vk::ImageUsageFlagBits::eTransferDst,
         },
@@ -27,7 +27,7 @@ TEST_F(ValidatedVulkanMemory, CreatesAndDestroysImage)
 TEST_F(ValidatedVulkanMemory, RejectsInvalidDescription)
 {
     ImageDesc const invalid_desc {
-        .extent = { 0U, 256U },
+        .extent = { .width = 0U, .height = 256U },
         .format = vk::Format::eR8G8B8A8Unorm,
         .usage = vk::ImageUsageFlagBits::eSampled,
     };
@@ -43,7 +43,7 @@ TEST_F(ValidatedVulkanMemory, MoveConstructsImage)
     Image image_a {
         *_allocator,
         {
-            .extent = { 256U, 256U },
+            .extent = { .width = 256U, .height = 256U },
             .format = vk::Format::eR8G8B8A8Unorm,
             .usage = vk::ImageUsageFlagBits::eSampled | vk::ImageUsageFlagBits::eTransferDst,
         },
@@ -61,7 +61,7 @@ TEST_F(ValidatedVulkanMemory, MoveConstructsImage)
 TEST_F(ValidatedVulkanMemory, MoveAssignsImage)
 {
     ImageDesc const desc {
-        .extent = { 256U, 256U },
+        .extent = { .width = 256U, .height = 256U },
         .format = vk::Format::eR8G8B8A8Unorm,
         .usage = vk::ImageUsageFlagBits::eSampled | vk::ImageUsageFlagBits::eTransferDst,
     };
@@ -86,7 +86,7 @@ TEST_F(ValidatedVulkanMemory, SupportsSelfMoveAssignment)
     Image image_a {
         *_allocator,
         {
-            .extent = { 256U, 256U },
+            .extent = { .width = 256U, .height = 256U },
             .format = vk::Format::eR8G8B8A8Unorm,
             .usage = vk::ImageUsageFlagBits::eSampled | vk::ImageUsageFlagBits::eTransferDst,
         },
@@ -96,7 +96,7 @@ TEST_F(ValidatedVulkanMemory, SupportsSelfMoveAssignment)
 
     auto const original_handle = image_a.native();
 
-    image_a = std::move(image_a);
+    image_a.operator=(std::move(image_a));
 
     EXPECT_EQ(image_a.native(), original_handle);
 }
@@ -106,7 +106,7 @@ TEST_F(ValidatedVulkanMemory, PreservesDescriptionAfterMove)
     Image image_a {
         *_allocator,
         {
-            .extent = { 256U, 256U },
+            .extent = { .width = 256U, .height = 256U },
             .format = vk::Format::eR8G8B8A8Unorm,
             .usage = vk::ImageUsageFlagBits::eSampled,
         },
@@ -119,7 +119,7 @@ TEST_F(ValidatedVulkanMemory, PreservesDescriptionAfterMove)
     Image image_b {
         *_allocator,
         {
-            .extent = { 512U, 512U },
+            .extent = { .width = 512U, .height = 512U },
             .format = vk::Format::eR8G8B8A8Unorm,
             .usage = vk::ImageUsageFlagBits::eColorAttachment,
         },
