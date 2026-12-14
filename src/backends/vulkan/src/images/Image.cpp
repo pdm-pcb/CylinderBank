@@ -42,7 +42,7 @@ Image::~Image() noexcept
 
 // =================================================================================================
 Image::Image(Image &&rhs) noexcept :
-    _native     { std::exchange(rhs._native,     nullptr) },
+    _native     { std::exchange(rhs._native,     VK_NULL_HANDLE) },
     _allocator  { std::exchange(rhs._allocator,  nullptr) },
     _allocation { std::exchange(rhs._allocation, nullptr) },
     _desc       { rhs._desc }
@@ -57,7 +57,7 @@ Image & Image::operator=(Image &&rhs) noexcept
     {
         _release();
 
-        _native     = std::exchange(rhs._native,     nullptr);
+        _native     = std::exchange(rhs._native,     VK_NULL_HANDLE);
         _allocator  = std::exchange(rhs._allocator,  nullptr);
         _allocation = std::exchange(rhs._allocation, nullptr);
         _desc       = rhs._desc;
@@ -78,7 +78,7 @@ void Image::_release() noexcept
         );
     }
 
-    _native     = nullptr;
+    _native     = VK_NULL_HANDLE;
     _allocator  = nullptr;
     _allocation = nullptr;
 }

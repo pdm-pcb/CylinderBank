@@ -41,10 +41,10 @@ public:
     }
 
 private:
-    VkImage _native { nullptr };
+    VkImage _native { VK_NULL_HANDLE };
 
     MemoryAllocator const *_allocator { nullptr };
-    ::VmaAllocation _allocation {  };
+    ::VmaAllocation _allocation { nullptr };
 
     ImageDesc _desc { };
 

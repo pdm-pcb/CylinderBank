@@ -43,7 +43,8 @@ if(CB_ENABLE_VULKAN)
     gtest_discover_tests(
             cylinderbank_unit_tests
             PROPERTIES
-                LABELS "unit\;vulkan"
+                LABELS "unit"
+                LABELS "vulkan"
                 TIMEOUT 300
     )
 
@@ -81,12 +82,20 @@ if(CB_ENABLE_VULKAN)
 
         cb_configure_target(cylinderbank_integration_tests)
 
+        set_property(
+            TARGET cylinderbank_integration_tests
+            PROPERTY TEST_LAUNCHER
+                "${CMAKE_COMMAND}" -E env
+                "VK_VALIDATION_VALIDATE_SYNC=1"
+                "DISABLE_RTSS_LAYER=1"
+        )
+
         gtest_discover_tests(
             cylinderbank_integration_tests
             PROPERTIES
-                LABELS "integration\;vulkan"
+                LABELS "integration"
+                LABELS "vulkan"
                 TIMEOUT 300
-                ENVIRONMENT "VK_VALIDATION_VALIDATE_SYNC=1\;DISABLE_RTSS_LAYER=1"
         )
     endif()
 endif()
