@@ -33,8 +33,8 @@ if(CB_ENABLE_VULKAN)
     )
 
     target_include_directories(
-            cylinderbank_unit_tests
-            PRIVATE
+        cylinderbank_unit_tests
+        PRIVATE
             "${CMAKE_CURRENT_SOURCE_DIR}/include"
     )
 
@@ -74,8 +74,8 @@ if(CB_ENABLE_VULKAN)
         )
 
         target_include_directories(
-                cylinderbank_integration_tests
-                PRIVATE
+            cylinderbank_integration_tests
+            PRIVATE
                 "${CMAKE_CURRENT_SOURCE_DIR}/include"
         )
 
