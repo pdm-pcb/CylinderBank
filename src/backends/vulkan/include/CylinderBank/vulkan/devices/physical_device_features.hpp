@@ -2,8 +2,8 @@
 #define CYLINDERBANK_VULKAN_DEVICES_PHYSICAL_DEVICE_FEATURES_HPP
 
 #include <vulkan/vulkan_raii.hpp>
-
 #include <expected>
+#include <cstdint>
 
 namespace cb::vulkan
 {

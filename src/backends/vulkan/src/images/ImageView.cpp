@@ -3,6 +3,10 @@
 #include "CylinderBank/vulkan/devices/LogicalDevice.hpp"
 #include "CylinderBank/vulkan/images/Image.hpp"
 #include "CylinderBank/vulkan/images/image_subresource.hpp"
+#include "CylinderBank/vulkan/images/image_helpers.hpp"
+
+#include <utility>
+#include <vulkan/vulkan.hpp>
 
 namespace cb::vulkan
 {

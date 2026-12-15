@@ -2,6 +2,14 @@
 
 #include "CylinderBank/vulkan/memory/MemoryAllocator.hpp"
 #include "CylinderBank/vulkan/memory/validate_buffer_range.hpp"
+#include "CylinderBank/vulkan/memory/memory_access.hpp"
+
+#include <cstddef>
+#include <cstring>
+#include <span>
+#include <stdexcept>
+#include <vk_mem_alloc.h>
+#include <vulkan/vulkan.hpp>
 
 namespace cb::vulkan
 {

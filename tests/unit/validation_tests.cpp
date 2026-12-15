@@ -1,6 +1,6 @@
-#include <gtest/gtest.h>
-
 #include "CylinderBank/vulkan/validation.hpp"
+
+#include <gtest/gtest.h>
 
 namespace cb::vulkan
 {

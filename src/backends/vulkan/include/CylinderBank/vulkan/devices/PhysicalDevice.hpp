@@ -1,9 +1,10 @@
 #ifndef CYLINDERBANK_VULKAN_DEVICES_PHYSICAL_DEVICE_HPP
 #define CYLINDERBANK_VULKAN_DEVICES_PHYSICAL_DEVICE_HPP
 
-#include <vulkan/vulkan_raii.hpp>
-
 #include "CylinderBank/vulkan/devices/physical_device_selection.hpp"
+#include "CylinderBank/vulkan/devices/physical_device_eval.hpp"
+
+#include <vulkan/vulkan_raii.hpp>
 
 namespace cb::vulkan
 {

@@ -1,10 +1,14 @@
 #ifndef CYLINDERBANK_VULKAN_IMAGES_IMAGE_HELPERS_HPP
 #define CYLINDERBANK_VULKAN_IMAGES_IMAGE_HELPERS_HPP
 
-#include <vulkan/vulkan.hpp>
-
 #include "CylinderBank/vulkan/images/ImageDesc.hpp"
 #include "CylinderBank/vulkan/images/image_subresource.hpp"
+
+#include <vulkan/vulkan.hpp>
+#include <algorithm>
+#include <bit>
+#include <cstdint>
+#include <stdexcept>
 
 namespace cb::vulkan
 {

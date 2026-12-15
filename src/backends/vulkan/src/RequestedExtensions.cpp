@@ -1,6 +1,10 @@
 #include "CylinderBank/vulkan/RequestedExtensions.hpp"
 
 #include <algorithm>
+#include <expected>
+#include <span>
+#include <string>
+#include <vector>
 
 namespace cb::vulkan
 {

@@ -1,6 +1,7 @@
-#include <gtest/gtest.h>
-
 #include "CylinderBank/vulkan/memory/memory_access.hpp"
+
+#include <gtest/gtest.h>
+#include <vk_mem_alloc.h>
 
 namespace cb::vulkan
 {

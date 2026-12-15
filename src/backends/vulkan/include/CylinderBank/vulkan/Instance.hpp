@@ -6,6 +6,10 @@
 #include "CylinderBank/vulkan/validation.hpp"
 
 #include <vulkan/vulkan_raii.hpp>
+#include <cstdint>
+#include <memory>
+#include <string>
+#include <vector>
 
 namespace cb::vulkan
 {

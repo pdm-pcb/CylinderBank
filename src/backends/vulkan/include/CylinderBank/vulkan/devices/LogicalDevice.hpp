@@ -2,6 +2,8 @@
 #define CYLINDERBANK_VULKAN_DEVICES_LOGICAL_DEVICE_HPP
 
 #include <vulkan/vulkan_raii.hpp>
+#include <cstdint>
+#include <limits>
 
 namespace cb::vulkan
 {

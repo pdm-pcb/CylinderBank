@@ -1,7 +1,13 @@
+#include "CylinderBank/vulkan/Instance.hpp"
+#include "CylinderBank/vulkan/devices/physical_device_eval.hpp"
 #include "fixtures/ValidatedVulkanInstance.hpp"
 #include "mock_physical_device.hpp"
 
 #include "CylinderBank/vulkan/devices/PhysicalDevice.hpp"
+
+#include <gtest/gtest.h>
+#include <type_traits>
+#include <vulkan/vulkan.hpp>
 
 namespace cb::vulkan
 {

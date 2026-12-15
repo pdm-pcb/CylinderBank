@@ -1,6 +1,8 @@
 #include "CylinderBank/vulkan/debug_messenger.hpp"
 #include "CylinderBank/vulkan/DiagCollector.hpp"
 
+#include <vulkan/vulkan.hpp>
+
 namespace cb::vulkan
 {
 

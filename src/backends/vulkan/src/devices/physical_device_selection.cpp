@@ -1,4 +1,12 @@
 #include "CylinderBank/vulkan/devices/physical_device_selection.hpp"
+#include "CylinderBank/vulkan/devices/physical_device_eval.hpp"
+
+#include <cstddef>
+#include <cstdint>
+#include <optional>
+#include <span>
+#include <utility>
+#include <vulkan/vulkan.hpp>
 
 namespace
 {

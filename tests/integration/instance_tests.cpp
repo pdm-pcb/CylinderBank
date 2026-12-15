@@ -1,7 +1,13 @@
-#include <gtest/gtest.h>
-
 #include "CylinderBank/vulkan/Instance.hpp"
+#include "CylinderBank/vulkan/DiagCollector.hpp"
+#include "CylinderBank/vulkan/validation.hpp"
 #include "fixtures/ValidatedVulkanInstance.hpp"
+
+#include <gtest/gtest.h>
+#include <algorithm>
+#include <memory>
+#include <stdexcept>
+#include <vulkan/vulkan_raii.hpp>
 
 namespace cb::vulkan
 {

@@ -1,7 +1,12 @@
-#include <gtest/gtest.h>
-
 #include "CylinderBank/vulkan/images/image_helpers.hpp"
+#include "CylinderBank/vulkan/images/ImageDesc.hpp"
 #include "mock_resource_handle.hpp"
+
+#include <gtest/gtest.h>
+#include <array>
+#include <cstdint>
+#include <stdexcept>
+#include <vulkan/vulkan.hpp>
 
 namespace cb::vulkan
 {

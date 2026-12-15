@@ -1,6 +1,7 @@
-#include <gtest/gtest.h>
-
 #include "CylinderBank/vulkan/memory/validate_buffer_range.hpp"
+
+#include <gtest/gtest.h>
+#include <stdexcept>
 
 namespace cb::vulkan
 {

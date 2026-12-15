@@ -1,6 +1,7 @@
-#include <gtest/gtest.h>
-
 #include "CylinderBank/vulkan/devices/device_feature_chain.hpp"
+
+#include <gtest/gtest.h>
+#include <vulkan/vulkan.hpp>
 
 namespace cb::vulkan
 {

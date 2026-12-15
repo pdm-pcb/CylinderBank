@@ -1,7 +1,9 @@
+#include "CylinderBank/vulkan/RequestedExtensions.hpp"
+
 #include <gtest/gtest.h>
 #include <vulkan/vulkan_raii.hpp>
-
-#include "CylinderBank/vulkan/RequestedExtensions.hpp"
+#include <string>
+#include <vector>
 
 namespace cb::vulkan
 {

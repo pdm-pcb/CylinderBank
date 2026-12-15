@@ -4,6 +4,10 @@
 #include "CylinderBank/vulkan/devices/LogicalDevice.hpp"
 
 #include <chrono>
+#include <cstddef>
+#include <cstdint>
+#include <vector>
+#include <vulkan/vulkan_raii.hpp>
 
 namespace cb::vulkan
 {

@@ -2,6 +2,10 @@
 #define CYLINDERBANK_VULKAN_DEVICES_DEVICE_QUEUES_HPP
 
 #include <vulkan/vulkan_raii.hpp>
+#include <cstddef>
+#include <cstdint>
+#include <optional>
+#include <span>
 
 namespace cb::vulkan
 {

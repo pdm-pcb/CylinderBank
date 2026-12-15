@@ -1,9 +1,13 @@
 #ifndef FIXTURES_VALIDATED_VULKAN_INSTANCE_HPP
 #define FIXTURES_VALIDATED_VULKAN_INSTANCE_HPP
 
-#include <gtest/gtest.h>
-
 #include "CylinderBank/vulkan/Instance.hpp"
+#include "CylinderBank/vulkan/DiagCollector.hpp"
+#include "CylinderBank/vulkan/validation.hpp"
+
+#include <gtest/gtest.h>
+#include <memory>
+#include <vulkan/vulkan.hpp>
 
 namespace cb::vulkan
 {

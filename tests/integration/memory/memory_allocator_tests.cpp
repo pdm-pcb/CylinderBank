@@ -1,7 +1,12 @@
-#include <gtest/gtest.h>
-
 #include "CylinderBank/vulkan/memory/MemoryAllocator.hpp"
+#include "CylinderBank/vulkan/Instance.hpp"
+#include "CylinderBank/vulkan/devices/LogicalDevice.hpp"
+#include "CylinderBank/vulkan/devices/PhysicalDevice.hpp"
 #include "fixtures/ValidatedVulkanDevice.hpp"
+
+#include <gtest/gtest.h>
+#include <type_traits>
+#include <vk_mem_alloc.h>
 
 namespace cb::vulkan
 {

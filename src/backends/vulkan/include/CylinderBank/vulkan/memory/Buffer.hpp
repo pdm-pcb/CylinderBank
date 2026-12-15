@@ -1,10 +1,12 @@
 #ifndef CYLINDERBANK_VULKAN_MEMORY_BUFFER_HPP
 #define CYLINDERBANK_VULKAN_MEMORY_BUFFER_HPP
 
+#include "CylinderBank/vulkan/memory/memory_access.hpp"
+
 #include <vulkan/vulkan.hpp>
 #include <vk_mem_alloc.h>
-
-#include "CylinderBank/vulkan/memory/memory_access.hpp"
+#include <cstddef>
+#include <span>
 
 namespace cb::vulkan
 {

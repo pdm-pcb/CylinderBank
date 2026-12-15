@@ -2,6 +2,8 @@
 #define CYLINDERBANK_VULKAN_MEMORY_MEMORY_ACCESS_HPP
 
 #include <vk_mem_alloc.h>
+#include <cstdint>
+#include <stdexcept>
 
 namespace cb::vulkan
 {

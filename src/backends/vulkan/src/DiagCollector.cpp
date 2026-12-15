@@ -1,5 +1,12 @@
 #include "CylinderBank/vulkan/DiagCollector.hpp"
 
+#include <algorithm>
+#include <atomic>
+#include <mutex>
+#include <utility>
+#include <vector>
+#include <vulkan/vulkan.hpp>
+
 namespace cb::vulkan
 {
 

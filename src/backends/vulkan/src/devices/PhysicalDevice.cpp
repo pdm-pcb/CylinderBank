@@ -3,6 +3,13 @@
 #include "CylinderBank/vulkan/Instance.hpp"
 #include "CylinderBank/vulkan/api_version.hpp"
 #include "CylinderBank/vulkan/devices/physical_device_selection.hpp"
+#include "CylinderBank/vulkan/devices/physical_device_eval.hpp"
+
+#include <cstdint>
+#include <stdexcept>
+#include <utility>
+#include <vector>
+#include <vulkan/vulkan_raii.hpp>
 
 namespace cb::vulkan
 {

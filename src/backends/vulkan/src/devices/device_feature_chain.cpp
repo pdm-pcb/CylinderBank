@@ -2,6 +2,8 @@
 
 #include "CylinderBank/vulkan/devices/physical_device_features.hpp"
 
+#include <vulkan/vulkan.hpp>
+
 namespace cb::vulkan
 {
 

@@ -3,6 +3,8 @@
 
 #include "CylinderBank/vulkan/devices/physical_device_eval.hpp"
 
+#include <vulkan/vulkan.hpp>
+
 namespace cb::vulkan
 {
 

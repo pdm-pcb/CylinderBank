@@ -1,7 +1,10 @@
+#include "CylinderBank/vulkan/DiagCollector.hpp"
+
 #include <gtest/gtest.h>
 #include <thread>
-
-#include "CylinderBank/vulkan/DiagCollector.hpp"
+#include <cstddef>
+#include <vector>
+#include <vulkan/vulkan.hpp>
 
 namespace cb::vulkan
 {

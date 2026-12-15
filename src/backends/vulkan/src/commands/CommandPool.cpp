@@ -1,4 +1,9 @@
 #include "CylinderBank/vulkan/commands/CommandPool.hpp"
+#include "CylinderBank/vulkan/devices/LogicalDevice.hpp"
+
+#include <cstdint>
+#include <stdexcept>
+#include <vulkan/vulkan_raii.hpp>
 
 namespace cb::vulkan
 {

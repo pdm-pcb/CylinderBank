@@ -2,6 +2,7 @@
 #define CYLINDERBANK_VULKAN_MEMORY_VALIDATE_RANGE_HPP
 
 #include <vulkan/vulkan.hpp>
+#include <stdexcept>
 
 namespace cb::vulkan
 {

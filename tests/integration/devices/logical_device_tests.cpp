@@ -1,10 +1,12 @@
-#include <gtest/gtest.h>
-
 #include "CylinderBank/vulkan/devices/LogicalDevice.hpp"
 #include "CylinderBank/vulkan/devices/PhysicalDevice.hpp"
+#include "CylinderBank/vulkan/devices/physical_device_eval.hpp"
 #include "fixtures/ValidatedVulkanDevice.hpp"
 
+#include <gtest/gtest.h>
 #include <chrono>
+#include <type_traits>
+#include <vulkan/vulkan_raii.hpp>
 
 namespace cb::vulkan
 {

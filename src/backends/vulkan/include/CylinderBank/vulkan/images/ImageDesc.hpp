@@ -2,6 +2,7 @@
 #define CYLINDERBANK_VULKAN_IMAGES_IMAGEDESC_HPP
 
 #include <vulkan/vulkan.hpp>
+#include <cstdint>
 
 namespace cb::vulkan
 {

@@ -3,6 +3,10 @@
 #include "CylinderBank/vulkan/devices/PhysicalDevice.hpp"
 #include "CylinderBank/vulkan/devices/device_feature_chain.hpp"
 
+#include <cstdint>
+#include <vector>
+#include <vulkan/vulkan_raii.hpp>
+
 namespace cb::vulkan
 {
 

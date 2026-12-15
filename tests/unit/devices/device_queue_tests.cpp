@@ -1,6 +1,8 @@
-#include <gtest/gtest.h>
-
 #include "CylinderBank/vulkan/devices/device_queues.hpp"
+
+#include <gtest/gtest.h>
+#include <vector>
+#include <vulkan/vulkan.hpp>
 
 namespace cb::vulkan
 {

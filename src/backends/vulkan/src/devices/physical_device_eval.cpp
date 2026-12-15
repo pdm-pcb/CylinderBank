@@ -2,6 +2,11 @@
 
 #include "CylinderBank/vulkan/api_version.hpp"
 #include "CylinderBank/vulkan/devices/device_queues.hpp"
+#include "CylinderBank/vulkan/RequestedExtensions.hpp"
+#include "CylinderBank/vulkan/devices/physical_device_features.hpp"
+
+#include <cstdint>
+#include <expected>
 
 namespace cb::vulkan
 {

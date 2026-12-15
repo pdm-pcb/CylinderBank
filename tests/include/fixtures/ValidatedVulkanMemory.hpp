@@ -4,6 +4,8 @@
 #include "fixtures/ValidatedVulkanDevice.hpp"
 #include "CylinderBank/vulkan/memory/MemoryAllocator.hpp"
 
+#include <memory>
+
 namespace cb::vulkan
 {
 

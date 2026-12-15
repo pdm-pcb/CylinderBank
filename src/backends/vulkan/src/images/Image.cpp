@@ -2,6 +2,13 @@
 
 #include "CylinderBank/vulkan/memory/MemoryAllocator.hpp"
 #include "CylinderBank/vulkan/memory/memory_access.hpp"
+#include "CylinderBank/vulkan/images/ImageDesc.hpp"
+#include "CylinderBank/vulkan/images/image_helpers.hpp"
+
+#include <stdexcept>
+#include <utility>
+#include <vk_mem_alloc.h>
+#include <vulkan/vulkan.hpp>
 
 namespace cb::vulkan
 {

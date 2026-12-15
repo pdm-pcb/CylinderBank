@@ -1,9 +1,11 @@
 #ifndef CYLINDERBANK_VULKAN_COMMANDS_COMMAND_POOL_HPP
 #define CYLINDERBANK_VULKAN_COMMANDS_COMMAND_POOL_HPP
 
-#include <vulkan/vulkan_raii.hpp>
-
 #include "CylinderBank/vulkan/devices/LogicalDevice.hpp"
+
+#include <vulkan/vulkan_raii.hpp>
+#include <cstdint>
+#include <limits>
 
 namespace cb::vulkan
 {

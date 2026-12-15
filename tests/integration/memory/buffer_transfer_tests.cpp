@@ -1,12 +1,19 @@
-#include <gmock/gmock.h>
-#include <gtest/gtest.h>
-
 #include "CylinderBank/vulkan/commands/CommandPool.hpp"
 #include "CylinderBank/vulkan/memory/Buffer.hpp"
+#include "CylinderBank/vulkan/devices/LogicalDevice.hpp"
+#include "CylinderBank/vulkan/memory/memory_access.hpp"
 #include "fixtures/ValidatedVulkanMemory.hpp"
 #include "submit_and_wait.hpp"
 
+#include <gmock/gmock.h>
+#include <gtest/gtest.h>
 #include <random>
+#include <algorithm>
+#include <array>
+#include <cstdint>
+#include <span>
+#include <vector>
+#include <vulkan/vulkan.hpp>
 
 namespace cb::vulkan
 {

@@ -4,6 +4,9 @@
 #include <vulkan/vulkan_raii.hpp>
 #include <mutex>
 #include <atomic>
+#include <cstddef>
+#include <string>
+#include <vector>
 
 namespace cb::vulkan
 {

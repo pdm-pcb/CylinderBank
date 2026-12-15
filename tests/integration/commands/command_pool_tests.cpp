@@ -1,7 +1,11 @@
-#include <gtest/gtest.h>
-
 #include "CylinderBank/vulkan/commands/CommandPool.hpp"
+#include "CylinderBank/vulkan/devices/LogicalDevice.hpp"
 #include "fixtures/ValidatedVulkanDevice.hpp"
+
+#include <gtest/gtest.h>
+#include <cstdint>
+#include <type_traits>
+#include <utility>
 
 namespace cb::vulkan
 {

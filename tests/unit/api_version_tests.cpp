@@ -1,7 +1,8 @@
+#include "CylinderBank/vulkan/api_version.hpp"
+
 #include <gtest/gtest.h>
 #include <vulkan/vulkan.hpp>
-
-#include <CylinderBank/vulkan/api_version.hpp>
+#include <cstdint>
 
 namespace {
 

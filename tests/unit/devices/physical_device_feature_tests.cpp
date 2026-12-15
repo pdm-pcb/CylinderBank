@@ -1,6 +1,6 @@
-#include <gtest/gtest.h>
-
 #include "CylinderBank/vulkan/devices/physical_device_features.hpp"
+
+#include <gtest/gtest.h>
 
 namespace cb::vulkan
 {

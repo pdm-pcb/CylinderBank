@@ -3,6 +3,16 @@
 #include "CylinderBank/vulkan/RequestedExtensions.hpp"
 #include "CylinderBank/vulkan/api_version.hpp"
 #include "CylinderBank/vulkan/debug_messenger.hpp"
+#include "CylinderBank/vulkan/DiagCollector.hpp"
+#include "CylinderBank/vulkan/validation.hpp"
+
+#include <algorithm>
+#include <cstdint>
+#include <memory>
+#include <stdexcept>
+#include <string>
+#include <vector>
+#include <vulkan/vulkan_raii.hpp>
 
 namespace cb::vulkan
 {

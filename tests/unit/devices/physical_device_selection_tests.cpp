@@ -1,7 +1,10 @@
-#include <gtest/gtest.h>
-
 #include "CylinderBank/vulkan/devices/physical_device_selection.hpp"
+#include "CylinderBank/vulkan/devices/physical_device_eval.hpp"
 #include "mock_physical_device.hpp"
+
+#include <gtest/gtest.h>
+#include <array>
+#include <vulkan/vulkan.hpp>
 
 namespace cb::vulkan
 {
