@@ -24,7 +24,6 @@ target_sources(
         src/memory/vma.cpp
         src/memory/MemoryAllocator.cpp
         src/memory/Buffer.cpp
-        src/images/image_helpers.cpp
         src/images/Image.cpp
         src/images/ImageView.cpp
 )

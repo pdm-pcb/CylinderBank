@@ -1,14 +1,12 @@
 #ifndef CYLINDERBANK_VULKAN_IMAGE_IMAGE_SUBRESOURCE_HPP
 #define CYLINDERBANK_VULKAN_IMAGE_IMAGE_SUBRESOURCE_HPP
 
-#include "image_helpers.hpp"
+#include <vulkan/vulkan.hpp>
 
-#include <vulkan/vulkan_raii.hpp>
+#include "CylinderBank/vulkan/images/ImageDesc.hpp"
 
 namespace cb::vulkan
 {
-
-struct ImageDesc;
 
 [[nodiscard]] constexpr
 vk::ImageSubresourceRange

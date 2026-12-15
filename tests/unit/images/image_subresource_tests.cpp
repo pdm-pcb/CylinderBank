@@ -125,7 +125,7 @@ TEST(ImageResourceSubtests, RejectsOutOfBoundsBaseMipLevel)
         .baseMipLevel = 5U,
         .levelCount = 1U,
         .baseArrayLayer = 1U,
-        .layerCount = 0U,
+        .layerCount = 1U,
     };
 
     EXPECT_THROW(validate_subresource_range(desc, range), std::invalid_argument);
@@ -228,9 +228,9 @@ TEST(ImageResourceSubtests, RejectsOverflowingLayerRange)
     vk::ImageSubresourceRange range {
         .aspectMask = vk::ImageAspectFlagBits::eColor,
         .baseMipLevel = 0u,
-        .levelCount = 4U,
+        .levelCount = 1U,
         .baseArrayLayer = std::numeric_limits<uint32_t>::max()-1U,
-        .layerCount = 1U,
+        .layerCount = 4U,
     };
 
     EXPECT_THROW(validate_subresource_range(desc, range), std::invalid_argument);

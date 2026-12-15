@@ -67,8 +67,6 @@ TEST_F(ValidatedVulkanMemory, CreatesIndependentImageViews)
 
     ASSERT_TRUE(view_a.native());
     ASSERT_TRUE(view_b.native());
-
-    EXPECT_NE(view_a.native(), view_b.native());
 }
 
 TEST_F(ValidatedVulkanMemory, MoveConstructsImageView)

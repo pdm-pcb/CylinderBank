@@ -21,7 +21,7 @@ if(CB_ENABLE_VULKAN)
             unit/devices/device_feature_chain_tests.cpp
             unit/memory/memory_access_tests.cpp
             unit/memory/validate_range_tests.cpp
-            unit/images/image_desc_tests.cpp
+            unit/images/image_helpers_tests.cpp
             unit/images/image_subresource_tests.cpp
     )
 
