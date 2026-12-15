@@ -153,7 +153,7 @@ TEST(ImageHelpersTests, PreservesImageDescription)
     EXPECT_EQ(create_info.extent.width,  desc.extent.width);
     EXPECT_EQ(create_info.extent.depth,  1U);
     EXPECT_EQ(create_info.format,        desc.format);
-    EXPECT_EQ(create_info.format,        desc.format);
+    EXPECT_EQ(create_info.usage,         desc.usage);
     EXPECT_EQ(create_info.mipLevels,     desc.mip_levels);
     EXPECT_EQ(create_info.arrayLayers,   desc.array_layers);
 }
@@ -205,12 +205,12 @@ TEST(ImageHelpersTests, PreservesImageFormat)
 
     ImageDesc const desc {
         .extent = { .width = 64U, .height = 64U },
-        .format = vk::Format::eR8G8B8A8Unorm,
-        .usage = vk::ImageUsageFlagBits::eSampled,
+        .format = vk::Format::eD32Sfloat,
+        .usage = vk::ImageUsageFlagBits::eDepthStencilAttachment,
     };
 
     vk::ImageSubresourceRange const range {
-        .aspectMask = vk::ImageAspectFlagBits::eColor,
+        .aspectMask = vk::ImageAspectFlagBits::eDepth,
         .baseMipLevel = 0U,
         .levelCount = 1U,
         .baseArrayLayer = 0U,
@@ -228,14 +228,14 @@ TEST(ImageHelpersTests, PreservesSubresourceRange)
 
     ImageDesc const desc {
         .extent = { .width = 64U, .height = 64U },
-        .format = vk::Format::eR8G8B8A8Unorm,
-        .usage = vk::ImageUsageFlagBits::eSampled,
+        .format = vk::Format::eD32Sfloat,
+        .usage = vk::ImageUsageFlagBits::eDepthStencilAttachment,
         .mip_levels = 4U,
         .array_layers = 4U,
     };
 
     vk::ImageSubresourceRange const range {
-        .aspectMask = vk::ImageAspectFlagBits::eColor,
+        .aspectMask = vk::ImageAspectFlagBits::eDepth,
         .baseMipLevel = 1U,
         .levelCount = 2U,
         .baseArrayLayer = 2U,
