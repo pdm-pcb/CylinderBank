@@ -39,6 +39,16 @@ if(CB_ENABLE_VULKAN)
             "${CMAKE_CURRENT_SOURCE_DIR}/include"
     )
 
+    target_precompile_headers(
+        cylinderbank_unit_tests
+        PRIVATE
+            <vulkan/vulkan.hpp>
+            <gtest/gtest.h>
+            <algorithm>
+            <vector>
+            <expected>
+    )
+
     cb_configure_target(cylinderbank_unit_tests)
 
     gtest_discover_tests(
@@ -80,6 +90,18 @@ if(CB_ENABLE_VULKAN)
             cylinderbank_integration_tests
             PRIVATE
                 "${CMAKE_CURRENT_SOURCE_DIR}/include"
+        )
+
+        target_precompile_headers(
+            cylinderbank_integration_tests
+            PRIVATE
+                <vulkan/vulkan_raii.hpp>
+                <vk_mem_alloc.h>
+                <gtest/gtest.h>
+                <gmock/gmock.h>
+                <algorithm>
+                <vector>
+                <expected>
         )
 
         cb_configure_target(cylinderbank_integration_tests)

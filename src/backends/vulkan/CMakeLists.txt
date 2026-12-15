@@ -53,4 +53,19 @@ target_compile_definitions(
         VMA_DYNAMIC_VULKAN_FUNCTIONS=1
 )
 
+target_precompile_headers(
+    CylinderBank_Vulkan
+    PRIVATE
+        <vulkan/vulkan_raii.hpp>
+        <vk_mem_alloc.h>
+        <algorithm>
+        <vector>
+        <expected>
+)
+
+set_source_files_properties(
+    src/memory/vma.cpp
+    PROPERTIES SKIP_PRECOMPILE_HEADERS ON
+)
+
 cb_configure_target(CylinderBank_Vulkan)
