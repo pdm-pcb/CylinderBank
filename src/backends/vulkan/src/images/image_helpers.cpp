@@ -1,19 +1,7 @@
-#include "CylinderBank/vulkan/images/image_desc.hpp"
+#include "CylinderBank/vulkan/images/image_helpers.hpp"
 
 namespace cb::vulkan
 {
-
-// =================================================================================================
-[[nodiscard]]
-std::uint32_t max_mip_levels(vk::Extent2D const &extent) noexcept
-{
-    if(extent.width == 0U || extent.height == 0U)
-    {
-        return 0U;
-    }
-
-    return std::bit_width(std::max(extent.width, extent.height));
-}
 
 // =================================================================================================
 void validate_image_desc(ImageDesc const &desc)

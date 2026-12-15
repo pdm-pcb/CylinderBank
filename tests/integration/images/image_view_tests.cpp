@@ -1,0 +1,298 @@
+#include <gtest/gtest.h>
+
+#include "CylinderBank/vulkan/images/ImageView.hpp"
+#include "CylinderBank/vulkan/images/Image.hpp"
+#include "CylinderBank/vulkan/images/image_subresource.hpp"
+#include "fixtures/ValidatedVulkanMemory.hpp"
+
+namespace cb::vulkan
+{
+
+static_assert(!std::is_copy_constructible_v<ImageView>);
+static_assert(!std::is_copy_assignable_v<ImageView>);
+static_assert(std::is_nothrow_move_constructible_v<ImageView>);
+static_assert(std::is_nothrow_move_assignable_v<ImageView>);
+static_assert(std::is_nothrow_destructible_v<ImageView>);
+
+TEST_F(ValidatedVulkanMemory, CreatesImageView)
+{
+    Image const image {
+        *_allocator,
+        {
+            .extent = { .width = 64U, .height = 64U },
+            .format = vk::Format::eR8G8B8A8Unorm,
+            .usage = vk::ImageUsageFlagBits::eSampled,
+        },
+    };
+
+    auto const range = full_subresource_range(
+        image.description(),
+        vk::ImageAspectFlagBits::eColor);
+
+    ImageView const view {
+        *_logical_device,
+        image,
+        range,
+    };
+
+    EXPECT_TRUE(view.native());
+}
+
+TEST_F(ValidatedVulkanMemory, CreatesIndependentImageViews)
+{
+    Image const image {
+        *_allocator,
+        {
+            .extent = { .width = 64U, .height = 64U },
+            .format = vk::Format::eR8G8B8A8Unorm,
+            .usage = vk::ImageUsageFlagBits::eSampled,
+        },
+    };
+
+    auto const range = full_subresource_range(
+        image.description(),
+        vk::ImageAspectFlagBits::eColor);
+
+    ImageView const view_a {
+        *_logical_device,
+        image,
+        range,
+    };
+
+    ImageView const view_b {
+        *_logical_device,
+        image,
+        range,
+    };
+
+    ASSERT_TRUE(view_a.native());
+    ASSERT_TRUE(view_b.native());
+
+    EXPECT_NE(view_a.native(), view_b.native());
+}
+
+TEST_F(ValidatedVulkanMemory, MoveConstructsImageView)
+{
+    Image const image {
+        *_allocator,
+        {
+            .extent = { .width = 64U, .height = 64U },
+            .format = vk::Format::eR8G8B8A8Unorm,
+            .usage = vk::ImageUsageFlagBits::eSampled,
+        },
+    };
+
+    auto const range = full_subresource_range(
+        image.description(),
+        vk::ImageAspectFlagBits::eColor);
+
+    ImageView view_a {
+        *_logical_device,
+        image,
+        range,
+    };
+
+    auto const original_handle = view_a.native();
+    ASSERT_TRUE(original_handle);
+
+    ImageView const view_b { std::move(view_a) };
+
+    EXPECT_FALSE(view_a.native());
+
+    EXPECT_EQ(view_b.native(), original_handle);
+}
+
+TEST_F(ValidatedVulkanMemory, MoveAssignsImageView)
+{
+    Image const image {
+        *_allocator,
+        {
+            .extent = { .width = 64U, .height = 64U },
+            .format = vk::Format::eR8G8B8A8Unorm,
+            .usage = vk::ImageUsageFlagBits::eSampled,
+        },
+    };
+
+    auto const range = full_subresource_range(
+        image.description(),
+        vk::ImageAspectFlagBits::eColor);
+
+    ImageView view_a {
+        *_logical_device,
+        image,
+        range,
+    };
+
+    ImageView view_b {
+        *_logical_device,
+        image,
+        range,
+    };
+
+    ASSERT_TRUE(view_a.native());
+    ASSERT_TRUE(view_b.native());
+
+    auto const original_handle = view_a.native();
+
+    view_b = std::move(view_a);
+
+    EXPECT_FALSE(view_a.native());
+    EXPECT_EQ(view_b.native(), original_handle);
+}
+
+TEST_F(ValidatedVulkanMemory, SelfMoveAssignsImageView)
+{
+    Image const image {
+        *_allocator,
+        {
+            .extent = { .width = 64U, .height = 64U },
+            .format = vk::Format::eR8G8B8A8Unorm,
+            .usage = vk::ImageUsageFlagBits::eSampled,
+        },
+    };
+
+    auto const range = full_subresource_range(
+        image.description(),
+        vk::ImageAspectFlagBits::eColor);
+
+    ImageView view {
+        *_logical_device,
+        image,
+        range,
+    };
+
+    ASSERT_TRUE(view.native());
+
+    auto const original_handle = view.native();
+    view.operator=(std::move(view));
+
+    EXPECT_EQ(view.native(), original_handle);
+}
+
+TEST_F(ValidatedVulkanMemory, CreatesSingleMipLevelView)
+{
+    Image const image {
+        *_allocator,
+        {
+            .extent = { .width = 64U, .height = 64U },
+            .format = vk::Format::eR8G8B8A8Unorm,
+            .usage = vk::ImageUsageFlagBits::eSampled,
+            .mip_levels = 4U,
+        },
+    };
+
+    vk::ImageSubresourceRange const range {
+        .aspectMask = vk::ImageAspectFlagBits::eColor,
+        .baseMipLevel = 2U,
+        .levelCount = 1U,
+        .baseArrayLayer = 0U,
+        .layerCount = 1U,
+    };
+
+    ImageView const view {
+        *_logical_device,
+        image,
+        range,
+    };
+
+    EXPECT_TRUE(view.native());
+}
+
+TEST_F(ValidatedVulkanMemory, CreatesViewsOfDifferentMipLevels)
+{
+    Image const image {
+        *_allocator,
+        {
+            .extent = { .width = 64U, .height = 64U },
+            .format = vk::Format::eR8G8B8A8Unorm,
+            .usage = vk::ImageUsageFlagBits::eSampled,
+            .mip_levels = 4U,
+        },
+    };
+
+    vk::ImageSubresourceRange const range_a {
+        .aspectMask = vk::ImageAspectFlagBits::eColor,
+        .baseMipLevel = 0U,
+        .levelCount = 1U,
+        .baseArrayLayer = 0U,
+        .layerCount = 1U,
+    };
+
+    ImageView const view_a {
+        *_logical_device,
+        image,
+        range_a,
+    };
+
+    ASSERT_TRUE(view_a.native());
+
+    vk::ImageSubresourceRange const range_b {
+        .aspectMask = vk::ImageAspectFlagBits::eColor,
+        .baseMipLevel = 2U,
+        .levelCount = 2U,
+        .baseArrayLayer = 0U,
+        .layerCount = 1U,
+    };
+
+    ImageView const view_b {
+        *_logical_device,
+        image,
+        range_b,
+    };
+
+    ASSERT_TRUE(view_b.native());
+}
+
+TEST_F(ValidatedVulkanMemory, CreatesMultipleArrayLayerView)
+{
+    Image const image {
+        *_allocator,
+        {
+            .extent = { .width = 64U, .height = 64U },
+            .format = vk::Format::eR8G8B8A8Unorm,
+            .usage = vk::ImageUsageFlagBits::eSampled,
+            .array_layers = 4U,
+        },
+    };
+
+    vk::ImageSubresourceRange const range {
+        .aspectMask = vk::ImageAspectFlagBits::eColor,
+        .baseMipLevel = 0U,
+        .levelCount = 1U,
+        .baseArrayLayer = 1U,
+        .layerCount = 2U,
+    };
+
+    ImageView const view {
+        *_logical_device,
+        image,
+        range,
+    };
+
+    ASSERT_TRUE(view.native());
+}
+
+TEST_F(ValidatedVulkanMemory, RejectsInvalidSubresourceRange)
+{
+    Image const image {
+        *_allocator,
+        {
+            .extent = { .width = 64U, .height = 64U },
+            .format = vk::Format::eR8G8B8A8Unorm,
+            .usage = vk::ImageUsageFlagBits::eSampled,
+            .mip_levels = 4U,
+        },
+    };
+
+    vk::ImageSubresourceRange const range {
+        .aspectMask = vk::ImageAspectFlagBits::eColor,
+        .baseMipLevel = 3U,
+        .levelCount = 2U,
+        .baseArrayLayer = 0U,
+        .layerCount = 1U,
+    };
+
+    EXPECT_THROW((ImageView { *_logical_device, image, range }), std::invalid_argument);
+}
+
+} // namespace cb::vulkan

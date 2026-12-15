@@ -22,6 +22,7 @@ if(CB_ENABLE_VULKAN)
             unit/memory/memory_access_tests.cpp
             unit/memory/validate_range_tests.cpp
             unit/images/image_desc_tests.cpp
+            unit/images/image_subresource_tests.cpp
     )
 
     target_link_libraries(
@@ -63,6 +64,7 @@ if(CB_ENABLE_VULKAN)
                 integration/memory/buffer_tests.cpp
                 integration/memory/buffer_transfer_tests.cpp
                 integration/images/image_tests.cpp
+                integration/images/image_view_tests.cpp
         )
 
         target_link_libraries(

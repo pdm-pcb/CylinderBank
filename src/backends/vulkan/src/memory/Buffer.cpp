@@ -1,7 +1,7 @@
 #include "CylinderBank/vulkan/memory/Buffer.hpp"
 
 #include "CylinderBank/vulkan/memory/MemoryAllocator.hpp"
-#include "CylinderBank/vulkan/memory/validate_range.hpp"
+#include "CylinderBank/vulkan/memory/validate_buffer_range.hpp"
 
 namespace cb::vulkan
 {
@@ -68,7 +68,7 @@ void Buffer::write_from(std::span<std::byte const> source, vk::DeviceSize offset
         return;
     }
 
-    validate_range(_size, offset, source.size());
+    validate_buffer_range(_size, offset, source.size());
 
     auto const result = ::vmaCopyMemoryToAllocation(
         _allocator.native(),
@@ -100,7 +100,7 @@ void Buffer::read_into(std::span<std::byte> destination, vk::DeviceSize offset) 
         return;
     }
 
-    validate_range(_size, offset, destination.size());
+    validate_buffer_range(_size, offset, destination.size());
 
     void *mapped_data = nullptr;
 

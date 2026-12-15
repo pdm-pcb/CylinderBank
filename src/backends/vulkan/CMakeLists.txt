@@ -12,11 +12,9 @@ target_sources(
         src/api_version.cpp
         src/RequestedExtensions.cpp
         src/Instance.cpp
-        src/validation.cpp
         src/DiagCollector.cpp
         src/debug_messenger.cpp
         src/devices/physical_device_features.cpp
-        src/devices/device_queues.cpp
         src/devices/physical_device_eval.cpp
         src/devices/physical_device_selection.cpp
         src/devices/PhysicalDevice.cpp
@@ -25,11 +23,10 @@ target_sources(
         src/commands/CommandPool.cpp
         src/memory/vma.cpp
         src/memory/MemoryAllocator.cpp
-        src/memory/memory_access.cpp
         src/memory/Buffer.cpp
-        src/memory/validate_range.cpp
-        src/images/image_desc.cpp
+        src/images/image_helpers.cpp
         src/images/Image.cpp
+        src/images/ImageView.cpp
 )
 
 target_include_directories(

@@ -6,10 +6,21 @@
 namespace cb::vulkan
 {
 
-[[nodiscard]]
+[[nodiscard]] constexpr
 std::optional<std::uint32_t> select_graphics_queue_family(
-    std::span<vk::QueueFamilyProperties const> families
-);
+    std::span<vk::QueueFamilyProperties const> const families)
+{
+    for (std::size_t i = 0; i < families.size(); ++i)
+    {
+        if (families[i].queueFlags & vk::QueueFlagBits::eGraphics
+            && families[i].queueCount > 0U)
+        {
+            return static_cast<std::uint32_t>(i);
+        }
+    }
+
+    return std::nullopt;
+}
 
 } // namespace cb::vulkan
 

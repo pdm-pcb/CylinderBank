@@ -4,7 +4,7 @@
 #include <vulkan/vulkan_raii.hpp>
 #include <vk_mem_alloc.h>
 
-#include "CylinderBank/vulkan/images/image_desc.hpp"
+#include "CylinderBank/vulkan/images/image_helpers.hpp"
 
 namespace cb::vulkan
 {

@@ -3,7 +3,7 @@
 namespace
 {
 
-std::uint32_t rank_device_type(vk::PhysicalDeviceType const type) noexcept
+constexpr std::uint32_t rank_device_type(vk::PhysicalDeviceType const type) noexcept
 {
     switch (type)
     {

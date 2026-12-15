@@ -1,6 +1,6 @@
 #include <gtest/gtest.h>
 
-#include "CylinderBank/vulkan/images/image_desc.hpp"
+#include "CylinderBank/vulkan/images/image_helpers.hpp"
 
 namespace cb::vulkan
 {
