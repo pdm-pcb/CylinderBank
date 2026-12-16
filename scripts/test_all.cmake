@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.30)
+cmake_minimum_required(VERSION 3.31)
 
 if(CMAKE_HOST_WIN32 AND NOT CB_VS_ENV_READY)
     find_program(
@@ -83,7 +83,7 @@ foreach(compiler IN LISTS compilers)
         message(STATUS "Testing ${preset}...")
 
         execute_process(
-            COMMAND "${CMAKE_CTEST_COMMAND}" --preset "${preset}-test"
+            COMMAND "${CMAKE_CTEST_COMMAND}" --parallel --preset "${preset}-test"
             WORKING_DIRECTORY "${root_dir}"
             COMMAND_ERROR_IS_FATAL ANY
         )

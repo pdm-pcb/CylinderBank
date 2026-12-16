@@ -1,5 +1,10 @@
 {
-    "version": 11,
+    "version": 9,
+    "cmakeMinimumRequired": {
+        "major": 3,
+        "minor": 31,
+        "patch": 0
+    },
     "configurePresets": [
         {
             "name": "base",
@@ -209,8 +214,7 @@
                 "outputOnFailure": true
             },
             "execution": {
-                "noTestsAction": "error",
-                "jobs": ""
+                "noTestsAction": "error"
             }
         },
         {
@@ -221,8 +225,7 @@
                 "outputOnFailure": true
             },
             "execution": {
-                "noTestsAction": "error",
-                "jobs": ""
+                "noTestsAction": "error"
             }
         },
         {
@@ -233,8 +236,7 @@
                 "outputOnFailure": true
             },
             "execution": {
-                "noTestsAction": "error",
-                "jobs": ""
+                "noTestsAction": "error"
             }
         },
         {
@@ -245,8 +247,7 @@
                 "outputOnFailure": true
             },
             "execution": {
-                "noTestsAction": "error",
-                "jobs": ""
+                "noTestsAction": "error"
             }
         },
         {
@@ -257,8 +258,7 @@
                 "outputOnFailure": true
             },
             "execution": {
-                "noTestsAction": "error",
-                "jobs": ""
+                "noTestsAction": "error"
             }
         },
         {
@@ -269,8 +269,7 @@
                 "outputOnFailure": true
             },
             "execution": {
-                "noTestsAction": "error",
-                "jobs": ""
+                "noTestsAction": "error"
             }
         },
         {
@@ -281,8 +280,7 @@
                 "outputOnFailure": true
             },
             "execution": {
-                "noTestsAction": "error",
-                "jobs": ""
+                "noTestsAction": "error"
             }
         },
         {
@@ -293,8 +291,7 @@
                 "outputOnFailure": true
             },
             "execution": {
-                "noTestsAction": "error",
-                "jobs": ""
+                "noTestsAction": "error"
             }
         }
     ]
