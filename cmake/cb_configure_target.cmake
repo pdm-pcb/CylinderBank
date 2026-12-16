@@ -1,3 +1,5 @@
+include(cb_configure_target_arch)
+
 function(cb_configure_target target)
     set_target_properties(
         ${target}
@@ -51,4 +53,6 @@ function(cb_configure_target target)
             )
         endif()
     endif()
+
+    cb_configure_target_arch(${target})
 endfunction()

@@ -1,0 +1,110 @@
+{
+  "version": 9,
+  "include": ["common.json"],
+  "configurePresets": [
+    {
+      "name": "linux-gcc",
+      "hidden": true,
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Linux"
+      },
+      "cacheVariables": {
+        "CMAKE_C_COMPILER": "gcc",
+        "CMAKE_CXX_COMPILER": "g++"
+      },
+      "vendor": {
+        "jetbrains.com/clion": {
+          "toolchain": "GCC"
+        }
+      }
+    },
+    {
+      "name": "linux-llvm",
+      "hidden": true,
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Linux"
+      },
+      "cacheVariables": {
+        "CMAKE_C_COMPILER": "clang",
+        "CMAKE_CXX_COMPILER": "clang++"
+      },
+      "vendor": {
+        "jetbrains.com/clion": {
+          "toolchain": "LLVM"
+        }
+      }
+    },
+    {
+      "name": "linux-gcc-debug",
+      "displayName": "Linux GCC Debug",
+      "inherits": ["linux-gcc", "debug", "development", "x86-64-v3"]
+    },
+    {
+      "name": "linux-llvm-debug",
+      "displayName": "Linux LLVM Debug",
+      "inherits": ["linux-llvm", "debug", "development", "x86-64-v3"]
+    },
+    {
+      "name": "linux-gcc-release",
+      "displayName": "Linux GCC Release",
+      "inherits": ["linux-gcc", "release", "development", "x86-64-v3"]
+    },
+    {
+      "name": "linux-llvm-release",
+      "displayName": "Linux LLVM Release",
+      "inherits": ["linux-llvm", "release", "development", "x86-64-v3"]
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "linux-gcc-debug-build",
+      "displayName": "Linux GCC Debug Build",
+      "configurePreset": "linux-gcc-debug"
+    },
+    {
+      "name": "linux-llvm-debug-build",
+      "displayName": "Linux LLVM Debug Build",
+      "configurePreset": "linux-llvm-debug"
+    },
+    {
+      "name": "linux-gcc-release-build",
+      "displayName": "Linux GCC Release Build",
+      "configurePreset": "linux-gcc-release"
+    },
+    {
+      "name": "linux-llvm-release-build",
+      "displayName": "Linux LLVM Release Build",
+      "configurePreset": "linux-llvm-release"
+    }
+  ],
+  "testPresets": [
+    {
+      "name": "linux-gcc-debug-test",
+      "displayName": "Linux GCC Debug Test",
+      "inherits": "test-base",
+      "configurePreset": "linux-gcc-debug"
+    },
+    {
+      "name": "linux-llvm-debug-test",
+      "displayName": "Linux LLVM Debug Test",
+      "inherits": "test-base",
+      "configurePreset": "linux-llvm-debug"
+    },
+    {
+      "name": "linux-gcc-release-test",
+      "displayName": "Linux GCC Release Test",
+      "inherits": "test-base",
+      "configurePreset": "linux-gcc-release"
+    },
+    {
+      "name": "linux-llvm-release-test",
+      "displayName": "Linux LLVM Release Test",
+      "inherits": "test-base",
+      "configurePreset": "linux-llvm-release"
+    }
+  ]
+}

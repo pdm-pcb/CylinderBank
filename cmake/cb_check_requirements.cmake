@@ -1,8 +1,8 @@
-function(cb_check_host_width)
+function(cb_check_target_width)
     if(NOT CMAKE_SIZEOF_VOID_P EQUAL 8)
         message(FATAL_ERROR
             "CylinderBank requires a 64-bit build environment; "
-            "current host offers ${CMAKE_SIZEOF_VOID_P} byte pointers."
+            "current host supports ${CMAKE_SIZEOF_VOID_P} byte pointers."
         )
     endif()
 endfunction()
@@ -28,24 +28,22 @@ function(cb_check_cxx_standard)
 endfunction()
 
 function(cb_check_compiler_version)
+    set(minimum_version "")
+
     if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
         set(minimum_version "14.2")
         set(compiler_name "GCC")
-
     elseif(CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
         set(minimum_version "19.44")
         set(compiler_name "MSVC")
-
     elseif(CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
         if(CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC")
             set(compiler_name "Clang-cl")
         else()
             set(compiler_name "Clang")
         endif()
-
     elseif(CMAKE_CXX_COMPILER_ID STREQUAL "AppleClang")
         set(compiler_name "AppleClang")
-
     else()
         message(WARNING
             "CylinderBank has not established support for "
@@ -54,7 +52,7 @@ function(cb_check_compiler_version)
         return()
     endif()
 
-    if(NOT DEFINED minimum_version)
+    if(NOT minimum_version)
         message(STATUS
             "CylinderBank: Minimum supported ${compiler_name} version not yet established; "
             "found ${CMAKE_CXX_COMPILER_VERSION}."
