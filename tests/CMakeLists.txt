@@ -23,6 +23,7 @@ if(CB_ENABLE_VULKAN)
             unit/memory/validate_range_tests.cpp
             unit/images/image_helpers_tests.cpp
             unit/images/image_subresource_tests.cpp
+            unit/images/image_barriers_tests.cpp
     )
 
     target_link_libraries(
@@ -75,6 +76,7 @@ if(CB_ENABLE_VULKAN)
                 integration/memory/buffer_transfer_tests.cpp
                 integration/images/image_tests.cpp
                 integration/images/image_view_tests.cpp
+                integration/images/image_barriers_tests.cpp
         )
 
         target_link_libraries(

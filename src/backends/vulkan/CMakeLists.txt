@@ -26,6 +26,7 @@ target_sources(
         src/memory/Buffer.cpp
         src/images/Image.cpp
         src/images/ImageView.cpp
+        src/images/image_barriers.cpp
 )
 
 target_include_directories(

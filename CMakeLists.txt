@@ -10,6 +10,9 @@ if(NOT CMAKE_SIZEOF_VOID_P EQUAL 8)
     message(FATAL_ERROR "CylinderBank requires a 64-bit build environment.")
 endif()
 
+# We don't currently use modules, and LLVM and MSVC seem to want to fight over them, so.
+set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
+
 option(CB_ENABLE_VULKAN    "Build CylinderBank Vulkan backend"               ON)
 option(CB_ENABLE_SANDBOX   "Build CylinderBank sandbox application"          ON)
 option(CB_ENABLE_GPU_TESTS "Enable CylinderBank graphics integration tests" OFF)
