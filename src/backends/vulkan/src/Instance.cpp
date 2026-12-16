@@ -94,7 +94,9 @@ Instance::Instance(Config const &config) :
 
     if (_validation_enabled)
     {
-        instance_extensions.append_range(validation_extensions);
+        instance_extensions.insert(instance_extensions.end(),
+                                   validation_extensions.begin(),
+                                   validation_extensions.end());
 
         layer_names.emplace_back(validation_layer_name.c_str());
         requirements.required.emplace_back(VK_EXT_DEBUG_UTILS_EXTENSION_NAME);

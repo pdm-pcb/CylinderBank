@@ -24,7 +24,7 @@ public:
     };
 
     Buffer(MemoryAllocator const &allocator, Config const &config);
-    Buffer(MemoryAllocator const &&, Config const &&) = delete;
+    Buffer(MemoryAllocator const &&, Config const &) = delete;
 
     ~Buffer() noexcept;
 

@@ -79,7 +79,7 @@ TEST_F(ValidatedVulkanMemory, CreatesIndependentBuffers)
 
 
     ASSERT_TRUE(static_cast<bool>(buffer_a.native()));
-    ASSERT_TRUE(static_cast<bool>(buffer_a.native()));
+    ASSERT_TRUE(static_cast<bool>(buffer_b.native()));
 
     EXPECT_EQ(buffer_a.size(), 4096U);
     EXPECT_EQ(buffer_b.size(), 8192U);

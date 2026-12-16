@@ -18,8 +18,6 @@ Image::Image(MemoryAllocator const &allocator, ImageDesc const &desc) :
     _allocator { &allocator },
     _desc { desc}
 {
-    validate_image_desc(_desc);
-
     VkImageCreateInfo const image_create_info = make_image_create_info(_desc);
     auto const alloc_create_info = make_allocation_info(MemoryAccess::DevicePreferred);
 

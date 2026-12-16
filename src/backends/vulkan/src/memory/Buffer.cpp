@@ -89,7 +89,7 @@ void Buffer::write_from(std::span<std::byte const> source, vk::DeviceSize offset
     if (result != VK_SUCCESS)
     {
         throw std::runtime_error {
-            "Failed to write to buffer: "
+            "Failed to write from buffer: "
             + vk::to_string(static_cast<vk::Result>(result))
         };
     }
@@ -110,37 +110,18 @@ void Buffer::read_into(std::span<std::byte> destination, vk::DeviceSize offset) 
 
     validate_buffer_range(_size, offset, destination.size());
 
-    void *mapped_data = nullptr;
-
-    auto result = ::vmaMapMemory(_allocator.native(),
-                                 _allocation,
-                                 &mapped_data);
-
-    if (result != VK_SUCCESS)
-    {
-        throw std::runtime_error {
-            "Failed map buffer for reading: "
-            + vk::to_string(static_cast<vk::Result>(result))
-        };
-    }
-
-    result = ::vmaInvalidateAllocation(_allocator.native(),
-                                       _allocation,
-                                       offset,
-                                       destination.size());
-
-    if (result == VK_SUCCESS)
-    {
-        auto const *source = static_cast<std::byte const *>(mapped_data);
-        std::memcpy(destination.data(), source + offset, destination.size());
-    }
-
-    ::vmaUnmapMemory(_allocator.native(), _allocation);
+    auto const result = ::vmaCopyAllocationToMemory(
+        _allocator.native(),
+        _allocation,
+        offset,
+        destination.data(),
+        destination.size()
+    );
 
     if (result != VK_SUCCESS)
     {
         throw std::runtime_error {
-            "Failed to invalidate buffer memory: "
+            "Failed to read into buffer: "
             + vk::to_string(static_cast<vk::Result>(result))
         };
     }
