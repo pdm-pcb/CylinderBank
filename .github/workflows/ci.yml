@@ -34,7 +34,7 @@ jobs:
           ninja --version
 
       - name: Provision Vulkan SDK
-        run: bash ci/scripts/provision_linux.sh
+        run: bash scripts/ci/provision_linux.sh
 
       - name: Verify Vulkan SDK
         run: |
