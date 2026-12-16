@@ -15,7 +15,7 @@ function(cb_configure_target target)
 
     if(CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "GNU")
         target_compile_options(
-                ${target} PRIVATE
+            ${target} PRIVATE
                 -Wall
                 -Wextra
                 -Wpedantic
@@ -23,30 +23,30 @@ function(cb_configure_target target)
 
         if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
             target_compile_options(
-                    ${target} PRIVATE
+                ${target} PRIVATE
                     -Wno-missing-field-initializers
             )
         elseif(CMAKE_CXX_COMPILER_ID MATCHES "^(Apple)?Clang$")
             target_compile_options(
-                    ${target} PRIVATE
+                ${target} PRIVATE
                     -Wno-missing-designated-field-initializers
             )
         endif()
 
     elseif(CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC")
         target_compile_options(
-                ${target} PRIVATE
+            ${target} PRIVATE
                 /W4
         )
 
         if(CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
             target_compile_options(
-                    ${target} PRIVATE
+                ${target} PRIVATE
                     /clang:-Wno-missing-designated-field-initializers
             )
         elseif(CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
             target_compile_options(
-                    ${target} PRIVATE
+                ${target} PRIVATE
                     /permissive-
             )
         endif()

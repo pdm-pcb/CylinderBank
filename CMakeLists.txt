@@ -6,17 +6,6 @@ project(
     LANGUAGES C CXX
 )
 
-if(NOT CMAKE_SIZEOF_VOID_P EQUAL 8)
-    message(FATAL_ERROR "CylinderBank requires a 64-bit build environment.")
-endif()
-
-# We don't currently use modules, and LLVM and MSVC seem to want to fight over them, so.
-set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
-
-option(CB_ENABLE_VULKAN    "Build CylinderBank Vulkan backend"               ON)
-option(CB_ENABLE_SANDBOX   "Build CylinderBank sandbox application"          ON)
-option(CB_ENABLE_GPU_TESTS "Enable CylinderBank graphics integration tests" OFF)
-
 set(CB_CXX_STANDARD 23 CACHE STRING "C++ standard")
 set_property(
     CACHE CB_CXX_STANDARD
@@ -24,6 +13,18 @@ set_property(
 )
 
 list(APPEND CMAKE_MODULE_PATH "${PROJECT_SOURCE_DIR}/cmake/")
+
+include(cb_check_requirements)
+cb_check_host_width()
+cb_check_cxx_standard()
+cb_check_compiler_version()
+
+# We don't currently use modules, and LLVM and MSVC seem to want to fight over them, so.
+set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
+
+option(CB_ENABLE_VULKAN    "Build CylinderBank Vulkan backend"               ON)
+option(CB_ENABLE_SANDBOX   "Build CylinderBank sandbox application"          ON)
+option(CB_ENABLE_GPU_TESTS "Enable CylinderBank graphics integration tests" OFF)
 
 include(CTest)
 include(cb_configure_target)
