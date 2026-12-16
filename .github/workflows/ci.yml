@@ -32,3 +32,61 @@ jobs:
           cmake --version
           ctest --version
           ninja --version
+
+      - name: Provision Vulkan SDK
+        run: bash ci/scripts/provision-linux.sh
+
+      - name: Verify Vulkan SDK
+        run: |
+          echo "VULKAN_SDK=${VULKAN_SDK}"
+          echo "Loader=${VULKAN_LOADER_LIBRARY}"
+
+          test -f "${VULKAN_SDK}/include/vulkan/vulkan.hpp"
+          test -f "${VULKAN_LOADER_LIBRARY}"
+
+          grep '^#define VK_HEADER_VERSION ' \
+              "${VULKAN_SDK}/include/vulkan/vulkan_core.h"
+
+      - name: Configure
+        run: |
+          cmake --preset ci-linux-gcc14 \
+              -DVulkan_INCLUDE_DIR="${VULKAN_SDK}/include" \
+              -DVulkan_LIBRARY="${VULKAN_LOADER_LIBRARY}"
+
+#      - name: Verify selected toolchain
+#        run: |
+#          cache="build/ci-linux-gcc14/CMakeCache.txt"
+#
+#          for language in C CXX; do
+#              compiler="$(sed -n \
+#                  "s/^CMAKE_${language}_COMPILER:[^=]*=//p" \
+#                  "${cache}")"
+#
+#              version="$("${compiler}" -dumpfullversion)"
+#
+#              echo "${language}: ${compiler} (${version})"
+#
+#              if [[ "${version%%.*}" != "14" ]]; then
+#                  echo "Expected GCC 14; found ${version}"
+#                  exit 1
+#              fi
+#          done
+#
+#          test "$(uname -m)" = "x86_64"
+#
+#      - name: Build
+#        run: |
+#          cmake --build \
+#              --preset ci-linux-gcc14-build \
+#              --parallel 2
+#
+#      - name: Inspect registered tests
+#        run: |
+#          ctest --test-dir build/ci-linux-gcc14 --print-labels
+#          ctest --test-dir build/ci-linux-gcc14 -N
+#
+#      - name: Test
+#        run: |
+#          ctest \
+#              --preset ci-linux-gcc14-test \
+#              --parallel 4
