@@ -53,40 +53,40 @@ jobs:
               -DVulkan_INCLUDE_DIR="${VULKAN_SDK}/include" \
               -DVulkan_LIBRARY="${VULKAN_LOADER_LIBRARY}"
 
-#      - name: Verify selected toolchain
-#        run: |
-#          cache="build/ci-linux-gcc14/CMakeCache.txt"
-#
-#          for language in C CXX; do
-#              compiler="$(sed -n \
-#                  "s/^CMAKE_${language}_COMPILER:[^=]*=//p" \
-#                  "${cache}")"
-#
-#              version="$("${compiler}" -dumpfullversion)"
-#
-#              echo "${language}: ${compiler} (${version})"
-#
-#              if [[ "${version%%.*}" != "14" ]]; then
-#                  echo "Expected GCC 14; found ${version}"
-#                  exit 1
-#              fi
-#          done
-#
-#          test "$(uname -m)" = "x86_64"
-#
-#      - name: Build
-#        run: |
-#          cmake --build \
-#              --preset ci-linux-gcc14-build \
-#              --parallel 2
-#
-#      - name: Inspect registered tests
-#        run: |
-#          ctest --test-dir build/ci-linux-gcc14 --print-labels
-#          ctest --test-dir build/ci-linux-gcc14 -N
-#
-#      - name: Test
-#        run: |
-#          ctest \
-#              --preset ci-linux-gcc14-test \
-#              --parallel 4
+      - name: Verify selected toolchain
+        run: |
+          cache="build/ci-linux-gcc14/CMakeCache.txt"
+
+          for language in C CXX; do
+              compiler="$(sed -n \
+                  "s/^CMAKE_${language}_COMPILER:[^=]*=//p" \
+                  "${cache}")"
+
+              version="$("${compiler}" -dumpfullversion)"
+
+              echo "${language}: ${compiler} (${version})"
+
+              if [[ "${version%%.*}" != "14" ]]; then
+                  echo "Expected GCC 14; found ${version}"
+                  exit 1
+              fi
+          done
+
+          test "$(uname -m)" = "x86_64"
+
+      - name: Build
+        run: |
+          cmake --build \
+              --preset ci-linux-gcc14-build \
+              --parallel 2
+
+      - name: Inspect registered tests
+        run: |
+          ctest --test-dir build/ci-linux-gcc14 --print-labels
+          ctest --test-dir build/ci-linux-gcc14 -N
+
+      - name: Test
+        run: |
+          ctest \
+              --preset ci-linux-gcc14-test \
+              --parallel 4
