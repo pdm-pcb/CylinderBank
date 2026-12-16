@@ -1,0 +1,45 @@
+{
+  "version": 9,
+  "include": ["linux.json"],
+  "configurePresets": [
+    {
+      "name": "ci-linux-gcc14",
+      "displayName": "CI Linux GCC 14",
+      "inherits": "linux-gcc-debug",
+      "cacheVariables": {
+        "CMAKE_C_COMPILER": "gcc-14",
+        "CMAKE_CXX_COMPILER": "g++-14",
+        "CB_CXX_STANDARD": "23",
+        "CB_ENABLE_VULKAN": "ON",
+        "CB_ENABLE_SANDBOX": "ON",
+        "CB_ENABLE_GPU_TESTS": "OFF",
+        "BUILD_TESTING": "ON"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "ci-linux-gcc14-build",
+      "displayName": "CI Linux GCC 14 Build",
+      "configurePreset": "ci-linux-gcc14"
+    }
+  ],
+  "testPresets": [
+    {
+      "name": "ci-linux-gcc14-test",
+      "displayName": "CI Linux GCC 14 Test",
+      "configurePreset": "ci-linux-gcc14",
+      "output": {
+        "outputOnFailure": true
+      },
+      "filter": {
+        "include": {
+          "label": "^unit$"
+        }
+      },
+      "execution": {
+        "noTestsAction": "error"
+      }
+    }
+  ]
+}
