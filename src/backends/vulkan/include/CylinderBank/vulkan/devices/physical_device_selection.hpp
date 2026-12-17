@@ -28,4 +28,4 @@ std::optional<PhysicalDeviceSelection> select_physical_device(
 
 } // namespace cb::vulkan
 
-#endif //` CYLINDERBANK_VULKAN_DEVICE_PHYSICAL_DEVICE_SELECTION_HPP
+#endif // CYLINDERBANK_VULKAN_DEVICE_PHYSICAL_DEVICE_SELECTION_HPP

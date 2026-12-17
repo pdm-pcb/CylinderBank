@@ -1,5 +1,5 @@
-#ifndef CYLINDERBANK_VULKAN_IMAGES_IMAGE_ACCESS_SCOPE_HPP
-#define CYLINDERBANK_VULKAN_IMAGES_IMAGE_ACCESS_SCOPE_HPP
+#ifndef CYLINDERBANK_VULKAN_IMAGES_IMAGE_BARRIERS_HPP
+#define CYLINDERBANK_VULKAN_IMAGES_IMAGE_BARRIERS_HPP
 
 #include <vulkan/vulkan_raii.hpp>
 
@@ -37,4 +37,4 @@ void record_image_barrier(vk::CommandBuffer cmd, vk::ImageMemoryBarrier2 const& 
 
 } // namespace cb::vulkan
 
-#endif // CYLINDERBANK_VULKAN_IMAGES_IMAGE_ACCESS_SCOPE_HPP
+#endif // CYLINDERBANK_VULKAN_IMAGES_IMAGE_BARRIERS_HPP
