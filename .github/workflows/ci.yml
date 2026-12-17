@@ -228,6 +228,92 @@ jobs:
               --preset ci-linux-gcc-modern-test \
               --parallel 4          
 
+  linux-clang-sanitized:
+    name: Linux Clang 22 Sanitized
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+
+    defaults:
+      run:
+        shell: bash
+
+    env:
+      CB_CI_PRESET: ci-linux-clang-sanitized
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          persist-credentials: false
+
+      - name: Inspect environment
+        run: |
+          uname -a
+          clang-22 --version
+          clang++-22 --version
+          cmake --version
+          ctest --version
+          ninja --version
+
+      - name: Verify sanitizer runtime
+        run: |
+          clang++-22 -print-resource-dir
+
+          symbolizer="$(command -v llvm-symbolizer-22)"
+
+          echo "ASAN_SYMBOLIZER_PATH=${symbolizer}" \
+              >> "${GITHUB_ENV}"
+
+          printf 'int main() { return 0; }\n' \
+              | clang++-22 \
+                  -x c++ \
+                  -std=c++23 \
+                  -fsanitize=address,undefined \
+                  -o "${RUNNER_TEMP}/sanitizer-probe" \
+                  -
+
+          "${RUNNER_TEMP}/sanitizer-probe"
+
+      - name: Cache Vulkan SDK download
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: build/ci-downloads/vulkan-sdk
+          key: vulkan-sdk-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('scripts/ci/provision_linux.sh') }}
+
+      - name: Provision Vulkan SDK
+        run: bash scripts/ci/provision_linux.sh
+
+      - name: Configure
+        run: |
+          cmake --preset "${CB_CI_PRESET}" \
+              -DVulkan_INCLUDE_DIR="${VULKAN_SDK}/include" \
+              -DVulkan_LIBRARY="${VULKAN_LOADER_LIBRARY}"
+
+      - name: Verify selected toolchain
+        run: |
+          cmake \
+              "-DBUILD_DIR=build/${CB_CI_PRESET}" \
+              -P scripts/ci/verify_clang.cmake
+
+      - name: Build
+        run: |
+          cmake --build \
+              --preset "${CB_CI_PRESET}-build" \
+              --parallel 2
+
+      - name: Test
+        run: |
+          ctest \
+              --preset "${CB_CI_PRESET}-test" \
+              --parallel 4 \
+              --output-junit \
+                  "${GITHUB_WORKSPACE}/build/${CB_CI_PRESET}/test-results.xml"
+
+      - name: Verify test results
+        run: |
+          python3 scripts/ci/verify_test_results.py \
+              "build/${CB_CI_PRESET}/test-results.xml"
+
   windows-msvc:
     name: Windows MSVC ${{ matrix.name }}
     runs-on: ${{ matrix.runner }}

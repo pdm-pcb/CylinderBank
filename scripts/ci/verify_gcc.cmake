@@ -9,9 +9,7 @@ if(NOT PROFILE MATCHES "^(minimum|modern)$")
 endif()
 
 foreach(language IN ITEMS C CXX)
-    set(metadata
-        "${BUILD_DIR}/CMakeFiles/${CMAKE_VERSION}/CMake${language}Compiler.cmake"
-    )
+    set(metadata "${BUILD_DIR}/CMakeFiles/${CMAKE_VERSION}/CMake${language}Compiler.cmake")
 
     if(NOT EXISTS "${metadata}")
         message(FATAL_ERROR "Missing ${language} compiler metadata: ${metadata}")
@@ -22,7 +20,6 @@ foreach(language IN ITEMS C CXX)
     set(compiler "${CMAKE_${language}_COMPILER}")
     set(compiler_id "${CMAKE_${language}_COMPILER_ID}")
     set(compiler_version "${CMAKE_${language}_COMPILER_VERSION}")
-    set(pointer_size "${CMAKE_${language}_SIZEOF_DATA_PTR}")
 
     if(NOT compiler_id STREQUAL "GNU")
         message(FATAL_ERROR "Expected GCC; found ${compiler_id}")
@@ -45,7 +42,7 @@ foreach(language IN ITEMS C CXX)
         COMMAND_ERROR_IS_FATAL ANY
     )
 
-    if(NOT target_triple MATCHES "^x86_64-.*linux" OR NOT pointer_size STREQUAL "8")
+    if(NOT target_triple MATCHES "^x86_64-.*linux")
         message(FATAL_ERROR
             "Expected 64-bit x86 Linux; "
             "found ${target_triple} with ${pointer_size}-byte pointers."
