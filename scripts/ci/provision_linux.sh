@@ -6,19 +6,26 @@ sdk_version="1.4.363.1"
 sdk_sha256="b7867d8ca658563813af666f34b93db87f1b1c7d9d69d97e924c210c7ba33eb8"
 
 sdk_root="${RUNNER_TEMP}/vulkan-sdk"
-archive="${sdk_root}/vulkan_sdk.tar.xz"
 
-mkdir -p "${sdk_root}"
+cache_dir="${GITHUB_WORKSPACE}/build/ci-downloads/vulkan-sdk"
+archive="${cache_dir}/vulkan_sdk.tar.xz"
 
-curl \
-    --fail \
-    --location \
-    --retry 3 \
-    --output "${archive}" \
-    "https://sdk.lunarg.com/sdk/download/${sdk_version}/linux/vulkan_sdk.tar.xz"
+mkdir -p "${sdk_root}" "${cache_dir}"
 
-printf '%s  %s\n' "${sdk_sha256}" "${archive}" \
-    | sha256sum --check -
+if [[ ! -f "${archive}" ]]; then
+    echo "Downloading Vulkan SDK ${sdk_version}"
+
+    curl \
+        --fail \
+        --location \
+        --retry 3 \
+        --output "${archive}" \
+        "https://sdk.lunarg.com/sdk/download/${sdk_version}/linux/vulkan_sdk.tar.xz"
+else
+    echo "Using cached Vulkan SDK ${sdk_version}"
+fi
+
+printf '%s  %s\n' "${sdk_sha256}" "${archive}" | sha256sum --check -
 
 tar -xf "${archive}" -C "${sdk_root}"
 
@@ -44,5 +51,3 @@ test -f "${loader_dir}/libvulkan.so"
 echo "${sdk_dir}/bin" >> "${GITHUB_PATH}"
 
 echo "Vulkan SDK provisioned: ${sdk_version}"
-
-rm "${archive}"

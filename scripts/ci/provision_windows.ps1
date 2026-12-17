@@ -6,21 +6,25 @@ $sdkSha256 = "c02932bd9a968b22d404536108adaacac908c081cd6b0113f5bfefc523dd0a6a"
 $sdkRoot = Join-Path $env:RUNNER_TEMP "vulkan-sdk"
 $sdkDir = Join-Path $sdkRoot $sdkVersion
 
+$cacheDir = Join-Path $env:GITHUB_WORKSPACE "build/ci-downloads/vulkan-sdk"
+
 $installerName = "vulkansdk-windows-X64-$sdkVersion.exe"
-$installerPath = Join-Path $sdkRoot $installerName
+$installerPath = Join-Path $cacheDir $installerName
 
 $url = "https://sdk.lunarg.com/sdk/download/$sdkVersion/windows/$installerName"
 
 New-Item `
     -ItemType Directory `
-    -Path $sdkRoot `
+    -Path $sdkRoot, $cacheDir `
     -Force | Out-Null
 
-Write-Host "Downloading Vulkan SDK $sdkVersion"
-
-Invoke-WebRequest `
-    -Uri $url `
-    -OutFile $installerPath
+if (-not (Test-Path $installerPath)) {
+    Write-Host "Downloading Vulkan SDK $sdkVersion"
+    Invoke-WebRequest -Uri $url -OutFile $installerPath
+}
+else {
+    Write-Host "Using cached Vulkan SDK $sdkVersion"
+}
 
 $actualSha256 = (
     Get-FileHash `
@@ -77,7 +81,5 @@ $binDir | Out-File `
     -FilePath $env:GITHUB_PATH `
     -Encoding utf8 `
     -Append
-
-Remove-Item $installerPath
 
 Write-Host "Vulkan SDK provisioned: $sdkVersion"

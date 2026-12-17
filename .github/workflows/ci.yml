@@ -33,6 +33,12 @@ jobs:
           ctest --version
           ninja --version
 
+      - name: Cache Vulkan SDK download
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: build/ci-downloads/vulkan-sdk
+          key: vulkan-sdk-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('scripts/ci/provision_linux.sh') }}
+
       - name: Provision Vulkan SDK
         run: bash scripts/ci/provision_linux.sh
 
@@ -95,7 +101,8 @@ jobs:
               ninja-build \
               git \
               curl \
-              xz-utils
+              xz-utils \
+              zstd
 
       - name: Checkout
         uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
@@ -111,6 +118,12 @@ jobs:
           cmake --version
           ctest --version
           ninja --version
+
+      - name: Cache Vulkan SDK download
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: build/ci-downloads/vulkan-sdk
+          key: vulkan-sdk-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('scripts/ci/provision_linux.sh') }}
 
       - name: Provision Vulkan SDK
         run: bash scripts/ci/provision_linux.sh
@@ -207,6 +220,12 @@ jobs:
           Get-Command cl.exe
           Get-Command link.exe
           Get-Command lib.exe
+
+      - name: Cache Vulkan SDK download
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: build/ci-downloads/vulkan-sdk
+          key: vulkan-sdk-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('scripts/ci/provision_windows.ps1') }}
 
       - name: Provision Vulkan SDK
         run: ./scripts/ci/provision_windows.ps1
