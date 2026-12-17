@@ -78,8 +78,8 @@ jobs:
               --preset ci-linux-gcc14-test \
               --parallel 4
 
-  linux-gcc-latest:
-    name: Linux GCC Latest
+  linux-gcc-modern:
+    name: Linux GCC Modern
     runs-on: ubuntu-26.04
     timeout-minutes: 30
 
@@ -141,27 +141,27 @@ jobs:
 
       - name: Configure
         run: |
-          cmake --preset ci-linux-gcc-latest \
+          cmake --preset ci-linux-gcc-modern \
               -DVulkan_INCLUDE_DIR="${VULKAN_SDK}/include" \
               -DVulkan_LIBRARY="${VULKAN_LOADER_LIBRARY}"
 
       - name: Verify selected toolchain
         run: |
           cmake \
-              -DBUILD_DIR=build/ci-linux-gcc-latest \
-              -DPROFILE=latest \
+              -DBUILD_DIR=build/ci-linux-gcc-modern \
+              -DPROFILE=modern \
               -P scripts/ci/verify_gcc.cmake
 
       - name: Build
         run: |
           cmake --build \
-              --preset ci-linux-gcc-latest-build \
+              --preset ci-linux-gcc-modern-build \
               --parallel 2
 
       - name: Test
         run: |
           ctest \
-              --preset ci-linux-gcc-latest-test \
+              --preset ci-linux-gcc-modern-test \
               --parallel 4          
 
   windows-msvc:
@@ -173,10 +173,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - name: Minimum
+          - name: 19.44
             runner: windows-2022
             profile: minimum
-            preset: ci-windows-msvc-min
+            preset: ci-windows-msvc-1944
 
           - name: Modern
             runner: windows-2025

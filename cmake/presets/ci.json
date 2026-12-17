@@ -30,16 +30,16 @@
       }
     },
     {
-      "name": "ci-linux-gcc-latest",
-      "displayName": "CI Linux GCC Latest",
+      "name": "ci-linux-gcc-modern",
+      "displayName": "CI Linux GCC Modern",
       "inherits": [
         "ci-base",
         "linux-gcc-release"
       ]
     },
     {
-      "name": "ci-windows-msvc-min",
-      "displayName": "CI Windows MSVC Minimum",
+      "name": "ci-windows-msvc-1944",
+      "displayName": "CI Windows MSVC 19.44",
       "inherits": [
         "ci-base",
         "windows-msvc-debug"
@@ -57,16 +57,15 @@
   "buildPresets": [
     {
       "name": "ci-linux-gcc14-build",
-      "displayName": "CI Linux GCC 14 Build",
       "configurePreset": "ci-linux-gcc14"
     },
     {
-      "name": "ci-linux-gcc-latest-build",
-      "configurePreset": "ci-linux-gcc-latest"
+      "name": "ci-linux-gcc-modern-build",
+      "configurePreset": "ci-linux-gcc-modern"
     },
     {
-      "name": "ci-windows-msvc-min-build",
-      "configurePreset": "ci-windows-msvc-min"
+      "name": "ci-windows-msvc-1944-build",
+      "configurePreset": "ci-windows-msvc-1944"
     },
     {
       "name": "ci-windows-msvc-modern-build",
@@ -90,14 +89,14 @@
       "configurePreset": "ci-linux-gcc14"
     },
     {
-      "name": "ci-linux-gcc-latest-test",
+      "name": "ci-linux-gcc-modern-test",
       "inherits": "ci-test-base",
-      "configurePreset": "ci-linux-gcc-latest"
+      "configurePreset": "ci-linux-gcc-modern"
     },
     {
-      "name": "ci-windows-msvc-min-test",
+      "name": "ci-windows-msvc-1944-test",
       "inherits": "ci-test-base",
-      "configurePreset": "ci-windows-msvc-min"
+      "configurePreset": "ci-windows-msvc-1944"
     },
     {
       "name": "ci-windows-msvc-modern-test",

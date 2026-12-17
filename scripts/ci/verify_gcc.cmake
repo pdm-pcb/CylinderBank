@@ -4,7 +4,7 @@ if(NOT DEFINED BUILD_DIR)
     message(FATAL_ERROR "BUILD_DIR must be specified")
 endif()
 
-if(NOT PROFILE MATCHES "^(minimum|latest)$")
+if(NOT PROFILE MATCHES "^(minimum|modern)$")
     message(FATAL_ERROR "Invalid GCC profile: ${PROFILE}")
 endif()
 
