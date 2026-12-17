@@ -102,8 +102,13 @@
     },
     {
       "name": "ci-linux-gcc14-vulkan-test",
-      "inherits": "ci-test-base",
-      "configurePreset": "ci-linux-gcc14-vulkan"
+      "inherits": "test-base",
+      "configurePreset": "ci-linux-gcc14-vulkan",
+      "filter": {
+        "include": {
+          "label": "^integration$"
+        }
+      }
     },
     {
       "name": "ci-linux-gcc-modern-test",
