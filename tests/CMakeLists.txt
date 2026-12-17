@@ -9,6 +9,7 @@ if(CB_ENABLE_VULKAN)
     target_sources(
         cylinderbank_unit_tests
         PRIVATE
+            unit/sanitizer_tests.cpp
             unit/api_version_tests.cpp
             unit/extension_tests.cpp
             unit/validation_tests.cpp

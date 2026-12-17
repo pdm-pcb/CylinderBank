@@ -1,4 +1,5 @@
 include(cb_configure_target_arch)
+include(cb_configure_target_sanitizers)
 
 function(cb_configure_target target)
     set_target_properties(
@@ -55,4 +56,5 @@ function(cb_configure_target target)
     endif()
 
     cb_configure_target_arch(${target})
+    cb_configure_target_sanitizers(${target})
 endfunction()

@@ -33,9 +33,13 @@ set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
 option(CB_ENABLE_VULKAN "Build CylinderBank Vulkan backend" ON)
 option(CB_ENABLE_SANDBOX "Build CylinderBank sandbox application" ON)
 option(CB_ENABLE_VULKAN_INTEGRATION_TESTS "Enable CylinderBank Vulkan integration tests" OFF)
+option(CB_ENABLE_ASAN  "Enable AddressSanitizer"          OFF)
+option(CB_ENABLE_UBSAN "Enable UndefinedBehaviorSanitizer" OFF)
 
 include(CTest)
+
 include(cb_configure_target)
+cb_initialize_sanitizers()
 
 if(CB_ENABLE_VULKAN)
     add_subdirectory(src/backends/vulkan/)

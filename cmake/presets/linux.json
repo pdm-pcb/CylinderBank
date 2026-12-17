@@ -41,22 +41,60 @@
     {
       "name": "linux-gcc-debug",
       "displayName": "Linux GCC Debug",
-      "inherits": ["linux-gcc", "debug", "development", "x86-64-v3"]
+      "inherits": [
+        "linux-gcc",
+        "debug",
+        "development",
+        "x86-64-v3"]
     },
     {
       "name": "linux-llvm-debug",
       "displayName": "Linux LLVM Debug",
-      "inherits": ["linux-llvm", "debug", "development", "x86-64-v3"]
+      "inherits": [
+        "linux-llvm",
+        "debug",
+        "development",
+        "x86-64-v3"]
     },
     {
       "name": "linux-gcc-release",
       "displayName": "Linux GCC Release",
-      "inherits": ["linux-gcc", "release", "development", "x86-64-v3"]
+      "inherits": [
+        "linux-gcc",
+        "release",
+        "development",
+        "x86-64-v3"]
     },
     {
       "name": "linux-llvm-release",
       "displayName": "Linux LLVM Release",
-      "inherits": ["linux-llvm", "release", "development", "x86-64-v3"]
+      "inherits": [
+        "linux-llvm",
+        "release",
+        "development",
+        "x86-64-v3"]
+    },
+    {
+      "name": "linux-gcc-sanitized",
+      "displayName": "Linux GCC ASan + UBSan",
+      "inherits": [
+        "linux-gcc",
+        "relwithdebinfo",
+        "asan-ubsan",
+        "development",
+        "x86-64-v3"
+      ]
+    },
+    {
+      "name": "linux-llvm-sanitized",
+      "displayName": "Linux LLVM ASan + UBSan",
+      "inherits": [
+        "linux-llvm",
+        "relwithdebinfo",
+        "asan-ubsan",
+        "development",
+        "x86-64-v3"
+      ]
     }
   ],
   "buildPresets": [
@@ -79,6 +117,16 @@
       "name": "linux-llvm-release-build",
       "displayName": "Linux LLVM Release Build",
       "configurePreset": "linux-llvm-release"
+    },
+    {
+      "name": "linux-gcc-sanitized-build",
+      "displayName": "Linux GCC ASan + UBSan Build",
+      "configurePreset": "linux-gcc-sanitized"
+    },
+    {
+      "name": "linux-llvm-sanitized-build",
+      "displayName": "Linux LLVM ASan + UBSan Build",
+      "configurePreset": "linux-llvm-sanitized"
     }
   ],
   "testPresets": [
@@ -105,6 +153,18 @@
       "displayName": "Linux LLVM Release Test",
       "inherits": "test-base",
       "configurePreset": "linux-llvm-release"
+    },
+    {
+      "name": "linux-gcc-sanitized-test",
+      "displayName": "Linux GCC ASan + UBSan Test",
+      "inherits": "linux-sanitized-test-base",
+      "configurePreset": "linux-gcc-sanitized"
+    },
+    {
+      "name": "linux-llvm-sanitized-test",
+      "displayName": "Linux LLVM ASan + UBSan Test",
+      "inherits": "linux-sanitized-test-base",
+      "configurePreset": "linux-llvm-sanitized"
     }
   ]
 }

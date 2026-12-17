@@ -49,22 +49,53 @@
     {
       "name": "windows-msvc-debug",
       "displayName": "Windows MSVC Debug",
-      "inherits": ["windows-msvc", "debug", "development", "x86-64-v3"]
+      "inherits": [
+        "windows-msvc",
+        "debug",
+        "development",
+        "x86-64-v3"
+      ]
     },
     {
       "name": "windows-clangcl-debug",
       "displayName": "Windows ClangCL Debug",
-      "inherits": ["windows-clangcl", "debug", "development", "x86-64-v3"]
+      "inherits": [
+        "windows-clangcl",
+        "debug",
+        "development",
+        "x86-64-v3"
+      ]
     },
     {
       "name": "windows-msvc-release",
       "displayName": "Windows MSVC Release",
-      "inherits": ["windows-msvc", "release", "development", "x86-64-v3"]
+      "inherits": [
+        "windows-msvc",
+        "release",
+        "development",
+        "x86-64-v3"
+      ]
     },
     {
       "name": "windows-clangcl-release",
       "displayName": "Windows ClangCL Release",
-      "inherits": ["windows-clangcl", "release", "development", "x86-64-v3"]
+      "inherits": [
+        "windows-clangcl",
+        "release",
+        "development",
+        "x86-64-v3"
+      ]
+    },
+    {
+      "name": "windows-msvc-sanitized",
+      "displayName": "Windows MSVC ASan",
+      "inherits": [
+        "windows-msvc",
+        "relwithdebinfo",
+        "asan",
+        "development",
+        "x86-64-v3"
+      ]
     }
   ],
   "buildPresets": [
@@ -87,6 +118,11 @@
       "name": "windows-clangcl-release-build",
       "displayName": "Windows ClangCL Release Build",
       "configurePreset": "windows-clangcl-release"
+    },
+    {
+      "name": "windows-msvc-sanitized-build",
+      "displayName": "Windows MSVC ASan Build",
+      "configurePreset": "windows-msvc-sanitized"
     }
   ],
   "testPresets": [
@@ -113,6 +149,12 @@
       "displayName": "Windows ClangCL Release Test",
       "inherits": "test-base",
       "configurePreset": "windows-clangcl-release"
+    },
+    {
+      "name": "windows-msvc-sanitized-test",
+      "displayName": "Windows MSVC ASan Test",
+      "inherits": "windows-sanitized-test-base",
+      "configurePreset": "windows-msvc-sanitized"
     }
   ]
 }

@@ -45,6 +45,30 @@
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Release"
       }
+    },
+    {
+      "name": "relwithdebinfo",
+      "hidden": true,
+      "inherits": "base",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "RelWithDebInfo"
+      }
+    },
+    {
+      "name": "asan",
+      "hidden": true,
+      "cacheVariables": {
+        "CB_ENABLE_ASAN": "ON",
+        "CB_ENABLE_UBSAN": "OFF"
+      }
+    },
+    {
+      "name": "asan-ubsan",
+      "hidden": true,
+      "cacheVariables": {
+        "CB_ENABLE_ASAN": "ON",
+        "CB_ENABLE_UBSAN": "ON"
+      }
     }
   ],
   "testPresets": [
@@ -56,6 +80,23 @@
       },
       "execution": {
         "noTestsAction": "error"
+      }
+    },
+    {
+      "name": "linux-sanitized-test-base",
+      "hidden": true,
+      "inherits": "test-base",
+      "environment": {
+        "ASAN_OPTIONS": "detect_leaks=1:halt_on_error=1",
+        "UBSAN_OPTIONS": "print_stacktrace=1:halt_on_error=1"
+      }
+    },
+    {
+      "name": "windows-sanitized-test-base",
+      "hidden": true,
+      "inherits": "test-base",
+      "environment": {
+        "ASAN_OPTIONS": "alloc_dealloc_mismatch=1"
       }
     }
   ]
