@@ -90,3 +90,137 @@ jobs:
           ctest \
               --preset ci-linux-gcc14-test \
               --parallel 4
+          
+
+  windows-msvc:
+    name: Windows MSVC Minimum
+    runs-on: windows-2022
+    timeout-minutes: 30
+
+    defaults:
+      run:
+        shell: pwsh
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          persist-credentials: false
+
+      - name: Inspect environment
+        run: |
+          cmake --version
+          ctest --version
+          ninja --version
+
+          $vswhere = Join-Path `
+              ${env:ProgramFiles(x86)} `
+              "Microsoft Visual Studio/Installer/vswhere.exe"
+
+          & $vswhere -all -products "*" -format json
+
+          if ($LASTEXITCODE -ne 0) {
+              throw "vswhere failed"
+          }
+
+      - name: Initialize MSVC
+        run: |
+          ./scripts/ci/initialize_msvc.ps1 -Profile minimum
+
+          Get-Command cl.exe
+          Get-Command link.exe
+          Get-Command lib.exe
+
+#      - name: Example compiler operation
+#        run: |
+#          ./scripts/ci/initialize_msvc.ps1 -Profile minimum
+#          # Compiler-dependent command goes here.
+
+      - name: Provision Vulkan SDK
+        run: ./scripts/ci/provision_windows.ps1
+
+      - name: Verify Vulkan SDK
+        run: |
+          Write-Host "SDK: $env:VULKAN_SDK"
+          Write-Host "Loader: $env:VULKAN_LOADER_LIBRARY"
+
+          $header = Join-Path `
+              $env:VULKAN_SDK `
+              "Include/vulkan/vulkan_core.h"
+
+          if (-not (Test-Path $header)) {
+              throw "Vulkan headers not found"
+          }
+
+          if (-not (Test-Path $env:VULKAN_LOADER_LIBRARY)) {
+              throw "Vulkan loader import library not found"
+          }
+
+          Select-String `
+              -Path $header `
+              -Pattern "^#define VK_HEADER_VERSION "
+
+          $loader = Join-Path `
+              $env:SystemRoot `
+              "System32/vulkan-1.dll"
+
+          if (-not (Test-Path $loader)) {
+              throw "Vulkan runtime loader not found"
+          }
+
+      - name: Configure
+        run: |
+          ./scripts/ci/initialize_msvc.ps1 -Profile minimum
+
+          cmake --preset ci-windows-msvc-min `
+              "-DVulkan_INCLUDE_DIR=$env:VULKAN_SDK/Include" `
+              "-DVulkan_LIBRARY=$env:VULKAN_LOADER_LIBRARY"
+
+          if ($LASTEXITCODE -ne 0) {
+              exit $LASTEXITCODE
+          }
+
+      - name: Verify selected toolchain
+        run: |
+          cmake `
+              "-DBUILD_DIR=build/ci-windows-msvc-min" `
+              "-DPROFILE=minimum" `
+              -P scripts/ci/verify_msvc.cmake
+
+      - name: Build
+        run: |
+          ./scripts/ci/initialize_msvc.ps1 -Profile minimum
+
+          cmake --build `
+              --preset ci-windows-msvc-min-build `
+              --parallel 2
+
+          if ($LASTEXITCODE -ne 0) {
+              exit $LASTEXITCODE
+          }
+
+      - name: Inspect registered tests
+        run: |
+          ctest `
+              --test-dir build/ci-windows-msvc-min `
+              --print-labels
+
+          if ($LASTEXITCODE -ne 0) {
+              exit $LASTEXITCODE
+          }
+
+          ctest `
+              --test-dir build/ci-windows-msvc-min `
+              -N
+
+      - name: Test
+        run: |
+          ./scripts/ci/initialize_msvc.ps1 -Profile minimum
+
+          ctest `
+              --preset ci-windows-msvc-min-test `
+              --parallel 4
+
+          if ($LASTEXITCODE -ne 0) {
+              exit $LASTEXITCODE
+          }

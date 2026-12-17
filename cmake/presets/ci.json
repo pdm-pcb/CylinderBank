@@ -1,20 +1,49 @@
 {
   "version": 9,
-  "include": ["linux.json"],
+  "include": [
+    "linux.json",
+    "windows.json"
+  ],
   "configurePresets": [
     {
-      "name": "ci-linux-gcc14",
-      "displayName": "CI Linux GCC 14",
-      "inherits": "linux-gcc-debug",
+      "name": "ci-base",
+      "hidden": true,
       "cacheVariables": {
-        "CMAKE_C_COMPILER": "gcc-14",
-        "CMAKE_CXX_COMPILER": "g++-14",
+        "CB_CPU_TARGET": "generic",
         "CB_CXX_STANDARD": "23",
         "CB_ENABLE_VULKAN": "ON",
         "CB_ENABLE_SANDBOX": "ON",
         "CB_ENABLE_GPU_TESTS": "OFF",
         "BUILD_TESTING": "ON"
       }
+    },
+    {
+      "name": "ci-linux-gcc14",
+      "displayName": "CI Linux GCC 14",
+      "inherits": [
+        "ci-base",
+        "linux-gcc-debug"
+      ],
+      "cacheVariables": {
+        "CMAKE_C_COMPILER": "gcc-14",
+        "CMAKE_CXX_COMPILER": "g++-14"
+      }
+    },
+    {
+      "name": "ci-windows-msvc-min",
+      "displayName": "CI Windows MSVC Minimum",
+      "inherits": [
+        "ci-base",
+        "windows-msvc-debug"
+      ]
+    },
+    {
+      "name": "ci-windows-msvc-modern",
+      "displayName": "CI Windows MSVC Modern",
+      "inherits": [
+        "ci-base",
+        "windows-msvc-release"
+      ]
     }
   ],
   "buildPresets": [
@@ -22,24 +51,41 @@
       "name": "ci-linux-gcc14-build",
       "displayName": "CI Linux GCC 14 Build",
       "configurePreset": "ci-linux-gcc14"
+    },
+    {
+      "name": "ci-windows-msvc-min-build",
+      "configurePreset": "ci-windows-msvc-min"
+    },
+    {
+      "name": "ci-windows-msvc-modern-build",
+      "configurePreset": "ci-windows-msvc-modern"
     }
   ],
   "testPresets": [
     {
-      "name": "ci-linux-gcc14-test",
-      "displayName": "CI Linux GCC 14 Test",
-      "configurePreset": "ci-linux-gcc14",
-      "output": {
-        "outputOnFailure": true
-      },
+      "name": "ci-test-base",
+      "hidden": true,
+      "inherits": "test-base",
       "filter": {
         "include": {
           "label": "^unit$"
         }
-      },
-      "execution": {
-        "noTestsAction": "error"
       }
+    },
+    {
+      "name": "ci-linux-gcc14-test",
+      "inherits": "ci-test-base",
+      "configurePreset": "ci-linux-gcc14"
+    },
+    {
+      "name": "ci-windows-msvc-min-test",
+      "inherits": "ci-test-base",
+      "configurePreset": "ci-windows-msvc-min"
+    },
+    {
+      "name": "ci-windows-msvc-modern-test",
+      "inherits": "ci-test-base",
+      "configurePreset": "ci-windows-msvc-modern"
     }
   ]
 }
