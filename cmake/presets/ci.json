@@ -101,6 +101,11 @@
       "configurePreset": "ci-linux-gcc14"
     },
     {
+      "name": "ci-linux-gcc14-vulkan-test",
+      "inherits": "ci-test-base",
+      "configurePreset": "ci-linux-gcc14-vulkan"
+    },
+    {
       "name": "ci-linux-gcc-modern-test",
       "inherits": "ci-test-base",
       "configurePreset": "ci-linux-gcc-modern"
