@@ -1,0 +1,69 @@
+name: Provision Vulkan SDK
+description: Restore, verify, and provision the pinned Vulkan SDK.
+runs:
+  using: composite
+  steps:
+    - name: Cache Linux Vulkan SDK download
+      if: runner.os == 'Linux'
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: build/ci-downloads/vulkan-sdk
+        key: vulkan-sdk-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('scripts/ci/provision_linux.sh') }}
+    - name: Provision Linux Vulkan SDK
+      if: runner.os == 'Linux'
+      shell: bash
+      run: |
+        bash scripts/ci/provision_linux.sh
+    - name: Verify Linux Vulkan SDK
+      if: runner.os == 'Linux'
+      shell: bash
+      run: |
+        echo "VULKAN_SDK=${VULKAN_SDK}"
+        echo "Loader=${VULKAN_LOADER_LIBRARY}"
+
+        test -f "${VULKAN_SDK}/include/vulkan/vulkan.hpp"
+        test -f "${VULKAN_LOADER_LIBRARY}"
+
+        grep '^#define VK_HEADER_VERSION ' \
+            "${VULKAN_SDK}/include/vulkan/vulkan_core.h"
+    - name: Cache Windows Vulkan SDK download
+      if: runner.os == 'Windows'
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: build/ci-downloads/vulkan-sdk
+        key: vulkan-sdk-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('scripts/ci/provision_windows.ps1') }}
+    - name: Provision Windows Vulkan SDK
+      if: runner.os == 'Windows'
+      shell: pwsh
+      run: |
+        ./scripts/ci/provision_windows.ps1
+    - name: Verify Windows Vulkan SDK
+      if: runner.os == 'Windows'
+      shell: pwsh
+      run: |
+        Write-Host "SDK: $env:VULKAN_SDK"
+        Write-Host "Loader: $env:VULKAN_LOADER_LIBRARY"
+
+        $header = Join-Path `
+            $env:VULKAN_SDK `
+            "Include/vulkan/vulkan_core.h"
+
+        if (-not (Test-Path $header)) {
+            throw "Vulkan headers not found"
+        }
+
+        if (-not (Test-Path $env:VULKAN_LOADER_LIBRARY)) {
+            throw "Vulkan loader import library not found"
+        }
+
+        Select-String `
+            -Path $header `
+            -Pattern "^#define VK_HEADER_VERSION "
+
+        $loader = Join-Path `
+            $env:SystemRoot `
+            "System32/vulkan-1.dll"
+
+        if (-not (Test-Path $loader)) {
+            throw "Vulkan runtime loader not found"
+        }

@@ -1,0 +1,140 @@
+name: Validate Windows
+description: Provision and validate a Windows MSVC CI configuration.
+inputs:
+  preset:
+    description: Configure preset name.
+    required: true
+  profile:
+    description: MSVC minimum or modern.
+    required: true
+  sanitized:
+    description: Verify sanitizer runtime.
+    default: 'false'
+runs:
+  using: composite
+  steps:
+    - name: Inspect environment
+      shell: pwsh
+      run: |
+        cmake --version
+        ctest --version
+        ninja --version
+
+        $vswhere = Join-Path `
+            ${env:ProgramFiles(x86)} `
+            "Microsoft Visual Studio/Installer/vswhere.exe"
+
+        & $vswhere -all -products "*" -format json
+
+        if ($LASTEXITCODE -ne 0) {
+            throw "vswhere failed"
+        }
+    - name: Initialize MSVC
+      shell: pwsh
+      env:
+        CB_CI_PRESET: ${{ inputs.preset }}
+        CB_CI_MSVC_PROFILE: ${{ inputs.profile }}
+      run: |
+        ./scripts/ci/initialize_msvc.ps1 -Profile $env:CB_CI_MSVC_PROFILE
+
+        Get-Command cl.exe
+        Get-Command link.exe
+        Get-Command lib.exe
+    - name: Verify sanitizer runtime
+      if: inputs.sanitized == 'true'
+      shell: pwsh
+      env:
+        CB_CI_PRESET: ${{ inputs.preset }}
+        CB_CI_MSVC_PROFILE: ${{ inputs.profile }}
+      run: |
+        ./scripts/ci/initialize_msvc.ps1 `
+            -Profile $env:CB_CI_MSVC_PROFILE
+
+        $compiler = Get-Command cl.exe
+        $compilerDir = Split-Path $compiler.Source
+
+        $runtime = Join-Path `
+            $compilerDir `
+            "clang_rt.asan_dynamic-x86_64.dll"
+
+        if (-not (Test-Path $runtime)) {
+            throw "MSVC ASan runtime not found: $runtime"
+        }
+
+        Write-Host "ASan runtime: $runtime"
+    - name: Provision Vulkan SDK
+      uses: ./.github/actions/provision-vulkan-sdk
+    - name: Configure
+      shell: pwsh
+      env:
+        CB_CI_PRESET: ${{ inputs.preset }}
+        CB_CI_MSVC_PROFILE: ${{ inputs.profile }}
+      run: |
+        ./scripts/ci/initialize_msvc.ps1 -Profile $env:CB_CI_MSVC_PROFILE
+
+        cmake --preset "$env:CB_CI_PRESET" `
+            "-DVulkan_INCLUDE_DIR=$env:VULKAN_SDK/Include" `
+            "-DVulkan_LIBRARY=$env:VULKAN_LOADER_LIBRARY"
+
+        if ($LASTEXITCODE -ne 0) {
+            exit $LASTEXITCODE
+        }
+    - name: Verify selected toolchain
+      shell: pwsh
+      env:
+        CB_CI_PRESET: ${{ inputs.preset }}
+        CB_CI_MSVC_PROFILE: ${{ inputs.profile }}
+      run: |
+        ./scripts/ci/initialize_msvc.ps1 -Profile $env:CB_CI_MSVC_PROFILE
+
+        cmake `
+            "-DBUILD_DIR=build/$env:CB_CI_PRESET" `
+            "-DTOOLCHAIN=msvc" `
+            "-DPROFILE=$env:CB_CI_MSVC_PROFILE" `
+            -P scripts/ci/verify_compiler.cmake
+
+        if ($LASTEXITCODE -ne 0) {
+            exit $LASTEXITCODE
+        }
+    - name: Build
+      shell: pwsh
+      env:
+        CB_CI_PRESET: ${{ inputs.preset }}
+        CB_CI_MSVC_PROFILE: ${{ inputs.profile }}
+      run: |
+        ./scripts/ci/initialize_msvc.ps1 -Profile $env:CB_CI_MSVC_PROFILE
+
+        cmake --build `
+            --preset "$($env:CB_CI_PRESET)-build" `
+            --parallel 2
+
+        if ($LASTEXITCODE -ne 0) {
+            exit $LASTEXITCODE
+        }
+    - name: Unit tests
+      shell: pwsh
+      env:
+        CB_CI_PRESET: ${{ inputs.preset }}
+        CB_CI_MSVC_PROFILE: ${{ inputs.profile }}
+      run: |
+        ./scripts/ci/initialize_msvc.ps1 -Profile $env:CB_CI_MSVC_PROFILE
+
+        ctest `
+            --preset "$($env:CB_CI_PRESET)-test" `
+            --parallel 4 `
+            --output-junit `
+            "$env:GITHUB_WORKSPACE/build/$env:CB_CI_PRESET/test-results.xml"
+
+        if ($LASTEXITCODE -ne 0) {
+            exit $LASTEXITCODE
+        }
+    - name: Verify unit test results
+      shell: pwsh
+      env:
+        CB_CI_PRESET: ${{ inputs.preset }}
+        CB_CI_MSVC_PROFILE: ${{ inputs.profile }}
+      run: |
+        python scripts/ci/verify_test_results.py "build/$env:CB_CI_PRESET/test-results.xml"
+        if ($LASTEXITCODE -ne 0) {
+            exit $LASTEXITCODE
+        }

@@ -1,0 +1,145 @@
+name: Validate Linux
+description: Provision and validate a Linux CI configuration.
+inputs:
+  preset:
+    description: Configure preset name.
+    required: true
+  toolchain:
+    description: gcc or clang.
+    required: true
+  profile:
+    description: GCC minimum or modern; empty for Clang.
+    default: ''
+  sanitized:
+    description: Verify sanitizer runtimes.
+    default: 'false'
+  integration:
+    description: Provision lavapipe and run the integration test preset.
+    default: 'false'
+  integration-jobs:
+    description: Integration test parallelism.
+    default: '1'
+runs:
+  using: composite
+  steps:
+    - name: Inspect environment
+      shell: bash
+      env:
+        CB_TOOLCHAIN: ${{ inputs.toolchain }}
+        CB_PROFILE: ${{ inputs.profile }}
+      run: |
+        cat /etc/os-release
+        uname -a
+        case "${CB_TOOLCHAIN}:${CB_PROFILE}" in
+            gcc:minimum) gcc-14 --version; g++-14 --version ;;
+            gcc:modern) gcc --version; g++ --version ;;
+            clang:) clang-22 --version; clang++-22 --version ;;
+            *) echo "Unexpected toolchain/profile: ${CB_TOOLCHAIN}:${CB_PROFILE}" >&2; exit 1 ;;
+        esac
+        cmake --version
+        ctest --version
+        ninja --version
+    - name: Verify GCC sanitizer runtimes
+      if: inputs.sanitized == 'true' && inputs.toolchain == 'gcc'
+      shell: bash
+      run: |
+        for runtime in libasan.so libubsan.so; do
+            path="$(gcc-14 -print-file-name="${runtime}")"
+
+            test -f "${path}"
+
+            echo "${runtime}: ${path}"
+        done
+    - name: Verify Clang sanitizer runtime
+      if: inputs.sanitized == 'true' && inputs.toolchain == 'clang'
+      shell: bash
+      run: |
+        clang++-22 -print-resource-dir
+
+        symbolizer="$(command -v llvm-symbolizer-22)"
+
+        echo "ASAN_SYMBOLIZER_PATH=${symbolizer}" \
+            >> "${GITHUB_ENV}"
+
+        printf 'int main() { return 0; }\n' \
+            | clang++-22 \
+                -x c++ \
+                -std=c++23 \
+                -fsanitize=address,undefined \
+                -o "${RUNNER_TEMP}/sanitizer-probe" \
+                -
+
+        "${RUNNER_TEMP}/sanitizer-probe"
+    - name: Provision Vulkan SDK
+      uses: ./.github/actions/provision-vulkan-sdk
+    - name: Provision lavapipe
+      if: inputs.integration == 'true'
+      shell: bash
+      run: |
+        bash scripts/ci/provision_lavapipe.sh
+    - name: Verify software Vulkan environment
+      if: inputs.integration == 'true'
+      shell: bash
+      run: |
+        bash scripts/ci/verify_lavapipe.sh
+    - name: Configure
+      shell: bash
+      env:
+        CB_CI_PRESET: ${{ inputs.preset }}
+      run: |
+        cmake --preset "${CB_CI_PRESET}" \
+            -DVulkan_INCLUDE_DIR="${VULKAN_SDK}/include" \
+            -DVulkan_LIBRARY="${VULKAN_LOADER_LIBRARY}"
+    - name: Verify selected toolchain
+      shell: bash
+      env:
+        CB_CI_PRESET: ${{ inputs.preset }}
+        CB_TOOLCHAIN: ${{ inputs.toolchain }}
+        CB_PROFILE: ${{ inputs.profile }}
+      run: |
+        cmake \
+            "-DBUILD_DIR=build/${CB_CI_PRESET}" \
+            "-DTOOLCHAIN=${CB_TOOLCHAIN}" \
+            "-DPROFILE=${CB_PROFILE}" \
+            -P scripts/ci/verify_compiler.cmake
+    - name: Build
+      shell: bash
+      env:
+        CB_CI_PRESET: ${{ inputs.preset }}
+      run: |
+        cmake --build \
+            --preset "${CB_CI_PRESET}-build" \
+            --parallel 2
+    - name: Unit tests
+      shell: bash
+      env:
+        CB_CI_PRESET: ${{ inputs.preset }}
+      run: |
+        ctest \
+            --preset "${CB_CI_PRESET}-test" \
+            --parallel 4 \
+            --output-junit "${GITHUB_WORKSPACE}/build/${CB_CI_PRESET}/test-results.xml"
+    - name: Verify unit test results
+      shell: bash
+      env:
+        CB_CI_PRESET: ${{ inputs.preset }}
+      run: |
+        python3 scripts/ci/verify_test_results.py "build/${CB_CI_PRESET}/test-results.xml"
+    - name: Vulkan integration tests
+      if: inputs.integration == 'true'
+      shell: bash
+      env:
+        CB_CI_PRESET: ${{ inputs.preset }}
+        CB_INTEGRATION_JOBS: ${{ inputs.integration-jobs }}
+      run: |
+        ctest \
+            --preset "${CB_CI_PRESET}-integration-test" \
+            --parallel "${CB_INTEGRATION_JOBS}" \
+            --output-junit "${GITHUB_WORKSPACE}/build/${CB_CI_PRESET}/integration-results.xml"
+    - name: Verify integration test results
+      if: inputs.integration == 'true'
+      shell: bash
+      env:
+        CB_CI_PRESET: ${{ inputs.preset }}
+      run: |
+        python3 scripts/ci/verify_test_results.py "build/${CB_CI_PRESET}/integration-results.xml"

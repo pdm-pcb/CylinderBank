@@ -26,14 +26,7 @@
       ],
       "cacheVariables": {
         "CMAKE_C_COMPILER": "gcc-14",
-        "CMAKE_CXX_COMPILER": "g++-14"
-      }
-    },
-    {
-      "name": "ci-linux-gcc14-vulkan",
-      "displayName": "CI Linux GCC 14 Vulkan",
-      "inherits": "ci-linux-gcc14",
-      "cacheVariables": {
+        "CMAKE_CXX_COMPILER": "g++-14",
         "CB_ENABLE_VULKAN_INTEGRATION_TESTS": "ON"
       }
     },
@@ -105,10 +98,6 @@
       "configurePreset": "ci-linux-gcc-modern"
     },
     {
-      "name": "ci-linux-gcc14-vulkan-build",
-      "configurePreset": "ci-linux-gcc14-vulkan"
-    },
-    {
       "name": "ci-windows-msvc-1944-build",
       "configurePreset": "ci-windows-msvc-1944"
     },
@@ -144,16 +133,6 @@
       "name": "ci-linux-gcc14-test",
       "inherits": "ci-test-base",
       "configurePreset": "ci-linux-gcc14"
-    },
-    {
-      "name": "ci-linux-gcc14-vulkan-test",
-      "inherits": "test-base",
-      "configurePreset": "ci-linux-gcc14-vulkan",
-      "filter": {
-        "include": {
-          "label": "^integration$"
-        }
-      }
     },
     {
       "name": "ci-linux-gcc-modern-test",
@@ -198,6 +177,16 @@
       "name": "ci-linux-gcc14-sanitized-integration-test",
       "inherits": "linux-sanitized-test-base",
       "configurePreset": "ci-linux-gcc14-sanitized",
+      "filter": {
+        "include": {
+          "label": "^integration$"
+        }
+      }
+    },
+    {
+      "name": "ci-linux-gcc14-integration-test",
+      "inherits": "test-base",
+      "configurePreset": "ci-linux-gcc14",
       "filter": {
         "include": {
           "label": "^integration$"

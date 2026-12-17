@@ -7,323 +7,89 @@ permissions:
   contents: read
 
 jobs:
-  linux-gcc14:
+  linux-native:
     name: ${{ matrix.name }}
-    runs-on: ubuntu-24.04
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 30
-
     strategy:
       fail-fast: false
       matrix:
         include:
           - name: Linux GCC 14.2
+            runner: ubuntu-24.04
             preset: ci-linux-gcc14
-            software_vulkan: false
+            toolchain: gcc
+            profile: minimum
             sanitized: false
-            test_jobs: 4
-
-          - name: Linux GCC 14.2 Vulkan (lavapipe)
-            preset: ci-linux-gcc14-vulkan
-            software_vulkan: true
-            sanitized: false
-            test_jobs: 4
+            integration: true
+            integration_jobs: 4
 
           - name: Linux GCC 14.2 Sanitized
+            runner: ubuntu-24.04
             preset: ci-linux-gcc14-sanitized
-            software_vulkan: true
+            toolchain: gcc
+            profile: minimum
             sanitized: true
-            test_jobs: 4
+            integration: true
+            integration_jobs: 1
 
-    defaults:
-      run:
-        shell: bash
-
-    env:
-      CB_CI_PRESET: ${{ matrix.preset }}
+          - name: Linux Clang 22 Sanitized
+            runner: ubuntu-26.04
+            preset: ci-linux-clang-sanitized
+            toolchain: clang
+            profile: ''
+            sanitized: true
+            integration: false
+            integration_jobs: 1
 
     steps:
       - name: Checkout
         uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
         with:
           persist-credentials: false
-
-      - name: Inspect environment
-        run: |
-          uname -a
-          gcc-14 --version
-          g++-14 --version
-          cmake --version
-          ctest --version
-          ninja --version
-
-      - name: Verify sanitizer runtimes
-        if: matrix.sanitized
-        run: |
-          for runtime in libasan.so libubsan.so; do
-              path="$(gcc-14 -print-file-name="${runtime}")"
-
-              test -f "${path}"
-
-              echo "${runtime}: ${path}"
-          done
-
-      - name: Cache Vulkan SDK download
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      - name: Validate
+        uses: ./.github/actions/validate-linux
         with:
-          path: build/ci-downloads/vulkan-sdk
-          key: vulkan-sdk-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('scripts/ci/provision_linux.sh') }}
-
-      - name: Provision Vulkan SDK
-        run: bash scripts/ci/provision_linux.sh
-
-      - name: Verify Vulkan SDK
-        run: |
-          echo "VULKAN_SDK=${VULKAN_SDK}"
-          echo "Loader=${VULKAN_LOADER_LIBRARY}"
-
-          test -f "${VULKAN_SDK}/include/vulkan/vulkan.hpp"
-          test -f "${VULKAN_LOADER_LIBRARY}"
-
-          grep '^#define VK_HEADER_VERSION ' \
-              "${VULKAN_SDK}/include/vulkan/vulkan_core.h"
-
-      - name: Provision lavapipe
-        if: matrix.software_vulkan
-        run: bash scripts/ci/provision_lavapipe.sh
-
-      - name: Verify software Vulkan environment
-        if: matrix.software_vulkan
-        run: bash scripts/ci/verify_lavapipe.sh
-
-      - name: Configure
-        run: |
-          cmake --preset "${CB_CI_PRESET}" \
-              -DVulkan_INCLUDE_DIR="${VULKAN_SDK}/include" \
-              -DVulkan_LIBRARY="${VULKAN_LOADER_LIBRARY}"
-
-      - name: Verify selected toolchain
-        run: |
-          cmake \
-              "-DBUILD_DIR=build/${CB_CI_PRESET}" \
-              -DPROFILE=minimum \
-              -P scripts/ci/verify_gcc.cmake
-
-      - name: Build
-        run: |
-          cmake --build \
-              --preset "${CB_CI_PRESET}-build" \
-              --parallel 2
-
-      - name: Test
-        run: |
-          ctest \
-              --preset "${CB_CI_PRESET}-test" \
-              --parallel ${{ matrix.test_jobs }} \
-              --output-junit \
-                  "${GITHUB_WORKSPACE}/build/${CB_CI_PRESET}/test-results.xml"
-
-      - name: Test sanitized Vulkan integration
-        if: matrix.sanitized && matrix.software_vulkan
-        run: |
-          ctest \
-              --preset "${CB_CI_PRESET}-integration-test" \
-              --parallel 1 \
-              --output-junit \
-                  "${GITHUB_WORKSPACE}/build/${CB_CI_PRESET}/integration-results.xml"
-
-      - name: Verify test results
-        run: |
-          python3 scripts/ci/verify_test_results.py \
-              "build/${CB_CI_PRESET}/test-results.xml"
-
-      - name: Verify sanitized integration results
-        if: matrix.sanitized && matrix.software_vulkan
-        run: |
-          python3 scripts/ci/verify_test_results.py \
-              "build/${CB_CI_PRESET}/integration-results.xml"
+          preset: ${{ matrix.preset }}
+          toolchain: ${{ matrix.toolchain }}
+          profile: ${{ matrix.profile }}
+          sanitized: ${{ matrix.sanitized }}
+          integration: ${{ matrix.integration }}
+          integration-jobs: ${{ matrix.integration_jobs }}
 
   linux-gcc-modern:
     name: Linux GCC Modern
     runs-on: ubuntu-26.04
     timeout-minutes: 30
-
     container:
       image: gcc:latest
-
-    defaults:
-      run:
-        shell: bash
-
     steps:
       - name: Install build dependencies
+        shell: bash
         run: |
           apt-get update
-
           apt-get install -y --no-install-recommends \
-              ca-certificates \
-              cmake \
-              ninja-build \
-              git \
-              curl \
-              xz-utils \
-              zstd
-
+              ca-certificates cmake ninja-build git curl xz-utils zstd python3
       - name: Checkout
         uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
         with:
           persist-credentials: false
-
-      - name: Inspect environment
-        run: |
-          cat /etc/os-release
-          uname -a
-          gcc --version
-          g++ --version
-          cmake --version
-          ctest --version
-          ninja --version
-
-      - name: Cache Vulkan SDK download
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      - name: Validate
+        uses: ./.github/actions/validate-linux
         with:
-          path: build/ci-downloads/vulkan-sdk
-          key: vulkan-sdk-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('scripts/ci/provision_linux.sh') }}
-
-      - name: Provision Vulkan SDK
-        run: bash scripts/ci/provision_linux.sh
-
-      - name: Verify Vulkan SDK
-        run: |
-          echo "VULKAN_SDK=${VULKAN_SDK}"
-          echo "Loader=${VULKAN_LOADER_LIBRARY}"
-
-          test -f "${VULKAN_SDK}/include/vulkan/vulkan.hpp"
-          test -f "${VULKAN_LOADER_LIBRARY}"
-
-          grep '^#define VK_HEADER_VERSION ' \
-              "${VULKAN_SDK}/include/vulkan/vulkan_core.h"
-
-      - name: Configure
-        run: |
-          cmake --preset ci-linux-gcc-modern \
-              -DVulkan_INCLUDE_DIR="${VULKAN_SDK}/include" \
-              -DVulkan_LIBRARY="${VULKAN_LOADER_LIBRARY}"
-
-      - name: Verify selected toolchain
-        run: |
-          cmake \
-              -DBUILD_DIR=build/ci-linux-gcc-modern \
-              -DPROFILE=modern \
-              -P scripts/ci/verify_gcc.cmake
-
-      - name: Build
-        run: |
-          cmake --build \
-              --preset ci-linux-gcc-modern-build \
-              --parallel 2
-
-      - name: Test
-        run: |
-          ctest \
-              --preset ci-linux-gcc-modern-test \
-              --parallel 4          
-
-  linux-clang-sanitized:
-    name: Linux Clang 22 Sanitized
-    runs-on: ubuntu-26.04
-    timeout-minutes: 30
-
-    defaults:
-      run:
-        shell: bash
-
-    env:
-      CB_CI_PRESET: ci-linux-clang-sanitized
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
-        with:
-          persist-credentials: false
-
-      - name: Inspect environment
-        run: |
-          uname -a
-          clang-22 --version
-          clang++-22 --version
-          cmake --version
-          ctest --version
-          ninja --version
-
-      - name: Verify sanitizer runtime
-        run: |
-          clang++-22 -print-resource-dir
-
-          symbolizer="$(command -v llvm-symbolizer-22)"
-
-          echo "ASAN_SYMBOLIZER_PATH=${symbolizer}" \
-              >> "${GITHUB_ENV}"
-
-          printf 'int main() { return 0; }\n' \
-              | clang++-22 \
-                  -x c++ \
-                  -std=c++23 \
-                  -fsanitize=address,undefined \
-                  -o "${RUNNER_TEMP}/sanitizer-probe" \
-                  -
-
-          "${RUNNER_TEMP}/sanitizer-probe"
-
-      - name: Cache Vulkan SDK download
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: build/ci-downloads/vulkan-sdk
-          key: vulkan-sdk-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('scripts/ci/provision_linux.sh') }}
-
-      - name: Provision Vulkan SDK
-        run: bash scripts/ci/provision_linux.sh
-
-      - name: Configure
-        run: |
-          cmake --preset "${CB_CI_PRESET}" \
-              -DVulkan_INCLUDE_DIR="${VULKAN_SDK}/include" \
-              -DVulkan_LIBRARY="${VULKAN_LOADER_LIBRARY}"
-
-      - name: Verify selected toolchain
-        run: |
-          cmake \
-              "-DBUILD_DIR=build/${CB_CI_PRESET}" \
-              -P scripts/ci/verify_clang.cmake
-
-      - name: Build
-        run: |
-          cmake --build \
-              --preset "${CB_CI_PRESET}-build" \
-              --parallel 2
-
-      - name: Test
-        run: |
-          ctest \
-              --preset "${CB_CI_PRESET}-test" \
-              --parallel 4 \
-              --output-junit \
-                  "${GITHUB_WORKSPACE}/build/${CB_CI_PRESET}/test-results.xml"
-
-      - name: Verify test results
-        run: |
-          python3 scripts/ci/verify_test_results.py \
-              "build/${CB_CI_PRESET}/test-results.xml"
+          preset: ci-linux-gcc-modern
+          toolchain: gcc
+          profile: modern
 
   windows-msvc:
     name: Windows MSVC ${{ matrix.name }}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 30
-
     strategy:
       fail-fast: false
       matrix:
         include:
-          - name: 19.44
+          - name: '19.44'
             runner: windows-2022
             profile: minimum
             preset: ci-windows-msvc-1944
@@ -341,142 +107,14 @@ jobs:
             preset: ci-windows-msvc-sanitized
             sanitized: true
 
-    defaults:
-      run:
-        shell: pwsh
-
-    env:
-      CB_CI_MSVC_PROFILE: ${{ matrix.profile }}
-      CB_CI_PRESET: ${{ matrix.preset }}
-
     steps:
       - name: Checkout
         uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
         with:
           persist-credentials: false
-
-      - name: Inspect environment
-        run: |
-          cmake --version
-          ctest --version
-          ninja --version
-
-          $vswhere = Join-Path `
-              ${env:ProgramFiles(x86)} `
-              "Microsoft Visual Studio/Installer/vswhere.exe"
-
-          & $vswhere -all -products "*" -format json
-
-          if ($LASTEXITCODE -ne 0) {
-              throw "vswhere failed"
-          }
-
-      - name: Initialize MSVC
-        run: |
-          ./scripts/ci/initialize_msvc.ps1 -Profile $env:CB_CI_MSVC_PROFILE
-
-          Get-Command cl.exe
-          Get-Command link.exe
-          Get-Command lib.exe
-
-      - name: Verify sanitizer runtime
-        if: matrix.sanitized
-        run: |
-          ./scripts/ci/initialize_msvc.ps1 `
-              -Profile $env:CB_CI_MSVC_PROFILE
-
-          $compiler = Get-Command cl.exe
-          $compilerDir = Split-Path $compiler.Source
-
-          $runtime = Join-Path `
-              $compilerDir `
-              "clang_rt.asan_dynamic-x86_64.dll"
-
-          if (-not (Test-Path $runtime)) {
-              throw "MSVC ASan runtime not found: $runtime"
-          }
-
-          Write-Host "ASan runtime: $runtime"
-
-      - name: Cache Vulkan SDK download
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      - name: Validate
+        uses: ./.github/actions/validate-windows
         with:
-          path: build/ci-downloads/vulkan-sdk
-          key: vulkan-sdk-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('scripts/ci/provision_windows.ps1') }}
-
-      - name: Provision Vulkan SDK
-        run: ./scripts/ci/provision_windows.ps1
-
-      - name: Verify Vulkan SDK
-        run: |
-          Write-Host "SDK: $env:VULKAN_SDK"
-          Write-Host "Loader: $env:VULKAN_LOADER_LIBRARY"
-
-          $header = Join-Path `
-              $env:VULKAN_SDK `
-              "Include/vulkan/vulkan_core.h"
-
-          if (-not (Test-Path $header)) {
-              throw "Vulkan headers not found"
-          }
-
-          if (-not (Test-Path $env:VULKAN_LOADER_LIBRARY)) {
-              throw "Vulkan loader import library not found"
-          }
-
-          Select-String `
-              -Path $header `
-              -Pattern "^#define VK_HEADER_VERSION "
-
-          $loader = Join-Path `
-              $env:SystemRoot `
-              "System32/vulkan-1.dll"
-
-          if (-not (Test-Path $loader)) {
-              throw "Vulkan runtime loader not found"
-          }
-
-      - name: Configure
-        run: |
-          ./scripts/ci/initialize_msvc.ps1 -Profile $env:CB_CI_MSVC_PROFILE
-
-          cmake --preset "$env:CB_CI_PRESET" `
-              "-DVulkan_INCLUDE_DIR=$env:VULKAN_SDK/Include" `
-              "-DVulkan_LIBRARY=$env:VULKAN_LOADER_LIBRARY"
-
-          if ($LASTEXITCODE -ne 0) {
-              exit $LASTEXITCODE
-          }
-
-      - name: Verify selected toolchain
-        run: |
-          cmake `
-              "-DBUILD_DIR=build/$env:CB_CI_PRESET" `
-              "-DPROFILE=$env:CB_CI_MSVC_PROFILE" `
-              -P scripts/ci/verify_msvc.cmake
-
-      - name: Build
-        run: |
-          ./scripts/ci/initialize_msvc.ps1 -Profile $env:CB_CI_MSVC_PROFILE
-
-          cmake --build `
-              --preset "$($env:CB_CI_PRESET)-build" `
-              --parallel 2
-
-          if ($LASTEXITCODE -ne 0) {
-              exit $LASTEXITCODE
-          }
-
-      - name: Test
-        run: |
-          ./scripts/ci/initialize_msvc.ps1 -Profile $env:CB_CI_MSVC_PROFILE
-
-          ctest `
-              --preset "$($env:CB_CI_PRESET)-test" `
-              --parallel 4 `
-              --output-junit `
-              "$env:GITHUB_WORKSPACE/build/$env:CB_CI_PRESET/test-results.xml"
-
-          if ($LASTEXITCODE -ne 0) {
-              exit $LASTEXITCODE
-          }
+          preset: ${{ matrix.preset }}
+          profile: ${{ matrix.profile }}
+          sanitized: ${{ matrix.sanitized }}

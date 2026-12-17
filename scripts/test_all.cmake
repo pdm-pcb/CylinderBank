@@ -1,5 +1,11 @@
 cmake_minimum_required(VERSION 3.31)
 
+if(CB_CLEAN)
+    set(CB_CLEAN ON)
+else()
+    set(CB_CLEAN OFF)
+endif()
+
 if(CMAKE_HOST_WIN32 AND NOT CB_VS_ENV_READY)
     find_program(
         VSWHERE
@@ -34,7 +40,7 @@ if(CMAKE_HOST_WIN32 AND NOT CB_VS_ENV_READY)
     file(WRITE "${bootstrap}"
         "@echo off\r\n"
         "call \"${vcvars}\" || exit /b 1\r\n"
-        "\"${CMAKE_COMMAND}\" -DCB_VS_ENV_READY=ON -P \"${CMAKE_CURRENT_LIST_FILE}\"\r\n"
+        "\"${CMAKE_COMMAND}\" -DCB_VS_ENV_READY=ON -DCB_CLEAN=${CB_CLEAN} -P \"${CMAKE_CURRENT_LIST_FILE}\"\r\n"
         "exit /b %errorlevel%\r\n"
     )
 
@@ -69,40 +75,28 @@ endif()
 
 set(root_dir "${CMAKE_CURRENT_LIST_DIR}/..")
 
+# Equivalent to CTest's normal automatic parallelism on a standalone run.
+include(ProcessorCount)
+ProcessorCount(test_jobs)
+if(test_jobs LESS 2)
+    set(test_jobs 2)
+endif()
+
 foreach(preset IN LISTS presets)
     message(STATUS "Validating ${preset} ===================================================")
 
     if(CB_CLEAN)
         set(build_dir "${root_dir}/build/${preset}")
-
         message(STATUS "Removing ${build_dir}...")
         file(REMOVE_RECURSE "${build_dir}")
-
         if(EXISTS "${build_dir}")
             message(FATAL_ERROR "Failed to remove ${build_dir}")
         endif()
     endif()
 
-    message(STATUS "Configuring ${preset}...")
-
     execute_process(
-        COMMAND "${CMAKE_COMMAND}" --fresh --preset "${preset}"
-        WORKING_DIRECTORY "${root_dir}"
-        COMMAND_ERROR_IS_FATAL ANY
-    )
-
-    message(STATUS "Building ${preset}...")
-
-    execute_process(
-        COMMAND "${CMAKE_COMMAND}" --build --preset "${preset}-build" --clean-first
-        WORKING_DIRECTORY "${root_dir}"
-        COMMAND_ERROR_IS_FATAL ANY
-    )
-
-    message(STATUS "Testing ${preset}...")
-
-    execute_process(
-        COMMAND "${CMAKE_CTEST_COMMAND}" --parallel --preset "${preset}-test"
+        COMMAND "${CMAKE_COMMAND}" -E env "CTEST_PARALLEL_LEVEL=${test_jobs}"
+            "${CMAKE_COMMAND}" --workflow --preset "${preset}-workflow" --fresh
         WORKING_DIRECTORY "${root_dir}"
         COMMAND_ERROR_IS_FATAL ANY
     )
