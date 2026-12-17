@@ -13,7 +13,7 @@
         "CB_CXX_STANDARD": "23",
         "CB_ENABLE_VULKAN": "ON",
         "CB_ENABLE_SANDBOX": "ON",
-        "CB_ENABLE_GPU_TESTS": "OFF",
+        "CB_ENABLE_VULKAN_INTEGRATION_TESTS": "OFF",
         "BUILD_TESTING": "ON"
       }
     },
@@ -27,6 +27,14 @@
       "cacheVariables": {
         "CMAKE_C_COMPILER": "gcc-14",
         "CMAKE_CXX_COMPILER": "g++-14"
+      }
+    },
+    {
+      "name": "ci-linux-gcc14-vulkan",
+      "displayName": "CI Linux GCC 14 Vulkan",
+      "inherits": "ci-linux-gcc14",
+      "cacheVariables": {
+        "CB_ENABLE_VULKAN_INTEGRATION_TESTS": "ON"
       }
     },
     {
@@ -62,6 +70,10 @@
     {
       "name": "ci-linux-gcc-modern-build",
       "configurePreset": "ci-linux-gcc-modern"
+    },
+    {
+      "name": "ci-linux-gcc14-vulkan-build",
+      "configurePreset": "ci-linux-gcc14-vulkan"
     },
     {
       "name": "ci-windows-msvc-1944-build",

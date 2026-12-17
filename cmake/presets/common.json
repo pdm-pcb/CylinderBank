@@ -27,7 +27,7 @@
       "inherits": "base",
       "cacheVariables": {
         "BUILD_TESTING": "ON",
-        "CB_ENABLE_GPU_TESTS": "ON"
+        "CB_ENABLE_VULKAN_INTEGRATION_TESTS": "ON"
       }
     },
     {

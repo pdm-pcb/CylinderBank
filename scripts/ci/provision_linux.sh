@@ -42,10 +42,15 @@ fi
 
 test -f "${loader_dir}/libvulkan.so"
 
+layer_dir="${sdk_dir}/share/vulkan/explicit_layer.d"
+
+test -f "${layer_dir}/VkLayer_khronos_validation.json"
+
 {
     echo "VULKAN_SDK=${sdk_dir}"
     echo "VULKAN_LOADER_LIBRARY=${loader_dir}/libvulkan.so"
     echo "LD_LIBRARY_PATH=${loader_dir}:${sdk_dir}/lib${LD_LIBRARY_PATH:+:${LD_LIBRARY_PATH}}"
+    echo "VK_LAYER_PATH=${layer_dir}"
 } >> "${GITHUB_ENV}"
 
 echo "${sdk_dir}/bin" >> "${GITHUB_PATH}"

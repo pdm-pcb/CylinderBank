@@ -6,6 +6,8 @@ project(
     LANGUAGES C CXX
 )
 
+find_package(Threads REQUIRED)
+
 set(CB_CXX_STANDARD 23 CACHE STRING "C++ standard")
 set_property(
     CACHE CB_CXX_STANDARD
@@ -28,14 +30,12 @@ cb_check_compiler_version()
 # We don't currently use modules, and LLVM and MSVC seem to want to fight over them, so.
 set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
 
-option(CB_ENABLE_VULKAN    "Build CylinderBank Vulkan backend"               ON)
-option(CB_ENABLE_SANDBOX   "Build CylinderBank sandbox application"          ON)
-option(CB_ENABLE_GPU_TESTS "Enable CylinderBank graphics integration tests" OFF)
+option(CB_ENABLE_VULKAN "Build CylinderBank Vulkan backend" ON)
+option(CB_ENABLE_SANDBOX "Build CylinderBank sandbox application" ON)
+option(CB_ENABLE_VULKAN_INTEGRATION_TESTS "Enable CylinderBank Vulkan integration tests" OFF)
 
 include(CTest)
 include(cb_configure_target)
-
-find_package(Threads REQUIRED)
 
 if(CB_ENABLE_VULKAN)
     add_subdirectory(src/backends/vulkan/)

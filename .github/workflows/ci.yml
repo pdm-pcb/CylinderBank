@@ -10,13 +10,30 @@ permissions:
 
 jobs:
   linux-gcc14:
-    name: Linux GCC 14
+    name: ${{ matrix.name }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Linux GCC 14
+            preset: ci-linux-gcc14
+            software_vulkan: false
+            test_jobs: 4
+
+          - name: Linux Vulkan (lavapipe)
+            preset: ci-linux-gcc14-vulkan
+            software_vulkan: true
+            test_jobs: 1
 
     defaults:
       run:
         shell: bash
+
+    env:
+      CB_CI_PRESET: ${{ matrix.preset }}
 
     steps:
       - name: Checkout
@@ -53,30 +70,38 @@ jobs:
           grep '^#define VK_HEADER_VERSION ' \
               "${VULKAN_SDK}/include/vulkan/vulkan_core.h"
 
+      - name: Provision lavapipe
+        if: matrix.software_vulkan
+        run: bash scripts/ci/provision_lavapipe.sh
+
+      - name: Verify software Vulkan environment
+        if: matrix.software_vulkan
+        run: bash scripts/ci/verify_lavapipe.sh
+
       - name: Configure
         run: |
-          cmake --preset ci-linux-gcc14 \
+          cmake --preset "${CB_CI_PRESET}" \
               -DVulkan_INCLUDE_DIR="${VULKAN_SDK}/include" \
               -DVulkan_LIBRARY="${VULKAN_LOADER_LIBRARY}"
 
       - name: Verify selected toolchain
         run: |
           cmake \
-              -DBUILD_DIR=build/ci-linux-gcc14 \
+              "-DBUILD_DIR=build/${CB_CI_PRESET}" \
               -DPROFILE=minimum \
               -P scripts/ci/verify_gcc.cmake
 
       - name: Build
         run: |
           cmake --build \
-              --preset ci-linux-gcc14-build \
+              --preset "${CB_CI_PRESET}-build" \
               --parallel 2
 
       - name: Test
         run: |
           ctest \
-              --preset ci-linux-gcc14-test \
-              --parallel 4
+              --preset "${CB_CI_PRESET}-test" \
+              --parallel ${{ matrix.test_jobs }}
 
   linux-gcc-modern:
     name: Linux GCC Modern

@@ -60,7 +60,7 @@ if(CB_ENABLE_VULKAN)
                 TIMEOUT 300
     )
 
-    if(CB_ENABLE_GPU_TESTS)
+    if(CB_ENABLE_VULKAN_INTEGRATION_TESTS)
         add_executable(cylinderbank_integration_tests)
 
         target_sources(
