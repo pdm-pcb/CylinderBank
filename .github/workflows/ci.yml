@@ -327,11 +327,19 @@ jobs:
             runner: windows-2022
             profile: minimum
             preset: ci-windows-msvc-1944
+            sanitized: false
 
           - name: Modern
             runner: windows-2025
             profile: modern
             preset: ci-windows-msvc-modern
+            sanitized: false
+
+          - name: Sanitized
+            runner: windows-2025
+            profile: modern
+            preset: ci-windows-msvc-sanitized
+            sanitized: true
 
     defaults:
       run:
@@ -370,6 +378,25 @@ jobs:
           Get-Command cl.exe
           Get-Command link.exe
           Get-Command lib.exe
+
+      - name: Verify sanitizer runtime
+        if: matrix.sanitized
+        run: |
+          ./scripts/ci/initialize_msvc.ps1 `
+              -Profile $env:CB_CI_MSVC_PROFILE
+
+          $compiler = Get-Command cl.exe
+          $compilerDir = Split-Path $compiler.Source
+
+          $runtime = Join-Path `
+              $compilerDir `
+              "clang_rt.asan_dynamic-x86_64.dll"
+
+          if (-not (Test-Path $runtime)) {
+              throw "MSVC ASan runtime not found: $runtime"
+          }
+
+          Write-Host "ASan runtime: $runtime"
 
       - name: Cache Vulkan SDK download
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -446,7 +473,9 @@ jobs:
 
           ctest `
               --preset "$($env:CB_CI_PRESET)-test" `
-              --parallel 4
+              --parallel 4 `
+              --output-junit `
+              "$env:GITHUB_WORKSPACE/build/$env:CB_CI_PRESET/test-results.xml"
 
           if ($LASTEXITCODE -ne 0) {
               exit $LASTEXITCODE
