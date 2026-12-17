@@ -80,11 +80,6 @@ jobs:
               --preset ci-linux-gcc14-build \
               --parallel 2
 
-      - name: Inspect registered tests
-        run: |
-          ctest --test-dir build/ci-linux-gcc14 --print-labels
-          ctest --test-dir build/ci-linux-gcc14 -N
-
       - name: Test
         run: |
           ctest \
@@ -93,13 +88,31 @@ jobs:
           
 
   windows-msvc:
-    name: Windows MSVC Minimum
-    runs-on: windows-2022
+    name: Windows MSVC ${{ matrix.name }}
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 30
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Minimum
+            runner: windows-2022
+            profile: minimum
+            preset: ci-windows-msvc-min
+
+          - name: Modern
+            runner: windows-2025
+            profile: modern
+            preset: ci-windows-msvc-modern
 
     defaults:
       run:
         shell: pwsh
+
+    env:
+      CB_CI_MSVC_PROFILE: ${{ matrix.profile }}
+      CB_CI_PRESET: ${{ matrix.preset }}
 
     steps:
       - name: Checkout
@@ -125,16 +138,11 @@ jobs:
 
       - name: Initialize MSVC
         run: |
-          ./scripts/ci/initialize_msvc.ps1 -Profile minimum
+          ./scripts/ci/initialize_msvc.ps1 -Profile $env:CB_CI_MSVC_PROFILE
 
           Get-Command cl.exe
           Get-Command link.exe
           Get-Command lib.exe
-
-#      - name: Example compiler operation
-#        run: |
-#          ./scripts/ci/initialize_msvc.ps1 -Profile minimum
-#          # Compiler-dependent command goes here.
 
       - name: Provision Vulkan SDK
         run: ./scripts/ci/provision_windows.ps1
@@ -170,9 +178,9 @@ jobs:
 
       - name: Configure
         run: |
-          ./scripts/ci/initialize_msvc.ps1 -Profile minimum
+          ./scripts/ci/initialize_msvc.ps1 -Profile $env:CB_CI_MSVC_PROFILE
 
-          cmake --preset ci-windows-msvc-min `
+          cmake --preset "$env:CB_CI_PRESET" `
               "-DVulkan_INCLUDE_DIR=$env:VULKAN_SDK/Include" `
               "-DVulkan_LIBRARY=$env:VULKAN_LOADER_LIBRARY"
 
@@ -189,36 +197,22 @@ jobs:
 
       - name: Build
         run: |
-          ./scripts/ci/initialize_msvc.ps1 -Profile minimum
+          ./scripts/ci/initialize_msvc.ps1 -Profile $env:CB_CI_MSVC_PROFILE
 
           cmake --build `
-              --preset ci-windows-msvc-min-build `
+              --preset "$($env:CB_CI_PRESET)-build" `
               --parallel 2
 
           if ($LASTEXITCODE -ne 0) {
               exit $LASTEXITCODE
           }
 
-      - name: Inspect registered tests
-        run: |
-          ctest `
-              --test-dir build/ci-windows-msvc-min `
-              --print-labels
-
-          if ($LASTEXITCODE -ne 0) {
-              exit $LASTEXITCODE
-          }
-
-          ctest `
-              --test-dir build/ci-windows-msvc-min `
-              -N
-
       - name: Test
         run: |
-          ./scripts/ci/initialize_msvc.ps1 -Profile minimum
+          ./scripts/ci/initialize_msvc.ps1 -Profile $env:CB_CI_MSVC_PROFILE
 
           ctest `
-              --preset ci-windows-msvc-min-test `
+              --preset "$($env:CB_CI_PRESET)-test" `
               --parallel 4
 
           if ($LASTEXITCODE -ne 0) {
