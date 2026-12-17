@@ -19,11 +19,19 @@ jobs:
           - name: Linux GCC 14.2
             preset: ci-linux-gcc14
             software_vulkan: false
+            sanitized: false
             test_jobs: 4
 
           - name: Linux GCC 14.2 Vulkan (lavapipe)
             preset: ci-linux-gcc14-vulkan
             software_vulkan: true
+            sanitized: false
+            test_jobs: 4
+
+          - name: Linux GCC 14.2 Sanitized
+            preset: ci-linux-gcc14-sanitized
+            software_vulkan: true
+            sanitized: true
             test_jobs: 4
 
     defaults:
@@ -47,6 +55,17 @@ jobs:
           cmake --version
           ctest --version
           ninja --version
+
+      - name: Verify sanitizer runtimes
+        if: matrix.sanitized
+        run: |
+          for runtime in libasan.so libubsan.so; do
+              path="$(gcc-14 -print-file-name="${runtime}")"
+
+              test -f "${path}"
+
+              echo "${runtime}: ${path}"
+          done
 
       - name: Cache Vulkan SDK download
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -103,11 +122,25 @@ jobs:
               --output-junit \
                   "${GITHUB_WORKSPACE}/build/${CB_CI_PRESET}/test-results.xml"
 
-      - name: Verify integration test results
-        if: matrix.software_vulkan
+      - name: Test sanitized Vulkan integration
+        if: matrix.sanitized && matrix.software_vulkan
+        run: |
+          ctest \
+              --preset "${CB_CI_PRESET}-integration-test" \
+              --parallel 1 \
+              --output-junit \
+                  "${GITHUB_WORKSPACE}/build/${CB_CI_PRESET}/integration-results.xml"
+
+      - name: Verify test results
         run: |
           python3 scripts/ci/verify_test_results.py \
               "build/${CB_CI_PRESET}/test-results.xml"
+
+      - name: Verify sanitized integration results
+        if: matrix.sanitized && matrix.software_vulkan
+        run: |
+          python3 scripts/ci/verify_test_results.py \
+              "build/${CB_CI_PRESET}/integration-results.xml"
 
   linux-gcc-modern:
     name: Linux GCC Modern

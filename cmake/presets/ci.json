@@ -46,6 +46,39 @@
       ]
     },
     {
+      "name": "ci-linux-gcc14-sanitized",
+      "displayName": "CI Linux GCC 14 ASan + UBSan",
+      "inherits": [
+        "ci-base",
+        "linux-gcc-sanitized"
+      ],
+      "cacheVariables": {
+        "CMAKE_C_COMPILER": "gcc-14",
+        "CMAKE_CXX_COMPILER": "g++-14",
+        "CB_ENABLE_VULKAN_INTEGRATION_TESTS": "ON"
+      }
+    },
+    {
+      "name": "ci-linux-clang-sanitized",
+      "displayName": "CI Linux Clang ASan + UBSan",
+      "inherits": [
+        "ci-base",
+        "linux-llvm-sanitized"
+      ],
+      "cacheVariables": {
+        "CMAKE_C_COMPILER": "clang-22",
+        "CMAKE_CXX_COMPILER": "clang++-22"
+      }
+    },
+    {
+      "name": "ci-windows-msvc-sanitized",
+      "displayName": "CI Windows MSVC ASan",
+      "inherits": [
+        "ci-base",
+        "windows-msvc-sanitized"
+      ]
+    },
+    {
       "name": "ci-windows-msvc-1944",
       "displayName": "CI Windows MSVC 19.44",
       "inherits": [
@@ -82,6 +115,18 @@
     {
       "name": "ci-windows-msvc-modern-build",
       "configurePreset": "ci-windows-msvc-modern"
+    },
+    {
+      "name": "ci-linux-gcc14-sanitized-build",
+      "configurePreset": "ci-linux-gcc14-sanitized"
+    },
+    {
+      "name": "ci-linux-clang-sanitized-build",
+      "configurePreset": "ci-linux-clang-sanitized"
+    },
+    {
+      "name": "ci-windows-msvc-sanitized-build",
+      "configurePreset": "ci-windows-msvc-sanitized"
     }
   ],
   "testPresets": [
@@ -124,6 +169,40 @@
       "name": "ci-windows-msvc-modern-test",
       "inherits": "ci-test-base",
       "configurePreset": "ci-windows-msvc-modern"
+    },
+    {
+      "name": "ci-linux-gcc14-sanitized-test",
+      "inherits": [
+        "linux-sanitized-test-base",
+        "ci-test-base"
+      ],
+      "configurePreset": "ci-linux-gcc14-sanitized"
+    },
+    {
+      "name": "ci-linux-clang-sanitized-test",
+      "inherits": [
+        "linux-sanitized-test-base",
+        "ci-test-base"
+      ],
+      "configurePreset": "ci-linux-clang-sanitized"
+    },
+    {
+      "name": "ci-windows-msvc-sanitized-test",
+      "inherits": [
+        "windows-sanitized-test-base",
+        "ci-test-base"
+      ],
+      "configurePreset": "ci-windows-msvc-sanitized"
+    },
+    {
+      "name": "ci-linux-gcc14-sanitized-integration-test",
+      "inherits": "linux-sanitized-test-base",
+      "configurePreset": "ci-linux-gcc14-sanitized",
+      "filter": {
+        "include": {
+          "label": "^integration$"
+        }
+      }
     }
   ]
 }

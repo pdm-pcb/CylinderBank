@@ -117,7 +117,7 @@ if(CB_ENABLE_VULKAN)
         # for Vulkan integration tests.
         if(CB_ENABLE_ASAN AND CMAKE_SYSTEM_NAME STREQUAL "Linux")
             list(APPEND integration_test_environment
-                "ASAN_OPTIONS=detect_leaks=0"
+                "ASAN_OPTIONS=detect_leaks=0:halt_on_error=1"
             )
         endif()
 
