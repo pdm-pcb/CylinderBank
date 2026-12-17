@@ -15,18 +15,18 @@ CylinderBank is for learning, but I also want to be able to share it. From that,
 | CMake | 3.31 |
 | C++ | C++23 |
 | GCC | 14.2 |
-| MSVC / toolchain | 19.44 (2022) |
+| MSVC| 19.44 (2022) |
 | Vulkan SDK (for building) | 1.4 |
 | Vulkan runtime | 1.3 |
-| Host register / pointer size | 64 bits  |
+| Target register / pointer size | 64 bits  |
 | CPU architecture| x86-64-v3 | 
 | OS | Linux or Windows | 
 
 ### Experimental / Planned Development
 | Component | Notes |
 | -------- | -------- |
-| C++| Using C++26 as toolchain maturity evolves is a development and learning goal.|
-| Clang / Clang-cl | Currently used in presets, but I don't yet know what the minimum version is. |
+| C++| Modernizing my own C++ knowledge as I go|
+| Clang / Clang-cl | Currently used in presets and localtests, but not CI |
 | CPU Architecture| ARM64: Raspberry Pi 4/5 specific demos, mobile demos|
 | OS| Android, x86 and ARM SteamOS, and maybe MacOS|
 
