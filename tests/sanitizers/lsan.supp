@@ -1,0 +1,2 @@
+# External library allocations retained at process termination.
+leak:libdbus-1.so

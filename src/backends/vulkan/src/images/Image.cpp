@@ -13,6 +13,21 @@
 namespace cb::vulkan
 {
 
+void sanitizer_backend_probe()
+{
+    auto allocation = std::make_unique<int[]>(4);
+
+    volatile std::size_t index = 4;
+    volatile int * const memory = allocation.get();
+
+    memory[index] = 42;
+}
+
+}
+
+namespace cb::vulkan
+{
+
 // =================================================================================================
 Image::Image(MemoryAllocator const &allocator, ImageDesc const &desc) :
     _allocator { &allocator },

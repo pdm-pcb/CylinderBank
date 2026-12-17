@@ -65,3 +65,13 @@ TEST(SanitizerTests, DetectsMemoryLeak)
 {
     intentionally_leak_memory();
 }
+
+namespace cb::vulkan
+{
+void sanitizer_backend_probe();
+}
+
+TEST(SanitizerTests, DetectsBackendHeapOverflow)
+{
+    cb::vulkan::sanitizer_backend_probe();
+}
