@@ -14,6 +14,32 @@
 namespace cb::vulkan
 {
 
+static_assert(!std::is_default_constructible_v<Buffer>);
+static_assert(!std::is_copy_constructible_v<Buffer>);
+static_assert(!std::is_copy_assignable_v<Buffer>);
+static_assert(!std::is_move_constructible_v<Buffer>);
+static_assert(!std::is_move_assignable_v<Buffer>);
+static_assert(std::is_nothrow_destructible_v<Buffer>);
+
+static_assert(std::is_constructible_v<
+    Buffer,
+    MemoryAllocator const &,
+    Buffer::Config const &
+>);
+
+static_assert(!std::is_constructible_v<
+    Buffer,
+    MemoryAllocator &&,
+    Buffer::Config const &
+>);
+
+static_assert(!std::is_constructible_v<
+    Buffer,
+    MemoryAllocator const &&,
+    Buffer::Config const &
+>);
+
+
 TEST_F(ValidatedVulkanDevice, CreatesBuffer)
 {
     MemoryAllocator const allocator { *_logical_device };

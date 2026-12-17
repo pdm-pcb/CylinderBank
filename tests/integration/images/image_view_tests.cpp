@@ -12,11 +12,51 @@
 namespace cb::vulkan
 {
 
+static_assert(!std::is_default_constructible_v<ImageView>);
 static_assert(!std::is_copy_constructible_v<ImageView>);
 static_assert(!std::is_copy_assignable_v<ImageView>);
 static_assert(std::is_nothrow_move_constructible_v<ImageView>);
 static_assert(std::is_nothrow_move_assignable_v<ImageView>);
 static_assert(std::is_nothrow_destructible_v<ImageView>);
+
+static_assert(std::is_constructible_v<
+    ImageView,
+    LogicalDevice const &,
+    Image const &,
+    vk::ImageSubresourceRange const &
+>);
+
+// Reject temporary logical devices.
+
+static_assert(!std::is_constructible_v<
+    ImageView,
+    LogicalDevice &&,
+    Image const &,
+    vk::ImageSubresourceRange const &
+>);
+
+static_assert(!std::is_constructible_v<
+    ImageView,
+    LogicalDevice const &&,
+    Image const &,
+    vk::ImageSubresourceRange const &
+>);
+
+// Reject temporary images.
+
+static_assert(!std::is_constructible_v<
+    ImageView,
+    LogicalDevice const &,
+    Image &&,
+    vk::ImageSubresourceRange const &
+>);
+
+static_assert(!std::is_constructible_v<
+    ImageView,
+    LogicalDevice const &,
+    Image const &&,
+    vk::ImageSubresourceRange const &
+>);
 
 TEST_F(ValidatedVulkanMemory, CreatesImageView)
 {

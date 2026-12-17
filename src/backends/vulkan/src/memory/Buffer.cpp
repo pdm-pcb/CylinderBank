@@ -89,7 +89,7 @@ void Buffer::write_from(std::span<std::byte const> source, vk::DeviceSize offset
     if (result != VK_SUCCESS)
     {
         throw std::runtime_error {
-            "Failed to write from buffer: "
+            "Failed to read from buffer: "
             + vk::to_string(static_cast<vk::Result>(result))
         };
     }
@@ -121,7 +121,7 @@ void Buffer::read_into(std::span<std::byte> destination, vk::DeviceSize offset) 
     if (result != VK_SUCCESS)
     {
         throw std::runtime_error {
-            "Failed to read into buffer: "
+            "Failed to write to buffer: "
             + vk::to_string(static_cast<vk::Result>(result))
         };
     }

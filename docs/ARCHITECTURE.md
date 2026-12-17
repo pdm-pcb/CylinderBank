@@ -11,6 +11,7 @@
 - Favor correctness and clarity; optimize measured bottlenecks
 - Use TDD, including integration, visual, performance, and downstream consumption tests as appropriate
 - Keep engine functionality usable without an IDE or a particular application
+- Error handling uses `std::expected` for negotiation and evaluation, and exceptions for failed resource construction and violated API contracts
 
 ## Potential Subsystem Boundaries
 

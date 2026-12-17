@@ -25,6 +25,7 @@ public:
     Image(Image &&rhs) noexcept;
 
     Image & operator=(Image const &) = delete;
+    Image(MemoryAllocator const &&, ImageDesc const &) = delete;
 
     // As above, this move operator will destroy an existing image if it has
     // one, so all pending GPU operations that reference it must be allowed

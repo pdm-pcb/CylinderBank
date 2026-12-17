@@ -20,6 +20,14 @@ public:
 
     ~ImageView() noexcept = default;
 
+    ImageView(LogicalDevice const &&,
+              Image const &,
+              vk::ImageSubresourceRange const &) = delete;
+
+    ImageView(LogicalDevice const &,
+              Image const &&,
+              vk::ImageSubresourceRange const &) = delete;
+
     ImageView(ImageView const &) = delete;
     ImageView(ImageView &&) noexcept = default;
 

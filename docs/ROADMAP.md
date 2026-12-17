@@ -27,50 +27,74 @@ Milestones are roughly ordered by dependency, and everything is aspirational.
 - [x] Instance, validation, physical device, logical device, and queues
 - [x] Command pools, command buffers, submission, and fences
 - [x] VMA, buffer allocation, memory mapping, and transfers
+- [x] CI/local tests; lavapipe, sanitizers, and so on
 - [ ] Images, image views, layouts, transitions, and pipeline barriers
-- [ ] Shader compilation, graphics pipelines, and dynamic rendering
-- [ ] Offscreen rendering and readback
-- [ ] Window surfaces, swapchains, and presentation
-- [ ] Semaphores, frames in flight, and swapchain recreation
+- [ ] Image uploads, copies, and readback
+- [ ] Shader compilation and SPIR-V integration
+- [ ] Graphics pipelines and dynamic rendering
+- [ ] Offscreen rendering and output verification
+- [ ] Window creation, surfaces, and presentation-aware device selection
+- [ ] Swapchains, semaphores, and presentation
 - [ ] Hello, Triangle
-- [ ] Clean build instructions and basic Windows/Linux CI
-
-**Exit:** Render a triangle in a resizable window on both primary platforms, with passing tests and no validation issues.
+- [ ] Frames in flight, deferred resource lifetimes, and swapchain recreation
+- [ ] Clean build and execution instructions
+  Exit: Render a triangle in a resizable window on both primary platforms, with passing tests and no validation issues.
 
 ### M2 — Interactive rendering sandbox
 
-- [ ] Depth testing, textures, samplers, and mipmaps
-- [ ] Math utilities, transforms, projections, and free-flight camera
+- [ ] Depth testing and depth attachments
+- [ ] Textures, samplers, and mipmaps
+- [ ] Vertex/index buffers, mesh representation, and basic geometry
+- [ ] Math utilities, coordinate systems, transforms, and projections
+- [ ] Uniform buffers, descriptor sets, and shader resource binding
 - [ ] Keyboard, mouse, gamepad, and action-based input
-- [ ] Independent frame/simulation clocks; pause, single-step, time scaling
-- [ ] Dear ImGui, RenderDoc capture support, Tracy, and GPU timing
+- [ ] Free-flight camera and interactive 3D scene
+- [ ] Independent rendering and simulation timing; pause, single-step, and time scaling
+- [ ] Dear ImGui integration and runtime inspection tools
 - [ ] Configurable logging, diagnostic console, and user-facing error reporting
+- [ ] RenderDoc capture support, Tracy, and GPU timing
 - [ ] Installable CMake package, exported targets, and independent consumer tests
-
-**Exit:** Navigate, inspect, pause, and profile a textured scene; build a separate application against CylinderBank.
+  Exit: Navigate, inspect, pause, and profile a textured 3D scene; build a separate application against CylinderBank.
 
 ### M3 — Model and material viewer
 
-- [ ] glTF 2.0 meshes and materials; KTX2 textures
-- [ ] Blinn-Phong lighting; directional, point, and spot lights
-- [ ] Skyboxes, normal mapping, metallic-roughness PBR, and image-based lighting
-- [ ] Basic shadow maps, PCF, and MSAA
-- [ ] Linear color workflow, HDR intermediates, and tone mapping
-- [ ] Material and lighting inspection UI
-
-**Exit:** Load and inspect Blender-exported models under configurable lighting and environments.
+- [ ] glTF 2.0 / GLB import; meshes, primitives, accessors, and node hierarchies
+- [ ] Asset identifiers, resource ownership, and basic asset caching
+- [ ] Linear color workflow, sRGB handling, HDR intermediates, and tone mapping
+- [ ] Surface normals, Blinn-Phong lighting, and directional, point, and spot lights
+- [ ] Material representation, texture bindings, and material instances
+- [ ] Tangent-space mathematics and normal mapping
+- [ ] Metallic-roughness PBR; emissive, occlusion, and other material maps
+- [ ] Cubemaps, skyboxes, and HDR environment maps
+- [ ] Image-based lighting, irradiance, and prefiltered specular environments
+- [ ] Directional light shadow maps, depth bias, and PCF
+- [ ] Alpha masking, transparency, and draw ordering
+- [ ] MSAA and attachment resolve operations
+- [ ] KTX2 textures, compression, and transcoding
+- [ ] Material, lighting, and environment inspection UI
+- [ ] Reference assets, rendering regression tests, and performance baselines
+  Exit: Load and inspect Blender-exported models with accurate materials under configurable lighting and environments; verify rendering against reference assets.
 
 ### M4 — Scene renderer
 
-- [ ] World/entity representation, transforms, scene hierarchy, and asset IDs
-- [ ] Multiple views, offscreen rendering, and render-pass organization
-- [ ] Cascaded shadow maps, ambient occlusion, frustum culling, LODs, and instancing
-- [ ] Skeletal animation, morph targets, and animation blending
-- [ ] Asynchronous asset loading, caching, GPU uploads, and deferred destruction
-- [ ] Job scheduling, parallel command recording, and scene serialization
-- [ ] Render graph if warranted by pass complexity
-
-**Exit:** Render and animate a complex scene with measurable visibility optimizations and asynchronous asset loading.
+- [ ] World/entity representation, stable identifiers, and component ownership
+- [ ] Transform hierarchies, world-space transforms, and spatial bounds
+- [ ] Scene construction, editing, and serialization
+- [ ] Renderable extraction, draw lists, and material-based sorting
+- [ ] Multiple cameras, views, viewports, and reusable render targets
+- [ ] Animation clips, interpolation, and animation playback
+- [ ] Skeletal animation, skinning, morph targets, and animation blending
+- [ ] Frustum culling, visibility testing, and spatial acceleration structures
+- [ ] Mesh LODs, instancing, and draw batching
+- [ ] Asset loading states, asynchronous loading, and resource caching
+- [ ] Asynchronous GPU uploads, staging resource management, and deferred destruction
+- [ ] Render-pass organization, resource dependencies, and transient attachments
+- [ ] Cascaded shadow maps and improved shadow filtering
+- [ ] Screen-space ambient occlusion and basic post-processing
+- [ ] Render graph, if warranted by pass complexity
+- [ ] Job scheduling and parallel command recording, where measurements justify them
+- [ ] CPU/GPU performance benchmarks, memory budgets, and scene scalability testing
+  Exit: Load, save, render, and animate a complex scene with asynchronous asset loading, multiple views, and demonstrable improvements in rendering performance and resource utilization.
 
 ## Future ideas
 

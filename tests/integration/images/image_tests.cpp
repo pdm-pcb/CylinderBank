@@ -11,11 +11,30 @@
 namespace cb::vulkan
 {
 
+static_assert(!std::is_default_constructible_v<Image>);
 static_assert(!std::is_copy_constructible_v<Image>);
 static_assert(!std::is_copy_assignable_v<Image>);
 static_assert(std::is_nothrow_move_constructible_v<Image>);
 static_assert(std::is_nothrow_move_assignable_v<Image>);
 static_assert(std::is_nothrow_destructible_v<Image>);
+
+static_assert(std::is_constructible_v<
+    Image,
+    MemoryAllocator const &,
+    ImageDesc const &
+>);
+
+static_assert(!std::is_constructible_v<
+    Image,
+    MemoryAllocator &&,
+    ImageDesc const &
+>);
+
+static_assert(!std::is_constructible_v<
+    Image,
+    MemoryAllocator const &&,
+    ImageDesc const &
+>);
 
 TEST_F(ValidatedVulkanMemory, CreatesAndDestroysImage)
 {
