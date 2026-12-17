@@ -18,12 +18,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - name: Linux GCC 14
+          - name: Linux GCC 14.2
             preset: ci-linux-gcc14
             software_vulkan: false
             test_jobs: 4
 
-          - name: Linux Vulkan (lavapipe)
+          - name: Linux GCC 14.2 Vulkan (lavapipe)
             preset: ci-linux-gcc14-vulkan
             software_vulkan: true
             test_jobs: 1

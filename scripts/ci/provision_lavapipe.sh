@@ -8,9 +8,23 @@ sudo apt-get install -y --no-install-recommends \
     mesa-vulkan-drivers \
     vulkan-tools
 
-icd="/usr/share/vulkan/icd.d/lvp_icd.x86_64.json"
+icd=""
 
-test -f "${icd}"
+for candidate in \
+    /usr/share/vulkan/icd.d/lvp_icd.json \
+    /usr/share/vulkan/icd.d/lvp_icd.x86_64.json
+do
+    if [[ -f "${candidate}" ]]; then
+        icd="${candidate}"
+        break
+    fi
+done
+
+if [[ -z "${icd}" ]]; then
+    echo "ERROR: Lavapipe ICD manifest not found" >&2
+    dpkg -L mesa-vulkan-drivers >&2
+    exit 1
+fi
 
 echo "Lavapipe ICD manifest:"
 cat "${icd}"
