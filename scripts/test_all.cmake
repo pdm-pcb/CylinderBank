@@ -47,47 +47,65 @@ if(CMAKE_HOST_WIN32 AND NOT CB_VS_ENV_READY)
 endif()
 
 if(CMAKE_HOST_SYSTEM_NAME STREQUAL "Linux")
-    set(compilers gcc llvm)
-    set(platform linux)
+    set(presets
+            linux-gcc-debug
+            linux-gcc-release
+            linux-gcc-sanitized
+            linux-llvm-debug
+            linux-llvm-release
+            linux-llvm-sanitized
+    )
 elseif(CMAKE_HOST_SYSTEM_NAME STREQUAL "Windows")
-    set(compilers msvc clangcl)
-    set(platform windows)
+    set(presets
+            windows-msvc-debug
+            windows-msvc-release
+            windows-msvc-sanitized
+            windows-clangcl-debug
+            windows-clangcl-release
+    )
 else()
     message(FATAL_ERROR "Unsupported host platform")
 endif()
 
 set(root_dir "${CMAKE_CURRENT_LIST_DIR}/..")
 
-foreach(compiler IN LISTS compilers)
-    foreach(config IN ITEMS debug release)
-        set(preset "${platform}-${compiler}-${config}")
+foreach(preset IN LISTS presets)
+    message(STATUS "Validating ${preset} ===================================================")
 
-        message(STATUS "Validating ${preset} ===================================================")
+    if(CB_CLEAN)
+        set(build_dir "${root_dir}/build/${preset}")
 
-        message(STATUS "Configuring ${preset}...")
+        message(STATUS "Removing ${build_dir}...")
+        file(REMOVE_RECURSE "${build_dir}")
 
-        execute_process(
-            COMMAND "${CMAKE_COMMAND}" --preset "${preset}"
-            WORKING_DIRECTORY "${root_dir}"
-            COMMAND_ERROR_IS_FATAL ANY
-        )
+        if(EXISTS "${build_dir}")
+            message(FATAL_ERROR "Failed to remove ${build_dir}")
+        endif()
+    endif()
 
-        message(STATUS "Building ${preset}...")
+    message(STATUS "Configuring ${preset}...")
 
-        execute_process(
-            COMMAND "${CMAKE_COMMAND}" --build --preset "${preset}-build"
-            WORKING_DIRECTORY "${root_dir}"
-            COMMAND_ERROR_IS_FATAL ANY
-        )
+    execute_process(
+        COMMAND "${CMAKE_COMMAND}" --fresh --preset "${preset}"
+        WORKING_DIRECTORY "${root_dir}"
+        COMMAND_ERROR_IS_FATAL ANY
+    )
 
-        message(STATUS "Testing ${preset}...")
+    message(STATUS "Building ${preset}...")
 
-        execute_process(
-            COMMAND "${CMAKE_CTEST_COMMAND}" --parallel --preset "${preset}-test"
-            WORKING_DIRECTORY "${root_dir}"
-            COMMAND_ERROR_IS_FATAL ANY
-        )
-    endforeach()
+    execute_process(
+        COMMAND "${CMAKE_COMMAND}" --build --preset "${preset}-build" --clean-first
+        WORKING_DIRECTORY "${root_dir}"
+        COMMAND_ERROR_IS_FATAL ANY
+    )
+
+    message(STATUS "Testing ${preset}...")
+
+    execute_process(
+        COMMAND "${CMAKE_CTEST_COMMAND}" --parallel --preset "${preset}-test"
+        WORKING_DIRECTORY "${root_dir}"
+        COMMAND_ERROR_IS_FATAL ANY
+    )
 endforeach()
 
-message(STATUS "All configurations validated successfully.")
+message(STATUS "All configurations configured, built, and passed tests.")

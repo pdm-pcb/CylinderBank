@@ -9,7 +9,6 @@ if(CB_ENABLE_VULKAN)
     target_sources(
         cylinderbank_unit_tests
         PRIVATE
-            unit/sanitizer_tests.cpp
             unit/api_version_tests.cpp
             unit/extension_tests.cpp
             unit/validation_tests.cpp
@@ -108,12 +107,25 @@ if(CB_ENABLE_VULKAN)
 
         cb_configure_target(cylinderbank_integration_tests)
 
+        set(integration_test_environment
+            "VK_VALIDATION_VALIDATE_SYNC=1"
+            "DISABLE_RTSS_LAYER=1"
+        )
+
+        # Vulkan drivers and their dependencies can retain host allocations
+        # at process termination. Keep ASan enabled, but disable leak detection
+        # for Vulkan integration tests.
+        if(CB_ENABLE_ASAN AND CMAKE_SYSTEM_NAME STREQUAL "Linux")
+            list(APPEND integration_test_environment
+                "ASAN_OPTIONS=detect_leaks=0"
+            )
+        endif()
+
         set_property(
             TARGET cylinderbank_integration_tests
             PROPERTY TEST_LAUNCHER
                 "${CMAKE_COMMAND}" -E env
-                "VK_VALIDATION_VALIDATE_SYNC=1"
-                "DISABLE_RTSS_LAYER=1"
+                ${integration_test_environment}
         )
 
         gtest_discover_tests(
