@@ -10,15 +10,17 @@ endif()
 
 foreach(language IN ITEMS C CXX)
     file(
-            GLOB compiler_files
-            "${BUILD_DIR}/CMakeFiles/*/CMake${language}Compiler.cmake"
+        GLOB compiler_files
+        "${BUILD_DIR}/CMakeFiles/*/CMake${language}Compiler.cmake"
     )
 
     list(LENGTH compiler_files compiler_file_count)
 
     if(NOT compiler_file_count EQUAL 1)
         message(FATAL_ERROR
-                "Expected exactly one ${language} compiler metadata file"
+                "Expected exactly one ${language} compiler metadata file; "
+                "found ${compiler_file_count} in ${BUILD_DIR}.\n"
+                "Matching files: ${compiler_files}"
         )
     endif()
 
@@ -29,22 +31,16 @@ foreach(language IN ITEMS C CXX)
     set(compiler_arch "${CMAKE_${language}_COMPILER_ARCHITECTURE_ID}")
 
     if(NOT compiler_id STREQUAL "MSVC")
-        message(FATAL_ERROR
-                "Expected native MSVC; found ${compiler_id}"
-        )
+        message(FATAL_ERROR "Expected native MSVC; found ${compiler_id}")
     endif()
 
     if(PROFILE STREQUAL "minimum")
         if(NOT compiler_version MATCHES "^19\\.44(\\.|$)")
-            message(FATAL_ERROR
-                    "Expected MSVC 19.44; found ${compiler_version}"
-            )
+            message(FATAL_ERROR "Expected MSVC 19.44; found ${compiler_version}")
         endif()
     elseif(PROFILE STREQUAL "modern")
         if(compiler_version VERSION_LESS "19.50")
-            message(FATAL_ERROR
-                    "Expected modern MSVC; found ${compiler_version}"
-            )
+            message(FATAL_ERROR "Expected modern MSVC; found ${compiler_version}")
         endif()
     endif()
 
@@ -52,12 +48,11 @@ foreach(language IN ITEMS C CXX)
 
     if(NOT compiler_arch STREQUAL "x64")
         message(FATAL_ERROR
-                "Expected x64; found ${compiler_arch}"
+            "Expected x64; found ${compiler_arch}"
         )
     endif()
 
     message(STATUS
-            "${language}: ${compiler_id} "
-            "${compiler_version} (${compiler_arch})"
+        "${language}: ${compiler_id} ${compiler_version} (${compiler_arch})"
     )
 endforeach()

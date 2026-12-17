@@ -30,6 +30,14 @@
       }
     },
     {
+      "name": "ci-linux-gcc-latest",
+      "displayName": "CI Linux GCC Latest",
+      "inherits": [
+        "ci-base",
+        "linux-gcc-release"
+      ]
+    },
+    {
       "name": "ci-windows-msvc-min",
       "displayName": "CI Windows MSVC Minimum",
       "inherits": [
@@ -51,6 +59,10 @@
       "name": "ci-linux-gcc14-build",
       "displayName": "CI Linux GCC 14 Build",
       "configurePreset": "ci-linux-gcc14"
+    },
+    {
+      "name": "ci-linux-gcc-latest-build",
+      "configurePreset": "ci-linux-gcc-latest"
     },
     {
       "name": "ci-windows-msvc-min-build",
@@ -76,6 +88,11 @@
       "name": "ci-linux-gcc14-test",
       "inherits": "ci-test-base",
       "configurePreset": "ci-linux-gcc14"
+    },
+    {
+      "name": "ci-linux-gcc-latest-test",
+      "inherits": "ci-test-base",
+      "configurePreset": "ci-linux-gcc-latest"
     },
     {
       "name": "ci-windows-msvc-min-test",
