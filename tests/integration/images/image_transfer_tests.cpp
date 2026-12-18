@@ -10,6 +10,7 @@
 #include <array>
 #include <cstdint>
 #include <span>
+#include <algorithm>
 
 namespace cb::vulkan
 {
@@ -154,6 +155,7 @@ Rgba8 constexpr red   { 255U,   0U,   0U, 255U };
 Rgba8 constexpr green {   0U, 255U,   0U, 255U };
 Rgba8 constexpr blue  {   0U,   0U, 255U, 255U };
 Rgba8 constexpr white { 255U, 255U, 255U, 255U };
+Rgba8 constexpr padding {  17U,  34U,  51U,  68U };
 
 static_assert(sizeof(Rgba8) == 4);
 static_assert(std::is_trivially_copyable_v<Rgba8>);
@@ -301,19 +303,19 @@ TEST_F(ValidatedVulkanMemory, UploadsViaImage)
         cmd.pipelineBarrier2(host_copy_info);
     });
 
-    std::array<Rgba8, 4> actual { };
+    std::array<Rgba8, 4U> actual { };
     readback.read_into(std::as_writable_bytes(std::span { actual }));
     EXPECT_EQ(actual, expected);
 }
 
 TEST_F(ValidatedVulkanMemory, CopiesIntoImageSubregion)
 {
-    std::array<Rgba8, 4> constexpr texels {
+    std::array<Rgba8, 4U> constexpr texels {
         red,  green,
         blue, white,
     };
 
-    std::array<Rgba8, 16> constexpr expected {
+    std::array<Rgba8, 16U> constexpr expected {
         black, black, black, black,
         black, red,   green, black,
         black, blue,  white, black,
@@ -496,7 +498,376 @@ TEST_F(ValidatedVulkanMemory, CopiesIntoImageSubregion)
         cmd.pipelineBarrier2(host_copy_info);
     });
 
-    std::array<Rgba8, 16> actual { };
+    std::array<Rgba8, 16U> actual { };
+    readback.read_into(std::as_writable_bytes(std::span { actual }));
+    EXPECT_EQ(actual, expected);
+}
+
+TEST_F(ValidatedVulkanMemory, UploadsImageWithPaddedRows)
+{
+    std::array<Rgba8, 6U> constexpr texels {
+        red,  green, padding,
+        blue, white, padding,
+    };
+
+    std::array<Rgba8, 4U> constexpr expected {
+        red,  green,
+        blue, white,
+    };
+
+    Buffer const upload {
+        *_allocator,
+        {
+            .size = std::as_bytes(std::span { texels }).size(),
+            .usage = vk::BufferUsageFlagBits::eTransferSrc,
+            .access = MemoryAccess::Upload,
+        },
+    };
+
+    upload.write_from(std::as_bytes(std::span { texels }));
+
+    Image const image {
+        *_allocator,
+        {
+            .extent = { 4U, 4U },
+            .format = vk::Format::eR8G8B8A8Unorm,
+            .usage = vk::ImageUsageFlagBits::eTransferSrc
+                   | vk::ImageUsageFlagBits::eTransferDst,
+        },
+    };
+
+    Buffer const readback {
+        *_allocator,
+        {
+            .size = std::as_bytes(std::span { expected }).size(),
+            .usage = vk::BufferUsageFlagBits::eTransferDst,
+            .access = MemoryAccess::Readback,
+        },
+    };
+
+    auto const full_range = full_subresource_range(image.description(),
+                                                vk::ImageAspectFlagBits::eColor);
+
+    record_and_wait([&](vk::CommandBuffer const cmd)
+    {
+        // 1. Clear the image
+        auto const pre_clear = make_image_barrier(
+            image.native(),
+            full_range,
+            {
+                .layout = vk::ImageLayout::eUndefined,
+                .stages = { },
+                .accesses = { },
+            },
+            {
+                .layout = vk::ImageLayout::eTransferDstOptimal,
+                .stages = vk::PipelineStageFlagBits2::eClear,
+                .accesses = vk::AccessFlagBits2::eTransferWrite,
+            }
+        );
+
+        record_image_barrier(cmd, pre_clear);
+
+        vk::ClearColorValue constexpr clear_color {
+            std::array<float, 4U> { { 0.0f, 0.0f, 0.0f, 1.0f } }
+        };
+
+        cmd.clearColorImage(
+            image.native(),
+            vk::ImageLayout::eTransferDstOptimal,
+            clear_color,
+            full_range
+        );
+
+        // 2. Synchronize the clear and subsequent upload
+        auto const pre_upload = make_image_barrier(
+            image.native(),
+            full_range,
+            {
+                .layout = vk::ImageLayout::eTransferDstOptimal,
+                .stages = vk::PipelineStageFlagBits2::eClear,
+                .accesses = vk::AccessFlagBits2::eTransferWrite,
+            },
+            {
+                .layout = vk::ImageLayout::eTransferDstOptimal,
+                .stages = vk::PipelineStageFlagBits2::eCopy,
+                .accesses = vk::AccessFlagBits2::eTransferWrite,
+            }
+        );
+
+        record_image_barrier(cmd, pre_upload);
+
+        // 3. Describe the upload region
+        vk::BufferImageCopy2 const upload_region {
+            .bufferOffset = 0U,
+            .bufferRowLength = 3U,
+            .bufferImageHeight = 0U,
+            .imageSubresource = {
+                .aspectMask = vk::ImageAspectFlagBits::eColor,
+                .mipLevel = 0U,
+                .baseArrayLayer = 0U,
+                .layerCount = 1U,
+            },
+            .imageOffset = { .x = 1, .y = 1, .z = 0 },
+            .imageExtent = { .width = 2U, .height = 2U, .depth = 1U },
+        };
+
+        vk::CopyBufferToImageInfo2 const upload_copy_info {
+            .srcBuffer = upload.native(),
+            .dstImage = image.native(),
+            .dstImageLayout = vk::ImageLayout::eTransferDstOptimal,
+            .regionCount = 1U,
+            .pRegions = &upload_region,
+        };
+
+        // 4. Copy the upload buffer into the image
+        cmd.copyBufferToImage2(upload_copy_info);
+
+        // 5. Transition the image for readback.
+        auto const pre_readback = make_image_barrier(
+            image.native(),
+            full_range,
+            {
+                .layout = vk::ImageLayout::eTransferDstOptimal,
+                .stages = vk::PipelineStageFlagBits2::eClear
+                          | vk::PipelineStageFlagBits2::eCopy,
+                .accesses = vk::AccessFlagBits2::eTransferWrite,
+            },
+            {
+                .layout = vk::ImageLayout::eTransferSrcOptimal,
+                .stages = vk::PipelineStageFlagBits2::eCopy,
+                .accesses = vk::AccessFlagBits2::eTransferRead,
+            }
+        );
+
+        record_image_barrier(cmd, pre_readback);
+
+        // 6. Copy the image into the readback buffer
+        auto readback_region = upload_region;
+        readback_region.bufferRowLength = 0U;
+
+        vk::CopyImageToBufferInfo2 const readback_copy_info {
+            .srcImage = image.native(),
+            .srcImageLayout = vk::ImageLayout::eTransferSrcOptimal,
+            .dstBuffer = readback.native(),
+            .regionCount = 1U,
+            .pRegions = &readback_region,
+        };
+
+        cmd.copyImageToBuffer2(readback_copy_info);
+
+        // 7. Establish GPU-to-host memory visibility
+        vk::BufferMemoryBarrier2 const pre_host_copy {
+            .srcStageMask = vk::PipelineStageFlagBits2::eCopy,
+            .srcAccessMask = vk::AccessFlagBits2::eTransferWrite,
+
+            .dstStageMask = vk::PipelineStageFlagBits2::eHost,
+            .dstAccessMask = vk::AccessFlagBits2::eHostRead,
+
+            .srcQueueFamilyIndex = vk::QueueFamilyIgnored,
+            .dstQueueFamilyIndex = vk::QueueFamilyIgnored,
+
+            .buffer = readback.native(),
+            .offset = 0U,
+            .size = readback.size(),
+        };
+
+        vk::DependencyInfo const host_copy_info {
+            .bufferMemoryBarrierCount = 1U,
+            .pBufferMemoryBarriers = &pre_host_copy,
+        };
+
+        cmd.pipelineBarrier2(host_copy_info);
+    });
+
+    std::array<Rgba8, 4U> actual { };
+    readback.read_into(std::as_writable_bytes(std::span { actual }));
+    EXPECT_EQ(actual, expected);
+}
+
+TEST_F(ValidatedVulkanMemory, AccessesMipLevelsIndependently)
+{
+    Image const image {
+        *_allocator,
+        {
+            .extent = { .width = 4U, .height = 4U },
+            .format = vk::Format::eR8G8B8A8Unorm,
+            .usage = vk::ImageUsageFlagBits::eTransferSrc
+                     | vk::ImageUsageFlagBits::eTransferDst,
+            .mip_levels = 2U,
+        },
+    };
+
+    vk::ImageSubresourceRange const range_mip0 {
+        .aspectMask = vk::ImageAspectFlagBits::eColor,
+        .baseMipLevel = 0U,
+        .levelCount = 1U,
+        .baseArrayLayer = 0U,
+        .layerCount = 1U,
+    };
+
+    auto range_mip1 = range_mip0;
+    range_mip1.baseMipLevel = 1U;
+
+    std::array<Rgba8, 20U> expected { };
+    std::fill_n(expected.begin(), 16U, red);
+    std::fill_n(expected.begin() + 16, 4U, green);
+
+    Buffer const readback {
+        *_allocator,
+        {
+            .size = std::as_bytes(std::span { expected }).size(),
+            .usage = vk::BufferUsageFlagBits::eTransferDst,
+            .access = MemoryAccess::Readback,
+        },
+    };
+
+    record_and_wait([&](vk::CommandBuffer const cmd)
+    {
+        // Transition mip0 for clearing, clear, and transition for readback
+        auto const pre_mip0_clear = make_image_barrier(
+            image.native(),
+            range_mip0,
+            {
+                .layout = vk::ImageLayout::eUndefined,
+                .stages = { },
+                .accesses = { },
+            },
+            {
+                .layout = vk::ImageLayout::eTransferDstOptimal,
+                .stages = vk::PipelineStageFlagBits2::eClear,
+                .accesses = vk::AccessFlagBits2::eTransferWrite,
+            }
+        );
+
+        record_image_barrier(cmd, pre_mip0_clear);
+
+        vk::ClearColorValue clear_color {
+            std::array<float, 4U> { { 1.0f, 0.0f, 0.0f, 1.0f } }
+        };
+
+        cmd.clearColorImage(
+            image.native(),
+            vk::ImageLayout::eTransferDstOptimal,
+            clear_color,
+            range_mip0
+        );
+
+        auto const pre_mip0_readback = make_image_barrier(
+            image.native(),
+            range_mip0,
+            {
+                .layout = vk::ImageLayout::eTransferDstOptimal,
+                .stages = vk::PipelineStageFlagBits2::eClear,
+                .accesses = vk::AccessFlagBits2::eTransferWrite,
+            },
+            {
+                .layout = vk::ImageLayout::eTransferSrcOptimal,
+                .stages = vk::PipelineStageFlagBits2::eCopy,
+                .accesses = vk::AccessFlagBits2::eTransferRead,
+            }
+        );
+
+        record_image_barrier(cmd, pre_mip0_readback);
+
+        // Transition mip1 for clearing, clear, and transition for readback
+        auto const pre_mip1_clear = make_image_barrier(
+            image.native(),
+            range_mip1,
+            {
+                .layout = vk::ImageLayout::eUndefined,
+                .stages = { },
+                .accesses = { },
+            },
+            {
+                .layout = vk::ImageLayout::eTransferDstOptimal,
+                .stages = vk::PipelineStageFlagBits2::eClear,
+                .accesses = vk::AccessFlagBits2::eTransferWrite,
+            }
+        );
+
+        record_image_barrier(cmd, pre_mip1_clear);
+
+        clear_color = std::array<float, 4U> { { 0.0f, 1.0f, 0.0f, 1.0f } };
+
+        cmd.clearColorImage(
+            image.native(),
+            vk::ImageLayout::eTransferDstOptimal,
+            clear_color,
+            range_mip1
+        );
+
+        auto const pre_mip1_readback = make_image_barrier(
+            image.native(),
+            range_mip1,
+            {
+                .layout = vk::ImageLayout::eTransferDstOptimal,
+                .stages = vk::PipelineStageFlagBits2::eClear,
+                .accesses = vk::AccessFlagBits2::eTransferWrite,
+            },
+            {
+                .layout = vk::ImageLayout::eTransferSrcOptimal,
+                .stages = vk::PipelineStageFlagBits2::eCopy,
+                .accesses = vk::AccessFlagBits2::eTransferRead,
+            }
+        );
+
+        record_image_barrier(cmd, pre_mip1_readback);
+
+        // Copy back to host
+        vk::BufferImageCopy2 const region_mip0 {
+            .bufferOffset = 0U,
+            .imageSubresource = {
+                .aspectMask = vk::ImageAspectFlagBits::eColor,
+                .mipLevel = 0U,
+                .baseArrayLayer = 0U,
+                .layerCount = 1U,
+            },
+            .imageOffset = { .x = 0, .y = 0, .z = 0 },
+            .imageExtent = { .width = 4U, .height = 4U, .depth = 1U },
+        };
+
+        auto region_mip1 = region_mip0;
+        region_mip1.bufferOffset = 16U * sizeof(Rgba8);
+        region_mip1.imageSubresource.mipLevel = 1U;
+        region_mip1.imageExtent = vk::Extent3D { .width = 2U, .height = 2U, .depth = 1U };
+
+        std::array copy_regions { region_mip0, region_mip1 };
+
+        vk::CopyImageToBufferInfo2 const readback_copy_info {
+            .srcImage = image.native(),
+            .srcImageLayout = vk::ImageLayout::eTransferSrcOptimal,
+            .dstBuffer = readback.native(),
+            .regionCount = static_cast<std::uint32_t>(copy_regions.size()),
+            .pRegions = copy_regions.data(),
+        };
+
+        cmd.copyImageToBuffer2(readback_copy_info);
+
+        vk::BufferMemoryBarrier2 const pre_host_copy {
+            .srcStageMask = vk::PipelineStageFlagBits2::eCopy,
+            .srcAccessMask = vk::AccessFlagBits2::eTransferWrite,
+
+            .dstStageMask = vk::PipelineStageFlagBits2::eHost,
+            .dstAccessMask = vk::AccessFlagBits2::eHostRead,
+
+            .srcQueueFamilyIndex = vk::QueueFamilyIgnored,
+            .dstQueueFamilyIndex = vk::QueueFamilyIgnored,
+
+            .buffer = readback.native(),
+            .offset = 0U,
+            .size = readback.size(),
+        };
+
+        vk::DependencyInfo const host_copy_info {
+            .bufferMemoryBarrierCount = 1U,
+            .pBufferMemoryBarriers = &pre_host_copy,
+        };
+
+        cmd.pipelineBarrier2(host_copy_info);
+    });
+
+    std::array<Rgba8, 20> actual { };
     readback.read_into(std::as_writable_bytes(std::span { actual }));
     EXPECT_EQ(actual, expected);
 }
