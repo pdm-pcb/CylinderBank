@@ -90,6 +90,7 @@ TEST(PhysicalDeviceFeatureTests, RejectMissingRequiredFillModeNonSolid)
         .required = {
             .fill_mode_nonsolid = true,
         },
+        .optional = { },
     };
 
     auto const result = negotiate_physical_device_features(
@@ -112,6 +113,7 @@ TEST(PhysicalDeviceFeatureTests, RejectMissingRequiredSamplerAnisotropy)
         .required = {
             .sampler_anisotropy = true,
         },
+        .optional = { },
     };
 
     auto const result = negotiate_physical_device_features(
@@ -126,6 +128,7 @@ TEST(PhysicalDeviceFeatureTests, RejectMissingRequiredSamplerAnisotropy)
 TEST(PhysicalDeviceFeatureTests, SelectsSupportedOptionalFeatures)
 {
     PhysicalDeviceRequestedFeatures const requested {
+        .required = { },
         .optional = {
             .fill_mode_nonsolid = true,
             .sampler_anisotropy = true,

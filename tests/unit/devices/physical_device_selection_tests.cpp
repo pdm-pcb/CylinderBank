@@ -142,6 +142,7 @@ TEST(PhysicalDeviceTests, PreservesSelectedDevicePlan)
 
     PhysicalDeviceRequests const requests {
         .features = {
+            .required = { },
             .optional = {
                 .sampler_anisotropy = true,
             },

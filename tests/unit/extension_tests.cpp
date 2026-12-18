@@ -20,6 +20,7 @@ TEST(InstanceExtensions, RequiredExtensionsSucceeds)
     std::vector<std::string> const available { "VK_EXT_A" };
     RequestedExtensions const extensions {
         .required = { "VK_EXT_A" },
+        .optional = { },
     };
 
     auto const result = negotiate_extensions(available, extensions);
@@ -36,6 +37,7 @@ TEST(InstanceExtensions, RejectsMissingRequiredExtensions)
             "VK_EXT_A",
             "VK_EXT_B" ,
         },
+        .optional = { },
     };
 
     auto const result = negotiate_extensions(available, extensions);

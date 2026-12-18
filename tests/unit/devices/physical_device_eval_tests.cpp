@@ -138,6 +138,7 @@ TEST(PhsyicalDeviceEvalTests, RejectsMissingRequiredExtensions)
     PhysicalDeviceRequests const requirements {
         .extensions = {
             .required = { "VK_EXT_A" },
+            .optional = { },
         },
     };
 

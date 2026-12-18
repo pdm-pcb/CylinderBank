@@ -32,9 +32,13 @@ Buffer::Buffer(MemoryAllocator const &allocator, Config const &config) :
 
     VkBufferCreateInfo const buffer_info {
         .sType = VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO,
+        .pNext = nullptr,
+        .flags = 0U,
         .size = _size,
         .usage = static_cast<VkBufferUsageFlags>( config.usage ),
         .sharingMode = VK_SHARING_MODE_EXCLUSIVE,
+        .queueFamilyIndexCount = 0U,
+        .pQueueFamilyIndices = nullptr,
     };
 
     auto const allocation_info = make_allocation_info(_access);

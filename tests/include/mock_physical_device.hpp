@@ -8,8 +8,7 @@
 namespace cb::vulkan
 {
 
-[[nodiscard]] inline
-PhysicalDeviceCapabilities mock_physical_device()
+[[nodiscard]] inline PhysicalDeviceCapabilities mock_physical_device()
 {
     return {
         .name = "Test GPU",
@@ -17,14 +16,15 @@ PhysicalDeviceCapabilities mock_physical_device()
         .type = vk::PhysicalDeviceType::eDiscreteGpu,
         .features = {
             .sync2 = true,
-            .dynamic_rendering = true
+            .dynamic_rendering = true,
         },
         .queue_families = {
             {
                 .queueFlags = vk::QueueFlagBits::eGraphics,
-                .queueCount = 1U
+                .queueCount = 1U,
             }
-        }
+        },
+        .extensions =  { },
     };
 }
 

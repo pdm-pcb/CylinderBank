@@ -17,28 +17,28 @@ struct PhysicalDeviceCapabilities final
 {
     std::string name;
 
-    std::uint32_t api_version {};
+    std::uint32_t api_version { 0U };
     vk::PhysicalDeviceType type { vk::PhysicalDeviceType::eOther };
 
-    PhysicalDeviceFeatureConfig features;
+    PhysicalDeviceFeatureConfig features { };
 
-    std::vector<vk::QueueFamilyProperties> queue_families;
-    std::vector<std::string> extensions;
+    std::vector<vk::QueueFamilyProperties> queue_families { };
+    std::vector<std::string> extensions { };
 };
 
 struct PhysicalDeviceRequests final
 {
-    PhysicalDeviceRequestedFeatures features;
-    RequestedExtensions extensions;
+    PhysicalDeviceRequestedFeatures features { };
+    RequestedExtensions extensions { };
 };
 
 struct PhysicalDevicePlan final
 {
-    std::uint32_t api_version {};
-    std::uint32_t graphics_queue_family_index {};
+    std::uint32_t api_version { 0U };
+    std::uint32_t graphics_queue_family_index { 0U };
 
-    PhysicalDeviceFeatureConfig features;
-    std::vector<std::string> extensions;
+    PhysicalDeviceFeatureConfig features { };
+    std::vector<std::string> extensions { };
 };
 
 enum class PhysicalDeviceRejection : std::uint8_t
