@@ -14,7 +14,7 @@
 namespace cb::vulkan
 {
 
-// =============================================================================
+// =================================================================================================
 Buffer::Buffer(MemoryAllocator const &allocator, Config const &config) :
     _allocator { &allocator },
     _size      { config.size },
@@ -30,12 +30,12 @@ Buffer::Buffer(MemoryAllocator const &allocator, Config const &config) :
         throw std::invalid_argument { "Buffer usage must not be empty." };
     }
 
-    VkBufferCreateInfo const buffer_info {
+    ::VkBufferCreateInfo const buffer_info {
         .sType = VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO,
         .pNext = nullptr,
         .flags = 0U,
         .size = _size,
-        .usage = static_cast<VkBufferUsageFlags>( config.usage ),
+        .usage = static_cast<::VkBufferUsageFlags>( config.usage ),
         .sharingMode = VK_SHARING_MODE_EXCLUSIVE,
         .queueFamilyIndexCount = 0U,
         .pQueueFamilyIndices = nullptr,
@@ -61,7 +61,7 @@ Buffer::Buffer(MemoryAllocator const &allocator, Config const &config) :
     }
 }
 
-// =============================================================================
+// =================================================================================================
 Buffer::~Buffer() noexcept
 {
     _release();

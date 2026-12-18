@@ -22,9 +22,9 @@ MemoryAllocator::MemoryAllocator(LogicalDevice const &device)
     functions.vkGetDeviceProcAddr   = &::vkGetDeviceProcAddr;
 
     ::VmaAllocatorCreateInfo create_info { };
-    create_info.instance         = static_cast<VkInstance>(*instance.native());
-    create_info.physicalDevice   = static_cast<VkPhysicalDevice>(*physical_device.native());
-    create_info.device           = static_cast<VkDevice>(*device.native());
+    create_info.instance         = static_cast<::VkInstance>(*instance.native());
+    create_info.physicalDevice   = static_cast<::VkPhysicalDevice>(*physical_device.native());
+    create_info.device           = static_cast<::VkDevice>(*device.native());
     create_info.vulkanApiVersion = device.api_version();
     create_info.pVulkanFunctions = &functions;
 

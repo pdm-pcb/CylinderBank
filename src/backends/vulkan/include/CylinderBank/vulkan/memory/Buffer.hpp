@@ -55,7 +55,7 @@ public:
     }
 
 private:
-    VkBuffer _native { VK_NULL_HANDLE };
+    ::VkBuffer _native { VK_NULL_HANDLE };
 
     MemoryAllocator const *_allocator { nullptr };
     ::VmaAllocation _allocation { nullptr };
