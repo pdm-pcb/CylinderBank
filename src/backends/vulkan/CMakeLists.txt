@@ -50,6 +50,7 @@ target_compile_definitions(
     CylinderBank_Vulkan
     PUBLIC
         VULKAN_HPP_NO_STRUCT_CONSTRUCTORS
+    PRIVATE
         VMA_STATIC_VULKAN_FUNCTIONS=0
         VMA_DYNAMIC_VULKAN_FUNCTIONS=1
 )

@@ -1,4 +1,4 @@
-#include "CylinderBank/vulkan/memory/memory_access.hpp"
+#include "CylinderBank/vulkan/memory/make_allocation_info.hpp"
 
 #include <gtest/gtest.h>
 #include <vk_mem_alloc.h>

@@ -1,7 +1,7 @@
 #include "CylinderBank/vulkan/images/Image.hpp"
 
 #include "CylinderBank/vulkan/memory/MemoryAllocator.hpp"
-#include "CylinderBank/vulkan/memory/memory_access.hpp"
+#include "CylinderBank/vulkan/memory/make_allocation_info.hpp"
 #include "CylinderBank/vulkan/images/ImageDesc.hpp"
 #include "CylinderBank/vulkan/images/image_helpers.hpp"
 

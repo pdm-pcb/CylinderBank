@@ -28,11 +28,11 @@ public:
 
     ~Buffer() noexcept;
 
-    Buffer(const Buffer&) = delete;
-    Buffer(Buffer &&) = delete;
+    Buffer(Buffer const &) = delete;
+    Buffer(Buffer &&rhs) noexcept;
 
-    Buffer & operator=(const Buffer&) = delete;
-    Buffer & operator=(Buffer &&) = delete;
+    Buffer & operator=(Buffer const &) = delete;
+    Buffer & operator=(Buffer &&rhs) noexcept;
 
     // Caller must ensure no conflicting GPU access to the written range is
     // pending
@@ -57,11 +57,13 @@ public:
 private:
     VkBuffer _native { VK_NULL_HANDLE };
 
-    MemoryAllocator const &_allocator;
+    MemoryAllocator const *_allocator { nullptr };
     ::VmaAllocation _allocation { nullptr };
 
     vk::DeviceSize _size { 0U };
     MemoryAccess _access { MemoryAccess::DevicePreferred };
+
+    void _release() noexcept;
 };
 
 }

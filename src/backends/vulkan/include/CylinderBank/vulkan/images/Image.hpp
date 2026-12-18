@@ -1,10 +1,9 @@
 #ifndef CYLINDERBANK_VULKAN_IMAGES_IMAGE_HPP
 #define CYLINDERBANK_VULKAN_IMAGES_IMAGE_HPP
 
-#include "CylinderBank/vulkan/images/image_helpers.hpp"
 #include "CylinderBank/vulkan/images/ImageDesc.hpp"
 
-#include <vulkan/vulkan_raii.hpp>
+#include <vulkan/vulkan.hpp>
 #include <vk_mem_alloc.h>
 
 namespace cb::vulkan
