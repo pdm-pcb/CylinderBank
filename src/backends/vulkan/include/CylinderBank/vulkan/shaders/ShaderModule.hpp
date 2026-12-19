@@ -33,8 +33,6 @@ public:
 
 private:
     vk::raii::ShaderModule _native { nullptr };
-
-    LogicalDevice const &_device;
 };
 
 } // namespace cb::vulkan

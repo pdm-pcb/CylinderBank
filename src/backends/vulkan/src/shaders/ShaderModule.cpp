@@ -8,7 +8,6 @@ namespace cb::vulkan
 
 // =================================================================================================
 ShaderModule::ShaderModule(LogicalDevice const &device, std::span<std::uint32_t const> const code)
-    : _device { device }
 {
     validate_spirv_header(code);
 
@@ -17,7 +16,7 @@ ShaderModule::ShaderModule(LogicalDevice const &device, std::span<std::uint32_t 
         .pCode = code.data(),
     };
 
-    _native = _device.native().createShaderModule(create_info);
+    _native = device.native().createShaderModule(create_info);
 }
 
 // =================================================================================================
