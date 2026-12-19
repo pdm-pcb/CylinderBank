@@ -29,6 +29,7 @@ target_sources(
         src/images/image_barriers.cpp
         src/shaders/spirv.cpp
         src/shaders/ShaderModule.cpp
+        src/pipelines/PipelineLayout.cpp
 )
 
 target_include_directories(

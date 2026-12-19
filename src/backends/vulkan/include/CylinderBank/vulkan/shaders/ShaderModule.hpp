@@ -14,11 +14,10 @@ class ShaderModule
 {
 public:
     ShaderModule(LogicalDevice const &device, std::span<std::uint32_t const> code);
+    ShaderModule(LogicalDevice const &&, std::span<std::uint32_t const> code) = delete;
     ShaderModule() = delete;
 
     ~ShaderModule() noexcept = default;
-
-    ShaderModule(LogicalDevice const &&, std::span<std::uint32_t const> code) = delete;
 
     ShaderModule(ShaderModule const &) = delete;
     ShaderModule(ShaderModule &&) noexcept = default;
