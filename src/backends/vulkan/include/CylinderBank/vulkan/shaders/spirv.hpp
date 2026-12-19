@@ -9,21 +9,21 @@
 namespace cb::vulkan
 {
 
-constexpr void validate_spirv_header(std::span<std::uint32_t const> const header)
+constexpr void validate_spirv_header(std::span<std::uint32_t const> const words)
 {
-    if(header.empty())
+    if(words.empty())
     {
-        throw std::invalid_argument("Cannot validate empty SPIR-V header.");
+        throw std::invalid_argument("Cannot validate empty SPIR-V words.");
     }
 
-    if(header.front() != 0x07230203U)
+    if(words.front() != 0x07230203U)
     {
-        throw std::invalid_argument("Invalid SPIR-V header magic number.");
+        throw std::invalid_argument("Invalid SPIR-V words magic number.");
     }
 
-    if(header.size() < 5U)
+    if(words.size() < 5U)
     {
-        throw std::invalid_argument("Cannot validate truncated SPIR-V header.");
+        throw std::invalid_argument("Cannot validate truncated SPIR-V words.");
     }
 }
 

@@ -5,7 +5,7 @@ set(shader_output_dir "${CMAKE_CURRENT_BINARY_DIR}/shaders")
 
 set(shader_outputs)
 
-foreach(shader IN ITEMS triangle.vert triangle.frag)
+foreach(shader IN ITEMS "01triangle.vert" "01triangle.frag")
     set(shader_source "${shader_source_dir}/${shader}")
     set(shader_output "${shader_output_dir}/${shader}.spv")
 
@@ -41,5 +41,5 @@ add_dependencies(
 target_compile_definitions(
     cylinderbank_integration_tests
     PRIVATE
-    "CB_TEST_SHADER_DIR=\"${shader_output_dir}\""
+        "CB_TEST_SHADER_DIR=\"${shader_output_dir}\""
 )

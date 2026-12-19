@@ -92,6 +92,8 @@ if(CB_ENABLE_VULKAN)
                 integration/images/image_view_tests.cpp
                 integration/images/image_barriers_tests.cpp
                 integration/images/image_transfer_tests.cpp
+                integration/shaders/spirv_load_tests.cpp
+                integration/shaders/shader_module_tests.cpp
         )
 
         target_link_libraries(
