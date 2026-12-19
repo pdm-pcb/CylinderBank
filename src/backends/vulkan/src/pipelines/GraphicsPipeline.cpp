@@ -1,0 +1,125 @@
+#include "CylinderBank/vulkan/pipelines/GraphicsPipeline.hpp"
+
+#include "CylinderBank/vulkan/devices/LogicalDevice.hpp"
+
+#include <array>
+#include <cstdint>
+#include <stdexcept>
+#include <utility>
+#include <vulkan/vulkan.hpp>
+
+namespace cb::vulkan
+{
+
+GraphicsPipeline::GraphicsPipeline(LogicalDevice const &device, Config const &config)
+{
+    if(!config.layout)
+    {
+        throw std::invalid_argument { "Graphics pipeline requires a pipeline layout." };
+    }
+
+    if(!config.vertex_shader || !config.fragment_shader)
+    {
+        throw std::invalid_argument { "Graphics pipeline requires vertex and fragment shaders." };
+    }
+
+    if(config.color_format == vk::Format::eUndefined)
+    {
+        throw std::invalid_argument { "Graphics pipeline requires a color attachment format." };
+    }
+
+    std::array<vk::PipelineShaderStageCreateInfo, 2> const shader_stages {
+        vk::PipelineShaderStageCreateInfo {
+            .stage = vk::ShaderStageFlagBits::eVertex,
+            .module = config.vertex_shader,
+            .pName = "main",
+        },
+        vk::PipelineShaderStageCreateInfo {
+            .stage = vk::ShaderStageFlagBits::eFragment,
+            .module = config.fragment_shader,
+            .pName = "main",
+        },
+    };
+
+    vk::PipelineVertexInputStateCreateInfo const vertex_input { };
+
+    vk::PipelineInputAssemblyStateCreateInfo const input_assembly {
+        .topology = vk::PrimitiveTopology::eTriangleList,
+        .primitiveRestartEnable = vk::False,
+    };
+
+    vk::PipelineViewportStateCreateInfo const viewport_state {
+        .viewportCount = 1U,
+        .scissorCount = 1U,
+    };
+
+    std::array<vk::DynamicState, 2> constexpr dynamic_states {
+        vk::DynamicState::eViewport,
+        vk::DynamicState::eScissor,
+    };
+
+    vk::PipelineDynamicStateCreateInfo const dynamic_state {
+        .dynamicStateCount = static_cast<std::uint32_t>(dynamic_states.size()),
+        .pDynamicStates = dynamic_states.data(),
+    };
+
+    vk::PipelineRasterizationStateCreateInfo const rasterization {
+        .depthClampEnable = vk::False,
+        .rasterizerDiscardEnable = vk::False,
+        .polygonMode = vk::PolygonMode::eFill,
+        .cullMode = vk::CullModeFlagBits::eNone,
+        .frontFace = vk::FrontFace::eCounterClockwise,
+        .depthBiasEnable = vk::False,
+        .lineWidth = 1.0f,
+    };
+
+    vk::PipelineMultisampleStateCreateInfo const multisampling {
+        .rasterizationSamples = vk::SampleCountFlagBits::e1,
+        .sampleShadingEnable = vk::False,
+    };
+
+    vk::PipelineColorBlendAttachmentState const blend_attachment {
+        .blendEnable = vk::False,
+        .colorWriteMask = vk::ColorComponentFlagBits::eR | vk::ColorComponentFlagBits::eG |
+                          vk::ColorComponentFlagBits::eB | vk::ColorComponentFlagBits::eA,
+    };
+
+    vk::PipelineColorBlendStateCreateInfo const color_blending {
+        .logicOpEnable = vk::False,
+        .attachmentCount = 1U,
+        .pAttachments = &blend_attachment,
+    };
+
+    vk::PipelineRenderingCreateInfo const rendering {
+        .colorAttachmentCount = 1U,
+        .pColorAttachmentFormats = &config.color_format,
+        .depthAttachmentFormat = vk::Format::eUndefined,
+        .stencilAttachmentFormat = vk::Format::eUndefined,
+    };
+
+    vk::GraphicsPipelineCreateInfo const create_info {
+        .pNext = &rendering,
+
+        .stageCount = static_cast<std::uint32_t>(shader_stages.size()),
+        .pStages = shader_stages.data(),
+
+        .pVertexInputState = &vertex_input,
+        .pInputAssemblyState = &input_assembly,
+        .pViewportState = &viewport_state,
+        .pRasterizationState = &rasterization,
+        .pMultisampleState = &multisampling,
+        .pColorBlendState = &color_blending,
+        .pDynamicState = &dynamic_state,
+
+        .layout = config.layout,
+        .renderPass = nullptr,
+    };
+
+    _native = vk::raii::Pipeline {
+        device.native(),
+        nullptr,
+        create_info,
+    };
+}
+
+} // namespace cb::vulkan

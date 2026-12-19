@@ -1,0 +1,45 @@
+#ifndef CYLINDERBANK_VULKAN_PIPELINES_GRAPHICSPIPELINE_HPP
+#define CYLINDERBANK_VULKAN_PIPELINES_GRAPHICSPIPELINE_HPP
+
+#include <vulkan/vulkan_raii.hpp>
+
+namespace cb::vulkan
+{
+
+class LogicalDevice;
+
+class GraphicsPipeline final
+{
+  public:
+    struct Config final
+    {
+        vk::PipelineLayout layout          { };
+        vk::ShaderModule   vertex_shader   { };
+        vk::ShaderModule   fragment_shader { };
+        vk::Format         color_format    { vk::Format::eUndefined };
+    };
+
+    GraphicsPipeline(LogicalDevice const &device, Config const &config);
+    GraphicsPipeline(LogicalDevice const &&, Config const &) = delete;
+    GraphicsPipeline() = delete;
+
+    ~GraphicsPipeline() noexcept = default;
+
+    GraphicsPipeline(GraphicsPipeline const &) = delete;
+    GraphicsPipeline(GraphicsPipeline &&) noexcept = default;
+
+    GraphicsPipeline &operator=(GraphicsPipeline const &) = delete;
+    GraphicsPipeline &operator=(GraphicsPipeline &&) noexcept;
+
+    [[nodiscard]] auto handle() const noexcept
+    {
+        return *_native;
+    }
+
+  private:
+    vk::raii::Pipeline _native { nullptr };
+};
+
+} // namespace cb::vulkan
+
+#endif // CYLINDERBANK_VULKAN_PIPELINES_GRAPHICSPIPELINE_HPP

@@ -2,15 +2,13 @@
 #define CYLINDERBANK_VULKAN_PIPELINES_PIPELINELAYOUT_HPP
 
 #include <vulkan/vulkan_raii.hpp>
-#include <cstdint>
-#include <span>
 
 namespace cb::vulkan
 {
 
 class LogicalDevice;
 
-class PipelineLayout
+class PipelineLayout final
 {
 public:
     explicit PipelineLayout(LogicalDevice const &device);
@@ -25,7 +23,7 @@ public:
     PipelineLayout & operator=(PipelineLayout const &) = delete;
     PipelineLayout & operator=(PipelineLayout &&) noexcept ;
 
-    [[nodiscard]] auto handle() const
+    [[nodiscard]] auto handle() const noexcept
     {
         return *_native;
     }

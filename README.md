@@ -25,7 +25,7 @@ CylinderBank is for learning, but I also want to be able to share it. From that,
 ### Experimental / Planned Development
 | Component | Notes |
 | -------- | -------- |
-| C++| Modernizing my own C++ knowledge as I go|
+| C++26| Modernizing my own C++ knowledge as I go|
 | Clang / Clang-cl | Clang 22 sanitizer CI; Clang and Clang-cl local validation; no declared minimum |
 | CPU Architecture| ARM64: Raspberry Pi 4/5 specific demos, mobile demos|
 | OS| Android, x86 and ARM SteamOS, and maybe MacOS|

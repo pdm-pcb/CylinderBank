@@ -10,7 +10,7 @@ namespace cb::vulkan
 
 class LogicalDevice;
 
-class ShaderModule
+class ShaderModule final
 {
 public:
     ShaderModule(LogicalDevice const &device, std::span<std::uint32_t const> code);
@@ -25,7 +25,7 @@ public:
     ShaderModule & operator=(ShaderModule const &) = delete;
     ShaderModule & operator=(ShaderModule &&) noexcept ;
 
-    [[nodiscard]] auto handle() const
+    [[nodiscard]] auto handle() const noexcept
     {
         return *_native;
     }

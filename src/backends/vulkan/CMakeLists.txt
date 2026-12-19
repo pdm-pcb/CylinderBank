@@ -30,6 +30,7 @@ target_sources(
         src/shaders/spirv.cpp
         src/shaders/ShaderModule.cpp
         src/pipelines/PipelineLayout.cpp
+        src/pipelines/GraphicsPipeline.cpp
 )
 
 target_include_directories(
