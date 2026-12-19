@@ -10,7 +10,7 @@ std::expected<PhysicalDeviceFeatureConfig, PhysicalDeviceFeatureError>
 negotiate_physical_device_features(
     PhysicalDeviceFeatureConfig const &available,
     PhysicalDeviceRequestedFeatures const &requested
-)
+) noexcept
 {
     if (!available.sync2)
     {

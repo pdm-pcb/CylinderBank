@@ -28,7 +28,7 @@ struct ValidationCapabilities final
 
 [[nodiscard]] constexpr
 std::expected<bool, ValidationError>
-negotiate_validation(ValidationMode const mode, ValidationCapabilities const capabilities)
+negotiate_validation(ValidationMode const mode, ValidationCapabilities const capabilities) noexcept
 {
     if (mode == ValidationMode::Disabled)
     {

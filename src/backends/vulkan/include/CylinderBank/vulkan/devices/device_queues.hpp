@@ -12,7 +12,7 @@ namespace cb::vulkan
 
 [[nodiscard]] constexpr
 std::optional<std::uint32_t> select_graphics_queue_family(
-    std::span<vk::QueueFamilyProperties const> const families)
+    std::span<vk::QueueFamilyProperties const> const families) noexcept
 {
     for (std::size_t i = 0; i < families.size(); ++i)
     {

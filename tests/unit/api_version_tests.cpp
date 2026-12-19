@@ -14,6 +14,8 @@ class UnsupportedApiVersionTest : public ::testing::TestWithParam<std::uint32_t>
 namespace cb::vulkan
 {
 
+static_assert(noexcept(negotiate_api_version(vk::ApiVersion14, vk::ApiVersion14)));
+
 TEST(ApiVersion, PreferVulkan14)
 {
     auto const result =

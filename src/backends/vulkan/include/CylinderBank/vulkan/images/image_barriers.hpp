@@ -17,7 +17,7 @@ struct ImageAccessScope final
 vk::ImageMemoryBarrier2 make_image_barrier(vk::Image const image,
                                            vk::ImageSubresourceRange const &range,
                                            ImageAccessScope const &source,
-                                           ImageAccessScope const &destination)
+                                           ImageAccessScope const &destination) noexcept
 {
     return {
         .srcStageMask = source.stages,
@@ -33,7 +33,7 @@ vk::ImageMemoryBarrier2 make_image_barrier(vk::Image const image,
     };
 }
 
-void record_image_barrier(vk::CommandBuffer cmd, vk::ImageMemoryBarrier2 const& barrier);
+void record_image_barrier(vk::CommandBuffer cmd, vk::ImageMemoryBarrier2 const& barrier) noexcept;
 
 } // namespace cb::vulkan
 

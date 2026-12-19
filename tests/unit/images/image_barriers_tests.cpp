@@ -7,6 +7,9 @@
 namespace cb::vulkan
 {
 
+static_assert(noexcept(make_image_barrier(vk::Image { }, { }, { }, { })));
+static_assert(noexcept(record_image_barrier(vk::CommandBuffer { }, { })));
+
 TEST(ImageBarriersTests, TransitionsUndefinedToCopyDestination)
 {
     auto const image = mock_resource_handle<vk::Image>();

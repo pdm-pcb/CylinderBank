@@ -15,7 +15,7 @@ using DeviceFeatureChain =
 struct PhysicalDeviceFeatureConfig;
 
 [[nodiscard]]
-DeviceFeatureChain make_device_feature_chain(PhysicalDeviceFeatureConfig const &features);
+DeviceFeatureChain make_device_feature_chain(PhysicalDeviceFeatureConfig const &features) noexcept;
 
 } // namespace cb::vulkan
 

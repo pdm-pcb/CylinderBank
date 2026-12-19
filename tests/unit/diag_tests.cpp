@@ -2,12 +2,16 @@
 
 #include <gtest/gtest.h>
 #include <thread>
+#include <type_traits>
 #include <cstddef>
 #include <vector>
 #include <vulkan/vulkan.hpp>
 
 namespace cb::vulkan
 {
+
+static_assert(std::is_nothrow_default_constructible_v<DiagCollector>);
+static_assert(std::is_nothrow_destructible_v<DiagCollector>);
 
 TEST(DiagCollector, InitiallyEmpty)
 {

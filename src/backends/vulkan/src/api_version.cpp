@@ -9,7 +9,8 @@ namespace cb::vulkan
 {
 
 std::expected<std::uint32_t, ApiVersionError>
-negotiate_api_version(std::uint32_t const chosen_version, std::uint32_t const available_version)
+negotiate_api_version(std::uint32_t const chosen_version,
+                      std::uint32_t const available_version) noexcept
 {
     if (vk::apiVersionVariant(chosen_version) != 0U
         || vk::apiVersionVariant(available_version) != 0U)

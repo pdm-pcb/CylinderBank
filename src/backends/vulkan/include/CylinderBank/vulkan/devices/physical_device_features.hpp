@@ -43,7 +43,7 @@ std::expected<PhysicalDeviceFeatureConfig, PhysicalDeviceFeatureError>
 negotiate_physical_device_features(
     PhysicalDeviceFeatureConfig const &available,
     PhysicalDeviceRequestedFeatures const &requested
-);
+) noexcept;
 
 } // namespace cb::vulkan
 

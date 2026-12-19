@@ -6,6 +6,8 @@
 namespace cb::vulkan
 {
 
+static_assert(noexcept(make_device_feature_chain({ })));
+
 TEST(DeviceFeatureChainTests, DoesNotEnableUnrequestedFeatures)
 {
     auto const chain = make_device_feature_chain({});

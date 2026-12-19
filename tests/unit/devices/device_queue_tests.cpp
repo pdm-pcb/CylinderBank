@@ -7,6 +7,8 @@
 namespace cb::vulkan
 {
 
+static_assert(noexcept(select_graphics_queue_family({ })));
+
 TEST(DeviceQueueTests, RejectsEmptyQueueFamilies)
 {
     auto const result = select_graphics_queue_family({});

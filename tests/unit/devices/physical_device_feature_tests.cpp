@@ -5,6 +5,8 @@
 namespace cb::vulkan
 {
 
+static_assert(noexcept(negotiate_physical_device_features({ }, { })));
+
 PhysicalDeviceFeatureConfig constexpr all_available {
     .fill_mode_nonsolid = true,
     .sampler_anisotropy = true,

@@ -5,6 +5,8 @@
 namespace cb::vulkan
 {
 
+static_assert(noexcept(negotiate_validation(ValidationMode::Required, { })));
+
 TEST(ValidationPolicy, DisabledNeverEnablesValidation)
 {
     auto result = negotiate_validation(

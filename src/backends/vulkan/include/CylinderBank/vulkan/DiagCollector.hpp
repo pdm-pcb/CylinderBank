@@ -23,8 +23,8 @@ struct DiagMessage final
 class DiagCollector final
 {
 public:
-    DiagCollector() = default;
-    ~DiagCollector() = default;
+    DiagCollector() noexcept = default;
+    ~DiagCollector() noexcept = default;
 
     DiagCollector(DiagCollector const &) = delete;
     DiagCollector(DiagCollector &&) = delete;
