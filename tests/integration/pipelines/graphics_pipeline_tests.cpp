@@ -52,4 +52,105 @@ TEST_F(ValidatedVulkanDevice, CreatesGraphicsPipeline)
     EXPECT_TRUE(pipeline.handle());
 }
 
+TEST_F(ValidatedVulkanDevice, MoveConstructsGraphicsPipeline)
+{
+    auto const shader_dir = std::filesystem::path { CB_TEST_SHADER_DIR };
+    auto const vertex_code = load_spirv(shader_dir / "01triangle.vert.spv");
+    auto const fragment_code = load_spirv(shader_dir / "01triangle.frag.spv");
+
+    ShaderModule   const vertex   { *_logical_device, vertex_code };
+    ShaderModule   const fragment { *_logical_device, fragment_code };
+    PipelineLayout const layout   { *_logical_device };
+
+    GraphicsPipeline pipeline_a {
+        *_logical_device,
+        {
+            .layout = layout.handle(),
+            .vertex_shader = vertex.handle(),
+            .fragment_shader = fragment.handle(),
+            .color_format = vk::Format::eR8G8B8A8Unorm,
+        },
+    };
+
+    ASSERT_TRUE(pipeline_a.handle());
+    auto const handle_a = pipeline_a.handle();
+
+    GraphicsPipeline const pipeline_b { std::move(pipeline_a) };
+    ASSERT_TRUE(pipeline_b.handle());
+
+    EXPECT_EQ(pipeline_b.handle(), handle_a);
+    EXPECT_FALSE(pipeline_a.handle());
+}
+
+TEST_F(ValidatedVulkanDevice, MoveAssignsGraphicsPipeline)
+{
+    auto const shader_dir = std::filesystem::path { CB_TEST_SHADER_DIR };
+    auto const vertex_code = load_spirv(shader_dir / "01triangle.vert.spv");
+    auto const fragment_code = load_spirv(shader_dir / "01triangle.frag.spv");
+
+    ShaderModule   const vertex   { *_logical_device, vertex_code };
+    ShaderModule   const fragment { *_logical_device, fragment_code };
+    PipelineLayout const layout   { *_logical_device };
+
+    GraphicsPipeline pipeline_a {
+        *_logical_device,
+        {
+            .layout = layout.handle(),
+            .vertex_shader = vertex.handle(),
+            .fragment_shader = fragment.handle(),
+            .color_format = vk::Format::eR8G8B8A8Unorm,
+        },
+    };
+
+    ASSERT_TRUE(pipeline_a.handle());
+    auto const handle_a = pipeline_a.handle();
+
+    GraphicsPipeline pipeline_b {
+        *_logical_device,
+        {
+            .layout = layout.handle(),
+            .vertex_shader = vertex.handle(),
+            .fragment_shader = fragment.handle(),
+            .color_format = vk::Format::eR8G8B8A8Unorm,
+        },
+    };
+
+    ASSERT_TRUE(pipeline_b.handle());
+    ASSERT_NE(pipeline_a.handle(), pipeline_b.handle());
+
+    pipeline_b.operator=(std::move(pipeline_a));
+
+    EXPECT_EQ(pipeline_b.handle(), handle_a);
+    EXPECT_FALSE(pipeline_a.handle());
+}
+
+TEST_F(ValidatedVulkanDevice, SelfMoveAssignsGraphicsPipeline)
+{
+    auto const shader_dir = std::filesystem::path { CB_TEST_SHADER_DIR };
+    auto const vertex_code = load_spirv(shader_dir / "01triangle.vert.spv");
+    auto const fragment_code = load_spirv(shader_dir / "01triangle.frag.spv");
+
+    ShaderModule   const vertex   { *_logical_device, vertex_code };
+    ShaderModule   const fragment { *_logical_device, fragment_code };
+    PipelineLayout const layout   { *_logical_device };
+
+    GraphicsPipeline pipeline {
+        *_logical_device,
+        {
+            .layout = layout.handle(),
+            .vertex_shader = vertex.handle(),
+            .fragment_shader = fragment.handle(),
+            .color_format = vk::Format::eR8G8B8A8Unorm,
+        },
+    };
+
+    ASSERT_TRUE(pipeline.handle());
+
+    auto const original_handle = pipeline.handle();
+
+    pipeline.operator=(std::move(pipeline));
+
+    EXPECT_EQ(pipeline.handle(), original_handle);
+}
+
 } // namespace cb::vulkan

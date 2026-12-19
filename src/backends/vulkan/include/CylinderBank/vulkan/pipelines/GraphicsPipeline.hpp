@@ -26,10 +26,10 @@ class GraphicsPipeline final
     ~GraphicsPipeline() noexcept = default;
 
     GraphicsPipeline(GraphicsPipeline const &) = delete;
-    GraphicsPipeline(GraphicsPipeline &&) noexcept = default;
+    GraphicsPipeline(GraphicsPipeline &&rhs) noexcept = default;
 
-    GraphicsPipeline &operator=(GraphicsPipeline const &) = delete;
-    GraphicsPipeline &operator=(GraphicsPipeline &&) noexcept;
+    GraphicsPipeline & operator=(GraphicsPipeline const &) = delete;
+    GraphicsPipeline & operator=(GraphicsPipeline &&rhs) noexcept;
 
     [[nodiscard]] auto handle() const noexcept
     {

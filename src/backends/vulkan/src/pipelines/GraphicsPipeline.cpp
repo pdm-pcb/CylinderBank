@@ -11,6 +11,7 @@
 namespace cb::vulkan
 {
 
+// =================================================================================================
 GraphicsPipeline::GraphicsPipeline(LogicalDevice const &device, Config const &config)
 {
     if(!config.layout)
@@ -120,6 +121,18 @@ GraphicsPipeline::GraphicsPipeline(LogicalDevice const &device, Config const &co
         nullptr,
         create_info,
     };
+}
+
+// =================================================================================================
+GraphicsPipeline & GraphicsPipeline::operator=(GraphicsPipeline &&rhs) noexcept
+{
+    if(this != &rhs)
+    {
+        _native.clear();
+        _native = std::exchange(rhs._native, nullptr);
+    }
+
+    return *this;
 }
 
 } // namespace cb::vulkan
