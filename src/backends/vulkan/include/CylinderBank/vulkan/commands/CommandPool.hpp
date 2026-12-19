@@ -15,8 +15,9 @@ class CommandPool final
 public:
     CommandPool(LogicalDevice const &device, std::uint32_t queue_family_index);
     CommandPool(LogicalDevice const &&, std::uint32_t queue_family_index) = delete;
+    CommandPool() = delete;
 
-    ~CommandPool() = default;
+    ~CommandPool() noexcept = default;
 
     CommandPool(CommandPool const &) = delete;
     CommandPool(CommandPool &&) = delete;

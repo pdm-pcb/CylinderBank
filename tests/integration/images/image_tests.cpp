@@ -47,7 +47,7 @@ TEST_F(ValidatedVulkanMemory, CreatesAndDestroysImage)
         },
     };
 
-    ASSERT_TRUE(image.native());
+    ASSERT_TRUE(image.handle());
 
     EXPECT_EQ(image.description().extent.width, 256U);
     EXPECT_EQ(image.description().extent.height, 256U);
@@ -79,13 +79,13 @@ TEST_F(ValidatedVulkanMemory, MoveConstructsImage)
         },
     };
 
-    ASSERT_TRUE(image_a.native());
-    auto const original_handle = image_a.native();
+    ASSERT_TRUE(image_a.handle());
+    auto const original_handle = image_a.handle();
 
     Image image_b { std::move(image_a) };
 
-    EXPECT_EQ(image_b.native(), original_handle);
-    EXPECT_FALSE(image_a.native());
+    EXPECT_EQ(image_b.handle(), original_handle);
+    EXPECT_FALSE(image_a.handle());
 }
 
 TEST_F(ValidatedVulkanMemory, MoveAssignsImage)
@@ -99,16 +99,16 @@ TEST_F(ValidatedVulkanMemory, MoveAssignsImage)
     Image image_a { *_allocator, desc };
     Image image_b { *_allocator, desc };
 
-    ASSERT_TRUE(image_a.native());
-    ASSERT_TRUE(image_b.native());
-    ASSERT_NE(image_a.native(), image_b.native());
+    ASSERT_TRUE(image_a.handle());
+    ASSERT_TRUE(image_b.handle());
+    ASSERT_NE(image_a.handle(), image_b.handle());
 
-    auto const original_handle = image_a.native();
+    auto const original_handle = image_a.handle();
 
     image_b = std::move(image_a);
 
-    EXPECT_EQ(image_b.native(), original_handle);
-    EXPECT_FALSE(image_a.native());
+    EXPECT_EQ(image_b.handle(), original_handle);
+    EXPECT_FALSE(image_a.handle());
 }
 
 TEST_F(ValidatedVulkanMemory, SupportsSelfMoveAssignment)
@@ -122,13 +122,13 @@ TEST_F(ValidatedVulkanMemory, SupportsSelfMoveAssignment)
         },
     };
 
-    ASSERT_TRUE(image_a.native());
+    ASSERT_TRUE(image_a.handle());
 
-    auto const original_handle = image_a.native();
+    auto const original_handle = image_a.handle();
 
     image_a.operator=(std::move(image_a));
 
-    EXPECT_EQ(image_a.native(), original_handle);
+    EXPECT_EQ(image_a.handle(), original_handle);
 }
 
 TEST_F(ValidatedVulkanMemory, PreservesDescriptionAfterMove)
@@ -142,7 +142,7 @@ TEST_F(ValidatedVulkanMemory, PreservesDescriptionAfterMove)
         },
     };
 
-    ASSERT_TRUE(image_a.native());
+    ASSERT_TRUE(image_a.handle());
     EXPECT_EQ(image_a.description().extent.width, 256U);
     EXPECT_EQ(image_a.description().usage, vk::ImageUsageFlagBits::eSampled);
 
@@ -155,12 +155,12 @@ TEST_F(ValidatedVulkanMemory, PreservesDescriptionAfterMove)
         },
     };
 
-    ASSERT_TRUE(image_b.native());
+    ASSERT_TRUE(image_b.handle());
 
     image_a = std::move(image_b);
 
-    EXPECT_TRUE(image_a.native());
-    EXPECT_FALSE(image_b.native());
+    EXPECT_TRUE(image_a.handle());
+    EXPECT_FALSE(image_b.handle());
     EXPECT_EQ(image_a.description().extent.width, 512U);
     EXPECT_EQ(image_a.description().usage, vk::ImageUsageFlagBits::eColorAttachment);
 }

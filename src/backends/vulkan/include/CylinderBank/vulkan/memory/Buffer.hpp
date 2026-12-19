@@ -25,6 +25,7 @@ public:
 
     Buffer(MemoryAllocator const &allocator, Config const &config);
     Buffer(MemoryAllocator const &&, Config const &) = delete;
+    Buffer() = delete;
 
     ~Buffer() noexcept;
 
@@ -44,7 +45,7 @@ public:
     void read_into(std::span<std::byte> destination,
                    vk::DeviceSize offset = 0U) const;
 
-    [[nodiscard]] auto native() const noexcept
+    [[nodiscard]] auto handle() const noexcept
     {
         return vk::Buffer(_native);
     }

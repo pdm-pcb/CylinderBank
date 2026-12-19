@@ -13,6 +13,7 @@ class MemoryAllocator final
 public:
     explicit MemoryAllocator(LogicalDevice const &device);
     explicit MemoryAllocator(LogicalDevice const &&) = delete;
+    MemoryAllocator() = delete;
 
     ~MemoryAllocator() noexcept;
 
@@ -22,7 +23,7 @@ public:
     MemoryAllocator & operator=(MemoryAllocator const &) = delete;
     MemoryAllocator & operator=(MemoryAllocator &&) = delete;
 
-    [[nodiscard]] ::VmaAllocator native() const noexcept
+    [[nodiscard]] ::VmaAllocator handle() const noexcept
     {
         return _native;
     }

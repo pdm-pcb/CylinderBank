@@ -52,7 +52,7 @@ TEST_F(ValidatedVulkanDevice, CreatesBuffer)
         },
     };
 
-    ASSERT_TRUE(static_cast<bool>(buffer.native()));
+    ASSERT_TRUE(static_cast<bool>(buffer.handle()));
     EXPECT_EQ(buffer.size(), 1024U);
 }
 
@@ -104,13 +104,13 @@ TEST_F(ValidatedVulkanMemory, CreatesIndependentBuffers)
     };
 
 
-    ASSERT_TRUE(static_cast<bool>(buffer_a.native()));
-    ASSERT_TRUE(static_cast<bool>(buffer_b.native()));
+    ASSERT_TRUE(static_cast<bool>(buffer_a.handle()));
+    ASSERT_TRUE(static_cast<bool>(buffer_b.handle()));
 
     EXPECT_EQ(buffer_a.size(), 4096U);
     EXPECT_EQ(buffer_b.size(), 8192U);
 
-    EXPECT_NE(buffer_a.native(), buffer_b.native());
+    EXPECT_NE(buffer_a.handle(), buffer_b.handle());
 }
 
 TEST_F(ValidatedVulkanMemory, AllocatesUploadBuffer)
@@ -124,7 +124,7 @@ TEST_F(ValidatedVulkanMemory, AllocatesUploadBuffer)
         },
     };
 
-    ASSERT_TRUE(static_cast<bool>(buffer.native()));
+    ASSERT_TRUE(static_cast<bool>(buffer.handle()));
     EXPECT_EQ(buffer.size(), 16384U);
 }
 
@@ -139,14 +139,14 @@ TEST_F(ValidatedVulkanMemory, AllocatesReadbackBuffer)
         },
     };
 
-    ASSERT_TRUE(static_cast<bool>(buffer.native()));
+    ASSERT_TRUE(static_cast<bool>(buffer.handle()));
     EXPECT_EQ(buffer.size(), 32768U);
 }
 
 TEST_F(ValidatedVulkanMemory, ReleasesBufferAllocation)
 {
     ::VmaTotalStatistics stats { };
-    ::vmaCalculateStatistics(_allocator->native(), &stats);
+    ::vmaCalculateStatistics(_allocator->handle(), &stats);
     EXPECT_EQ(stats.total.statistics.allocationBytes, 0U);
 
     {
@@ -158,14 +158,14 @@ TEST_F(ValidatedVulkanMemory, ReleasesBufferAllocation)
             },
         };
 
-        ASSERT_TRUE(static_cast<bool>(buffer.native()));
+        ASSERT_TRUE(static_cast<bool>(buffer.handle()));
         EXPECT_EQ(buffer.size(), 128U);
 
-        ::vmaCalculateStatistics(_allocator->native(), &stats);
+        ::vmaCalculateStatistics(_allocator->handle(), &stats);
         EXPECT_EQ(stats.total.statistics.allocationBytes, 128U);
     }
 
-    ::vmaCalculateStatistics(_allocator->native(), &stats);
+    ::vmaCalculateStatistics(_allocator->handle(), &stats);
     EXPECT_EQ(stats.total.statistics.allocationBytes, 0U);
 }
 
@@ -180,7 +180,7 @@ TEST_F(ValidatedVulkanMemory, DevicePreferredBufferRejectsHostWrite)
         },
     };
 
-    ASSERT_TRUE(static_cast<bool>(buffer.native()));
+    ASSERT_TRUE(static_cast<bool>(buffer.handle()));
 
     std::array<std::byte, 3> data {
         std::byte{0x01},
@@ -205,7 +205,7 @@ TEST_F(ValidatedVulkanMemory, DevicePreferredBufferRejectsHostRead)
         },
     };
 
-    ASSERT_TRUE(static_cast<bool>(buffer.native()));
+    ASSERT_TRUE(static_cast<bool>(buffer.handle()));
 
     std::array<std::byte, 3> data {
         std::byte{0x01},
@@ -230,7 +230,7 @@ TEST_F(ValidatedVulkanMemory, UploadBufferRejectsHostRead)
         },
     };
 
-    ASSERT_TRUE(static_cast<bool>(buffer.native()));
+    ASSERT_TRUE(static_cast<bool>(buffer.handle()));
 
     std::array<std::byte, 3> data {
         std::byte{0x01},
@@ -255,7 +255,7 @@ TEST_F(ValidatedVulkanMemory, ReadbackBufferRejectsHostWrite)
         },
     };
 
-    ASSERT_TRUE(static_cast<bool>(buffer.native()));
+    ASSERT_TRUE(static_cast<bool>(buffer.handle()));
 
     std::array<std::byte, 3> data {
         std::byte{0x01},
@@ -280,7 +280,7 @@ TEST_F(ValidatedVulkanMemory, AcceptsEmptyUploadWrite)
         },
     };
 
-    ASSERT_TRUE(static_cast<bool>(buffer.native()));
+    ASSERT_TRUE(static_cast<bool>(buffer.handle()));
 
     std::array<std::byte, 0> data { };
 
@@ -298,7 +298,7 @@ TEST_F(ValidatedVulkanMemory, AcceptsEmptyReadbackRead)
         },
     };
 
-    ASSERT_TRUE(static_cast<bool>(buffer.native()));
+    ASSERT_TRUE(static_cast<bool>(buffer.handle()));
 
     std::array<std::byte, 0> data { };
 

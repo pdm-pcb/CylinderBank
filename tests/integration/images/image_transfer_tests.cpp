@@ -49,7 +49,7 @@ TEST_F(ValidatedVulkanMemory, ClearsImageAndReadsBack)
     record_and_wait([&](vk::CommandBuffer const cmd)
         {
             auto const pre_clear = make_image_barrier(
-                image.native(),
+                image.handle(),
                 range,
                 {
                     .layout = vk::ImageLayout::eUndefined,
@@ -70,14 +70,14 @@ TEST_F(ValidatedVulkanMemory, ClearsImageAndReadsBack)
             };
 
             cmd.clearColorImage(
-                image.native(),
+                image.handle(),
                 vk::ImageLayout::eTransferDstOptimal,
                 clear_color,
                 range
             );
 
             auto const pre_readback = make_image_barrier(
-                image.native(),
+                image.handle(),
                 range,
                 {
                     .layout = vk::ImageLayout::eTransferDstOptimal,
@@ -108,9 +108,9 @@ TEST_F(ValidatedVulkanMemory, ClearsImageAndReadsBack)
             };
 
             vk::CopyImageToBufferInfo2 const readback_copy_info {
-                .srcImage = image.native(),
+                .srcImage = image.handle(),
                 .srcImageLayout = vk::ImageLayout::eTransferSrcOptimal,
-                .dstBuffer = readback.native(),
+                .dstBuffer = readback.handle(),
                 .regionCount = 1U,
                 .pRegions = &readback_copy_region,
             };
@@ -127,7 +127,7 @@ TEST_F(ValidatedVulkanMemory, ClearsImageAndReadsBack)
                 .srcQueueFamilyIndex = vk::QueueFamilyIgnored,
                 .dstQueueFamilyIndex = vk::QueueFamilyIgnored,
 
-                .buffer = readback.native(),
+                .buffer = readback.handle(),
                 .offset = 0U,
                 .size = readback.size(),
             };
@@ -208,7 +208,7 @@ TEST_F(ValidatedVulkanMemory, UploadsViaImage)
     {
         // 1. Transition the image for upload
         auto const pre_upload = make_image_barrier(
-            image.native(),
+            image.handle(),
             range,
             {
                 .layout = vk::ImageLayout::eUndefined,
@@ -240,8 +240,8 @@ TEST_F(ValidatedVulkanMemory, UploadsViaImage)
         };
 
         vk::CopyBufferToImageInfo2 const upload_copy_info {
-            .srcBuffer = upload.native(),
-            .dstImage = image.native(),
+            .srcBuffer = upload.handle(),
+            .dstImage = image.handle(),
             .dstImageLayout = vk::ImageLayout::eTransferDstOptimal,
             .regionCount = 1U,
             .pRegions = &copy_region,
@@ -252,7 +252,7 @@ TEST_F(ValidatedVulkanMemory, UploadsViaImage)
 
         // 4. Transition the image for readback.
         auto const pre_readback = make_image_barrier(
-            image.native(),
+            image.handle(),
             range,
             {
                 .layout = vk::ImageLayout::eTransferDstOptimal,
@@ -270,9 +270,9 @@ TEST_F(ValidatedVulkanMemory, UploadsViaImage)
 
         // 5. Copy the image into the readback buffer
         vk::CopyImageToBufferInfo2 const readback_copy_info {
-            .srcImage = image.native(),
+            .srcImage = image.handle(),
             .srcImageLayout = vk::ImageLayout::eTransferSrcOptimal,
-            .dstBuffer = readback.native(),
+            .dstBuffer = readback.handle(),
             .regionCount = 1U,
             .pRegions = &copy_region,
         };
@@ -290,7 +290,7 @@ TEST_F(ValidatedVulkanMemory, UploadsViaImage)
             .srcQueueFamilyIndex = vk::QueueFamilyIgnored,
             .dstQueueFamilyIndex = vk::QueueFamilyIgnored,
 
-            .buffer = readback.native(),
+            .buffer = readback.handle(),
             .offset = 0U,
             .size = readback.size(),
         };
@@ -359,7 +359,7 @@ TEST_F(ValidatedVulkanMemory, CopiesIntoImageSubregion)
     {
         // 1. Clear the image
         auto const pre_clear = make_image_barrier(
-            image.native(),
+            image.handle(),
             full_range,
             {
                 .layout = vk::ImageLayout::eUndefined,
@@ -380,7 +380,7 @@ TEST_F(ValidatedVulkanMemory, CopiesIntoImageSubregion)
         };
 
         cmd.clearColorImage(
-            image.native(),
+            image.handle(),
             vk::ImageLayout::eTransferDstOptimal,
             clear_color,
             full_range
@@ -388,7 +388,7 @@ TEST_F(ValidatedVulkanMemory, CopiesIntoImageSubregion)
 
         // 2. Synchronize the clear and subsequent upload
         auto const pre_upload = make_image_barrier(
-            image.native(),
+            image.handle(),
             full_range,
             {
                 .layout = vk::ImageLayout::eTransferDstOptimal,
@@ -420,8 +420,8 @@ TEST_F(ValidatedVulkanMemory, CopiesIntoImageSubregion)
         };
 
         vk::CopyBufferToImageInfo2 const upload_copy_info {
-            .srcBuffer = upload.native(),
-            .dstImage = image.native(),
+            .srcBuffer = upload.handle(),
+            .dstImage = image.handle(),
             .dstImageLayout = vk::ImageLayout::eTransferDstOptimal,
             .regionCount = 1U,
             .pRegions = &upload_region,
@@ -432,7 +432,7 @@ TEST_F(ValidatedVulkanMemory, CopiesIntoImageSubregion)
 
         // 5. Transition the image for readback.
         auto const pre_readback = make_image_barrier(
-            image.native(),
+            image.handle(),
             full_range,
             {
                 .layout = vk::ImageLayout::eTransferDstOptimal,
@@ -465,9 +465,9 @@ TEST_F(ValidatedVulkanMemory, CopiesIntoImageSubregion)
         };
 
         vk::CopyImageToBufferInfo2 const readback_copy_info {
-            .srcImage = image.native(),
+            .srcImage = image.handle(),
             .srcImageLayout = vk::ImageLayout::eTransferSrcOptimal,
-            .dstBuffer = readback.native(),
+            .dstBuffer = readback.handle(),
             .regionCount = 1U,
             .pRegions = &readback_region,
         };
@@ -485,7 +485,7 @@ TEST_F(ValidatedVulkanMemory, CopiesIntoImageSubregion)
             .srcQueueFamilyIndex = vk::QueueFamilyIgnored,
             .dstQueueFamilyIndex = vk::QueueFamilyIgnored,
 
-            .buffer = readback.native(),
+            .buffer = readback.handle(),
             .offset = 0U,
             .size = readback.size(),
         };
@@ -552,7 +552,7 @@ TEST_F(ValidatedVulkanMemory, UploadsImageWithPaddedRows)
     {
         // 1. Clear the image
         auto const pre_clear = make_image_barrier(
-            image.native(),
+            image.handle(),
             full_range,
             {
                 .layout = vk::ImageLayout::eUndefined,
@@ -573,7 +573,7 @@ TEST_F(ValidatedVulkanMemory, UploadsImageWithPaddedRows)
         };
 
         cmd.clearColorImage(
-            image.native(),
+            image.handle(),
             vk::ImageLayout::eTransferDstOptimal,
             clear_color,
             full_range
@@ -581,7 +581,7 @@ TEST_F(ValidatedVulkanMemory, UploadsImageWithPaddedRows)
 
         // 2. Synchronize the clear and subsequent upload
         auto const pre_upload = make_image_barrier(
-            image.native(),
+            image.handle(),
             full_range,
             {
                 .layout = vk::ImageLayout::eTransferDstOptimal,
@@ -613,8 +613,8 @@ TEST_F(ValidatedVulkanMemory, UploadsImageWithPaddedRows)
         };
 
         vk::CopyBufferToImageInfo2 const upload_copy_info {
-            .srcBuffer = upload.native(),
-            .dstImage = image.native(),
+            .srcBuffer = upload.handle(),
+            .dstImage = image.handle(),
             .dstImageLayout = vk::ImageLayout::eTransferDstOptimal,
             .regionCount = 1U,
             .pRegions = &upload_region,
@@ -625,7 +625,7 @@ TEST_F(ValidatedVulkanMemory, UploadsImageWithPaddedRows)
 
         // 5. Transition the image for readback.
         auto const pre_readback = make_image_barrier(
-            image.native(),
+            image.handle(),
             full_range,
             {
                 .layout = vk::ImageLayout::eTransferDstOptimal,
@@ -647,9 +647,9 @@ TEST_F(ValidatedVulkanMemory, UploadsImageWithPaddedRows)
         readback_region.bufferRowLength = 0U;
 
         vk::CopyImageToBufferInfo2 const readback_copy_info {
-            .srcImage = image.native(),
+            .srcImage = image.handle(),
             .srcImageLayout = vk::ImageLayout::eTransferSrcOptimal,
-            .dstBuffer = readback.native(),
+            .dstBuffer = readback.handle(),
             .regionCount = 1U,
             .pRegions = &readback_region,
         };
@@ -667,7 +667,7 @@ TEST_F(ValidatedVulkanMemory, UploadsImageWithPaddedRows)
             .srcQueueFamilyIndex = vk::QueueFamilyIgnored,
             .dstQueueFamilyIndex = vk::QueueFamilyIgnored,
 
-            .buffer = readback.native(),
+            .buffer = readback.handle(),
             .offset = 0U,
             .size = readback.size(),
         };
@@ -726,7 +726,7 @@ TEST_F(ValidatedVulkanMemory, AccessesMipLevelsIndependently)
     {
         // Transition mip0 for clearing, clear, and transition for readback
         auto const pre_mip0_clear = make_image_barrier(
-            image.native(),
+            image.handle(),
             range_mip0,
             {
                 .layout = vk::ImageLayout::eUndefined,
@@ -747,14 +747,14 @@ TEST_F(ValidatedVulkanMemory, AccessesMipLevelsIndependently)
         };
 
         cmd.clearColorImage(
-            image.native(),
+            image.handle(),
             vk::ImageLayout::eTransferDstOptimal,
             clear_color,
             range_mip0
         );
 
         auto const pre_mip0_readback = make_image_barrier(
-            image.native(),
+            image.handle(),
             range_mip0,
             {
                 .layout = vk::ImageLayout::eTransferDstOptimal,
@@ -772,7 +772,7 @@ TEST_F(ValidatedVulkanMemory, AccessesMipLevelsIndependently)
 
         // Transition mip1 for clearing, clear, and transition for readback
         auto const pre_mip1_clear = make_image_barrier(
-            image.native(),
+            image.handle(),
             range_mip1,
             {
                 .layout = vk::ImageLayout::eUndefined,
@@ -791,14 +791,14 @@ TEST_F(ValidatedVulkanMemory, AccessesMipLevelsIndependently)
         clear_color = std::array<float, 4U> { { 0.0f, 1.0f, 0.0f, 1.0f } };
 
         cmd.clearColorImage(
-            image.native(),
+            image.handle(),
             vk::ImageLayout::eTransferDstOptimal,
             clear_color,
             range_mip1
         );
 
         auto const pre_mip1_readback = make_image_barrier(
-            image.native(),
+            image.handle(),
             range_mip1,
             {
                 .layout = vk::ImageLayout::eTransferDstOptimal,
@@ -835,9 +835,9 @@ TEST_F(ValidatedVulkanMemory, AccessesMipLevelsIndependently)
         std::array copy_regions { region_mip0, region_mip1 };
 
         vk::CopyImageToBufferInfo2 const readback_copy_info {
-            .srcImage = image.native(),
+            .srcImage = image.handle(),
             .srcImageLayout = vk::ImageLayout::eTransferSrcOptimal,
-            .dstBuffer = readback.native(),
+            .dstBuffer = readback.handle(),
             .regionCount = static_cast<std::uint32_t>(copy_regions.size()),
             .pRegions = copy_regions.data(),
         };
@@ -854,7 +854,7 @@ TEST_F(ValidatedVulkanMemory, AccessesMipLevelsIndependently)
             .srcQueueFamilyIndex = vk::QueueFamilyIgnored,
             .dstQueueFamilyIndex = vk::QueueFamilyIgnored,
 
-            .buffer = readback.native(),
+            .buffer = readback.handle(),
             .offset = 0U,
             .size = readback.size(),
         };

@@ -44,7 +44,7 @@ Buffer::Buffer(MemoryAllocator const &allocator, Config const &config) :
     auto const allocation_info = make_allocation_info(_access);
 
     auto const result = ::vmaCreateBuffer(
-        _allocator->native(),
+        _allocator->handle(),
         &buffer_info,
         &allocation_info,
         &_native,
@@ -111,7 +111,7 @@ void Buffer::write_from(std::span<std::byte const> source, vk::DeviceSize offset
     validate_buffer_range(_size, offset, source.size());
 
     auto const result = ::vmaCopyMemoryToAllocation(
-        _allocator->native(),
+        _allocator->handle(),
         source.data(),
         _allocation,
         offset,
@@ -143,7 +143,7 @@ void Buffer::read_into(std::span<std::byte> destination, vk::DeviceSize offset) 
     validate_buffer_range(_size, offset, destination.size());
 
     auto const result = ::vmaCopyAllocationToMemory(
-        _allocator->native(),
+        _allocator->handle(),
         _allocation,
         offset,
         destination.data(),
@@ -164,7 +164,7 @@ void Buffer::_release() noexcept
 {
     if (_native)
     {
-        ::vmaDestroyBuffer(_allocator->native(), _native, _allocation);
+        ::vmaDestroyBuffer(_allocator->handle(), _native, _allocation);
     }
 
     _native     = VK_NULL_HANDLE;

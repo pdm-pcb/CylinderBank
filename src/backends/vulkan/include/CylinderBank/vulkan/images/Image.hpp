@@ -15,6 +15,8 @@ class Image final
 {
 public:
     Image(MemoryAllocator const &allocator, ImageDesc const &desc);
+    Image(MemoryAllocator const &&, ImageDesc const &) = delete;
+    Image() = delete;
 
     // Caller must ensure all pending GPU operations that reference this image
     // are complete before allowing the image to be destroyed
@@ -24,14 +26,13 @@ public:
     Image(Image &&rhs) noexcept;
 
     Image & operator=(Image const &) = delete;
-    Image(MemoryAllocator const &&, ImageDesc const &) = delete;
 
     // As above, this move operator will destroy an existing image if it has
     // one, so all pending GPU operations that reference it must be allowed
     // to complete before moving something else in
     Image & operator=(Image &&rhs) noexcept;
 
-    [[nodiscard]] auto native() const noexcept
+    [[nodiscard]] auto handle() const noexcept
     {
         return _native;
     }

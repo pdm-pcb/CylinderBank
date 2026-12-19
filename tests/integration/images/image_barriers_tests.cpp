@@ -27,7 +27,7 @@ TEST_F(ValidatedVulkanMemory, TransitionsImageLayout)
     record_and_wait([&](vk::CommandBuffer const cmd)
     {
         auto const barrier = make_image_barrier(
-            image.native(),
+            image.handle(),
             range,
             {
                 .layout = vk::ImageLayout::eUndefined,

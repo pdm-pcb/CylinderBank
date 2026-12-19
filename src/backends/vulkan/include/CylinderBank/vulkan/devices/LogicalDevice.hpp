@@ -14,10 +14,10 @@ class LogicalDevice final
 {
 public:
     explicit LogicalDevice(PhysicalDevice const &physical_device);
-
     explicit LogicalDevice(PhysicalDevice const &&) = delete;
+    LogicalDevice() = delete;
 
-    ~LogicalDevice() = default;
+    ~LogicalDevice() noexcept = default;
 
     LogicalDevice(LogicalDevice const &) = delete;
     LogicalDevice(LogicalDevice &&) = delete;

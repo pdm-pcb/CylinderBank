@@ -79,7 +79,7 @@ TEST_F(ValidatedVulkanMemory, CreatesImageView)
         range,
     };
 
-    EXPECT_TRUE(view.native());
+    EXPECT_TRUE(view.handle());
 }
 
 TEST_F(ValidatedVulkanMemory, CreatesIndependentImageViews)
@@ -109,8 +109,8 @@ TEST_F(ValidatedVulkanMemory, CreatesIndependentImageViews)
         range,
     };
 
-    ASSERT_TRUE(view_a.native());
-    ASSERT_TRUE(view_b.native());
+    ASSERT_TRUE(view_a.handle());
+    ASSERT_TRUE(view_b.handle());
 }
 
 TEST_F(ValidatedVulkanMemory, MoveConstructsImageView)
@@ -134,14 +134,14 @@ TEST_F(ValidatedVulkanMemory, MoveConstructsImageView)
         range,
     };
 
-    auto const original_handle = view_a.native();
+    auto const original_handle = view_a.handle();
     ASSERT_TRUE(original_handle);
 
     ImageView const view_b { std::move(view_a) };
 
-    EXPECT_FALSE(view_a.native());
+    EXPECT_FALSE(view_a.handle());
 
-    EXPECT_EQ(view_b.native(), original_handle);
+    EXPECT_EQ(view_b.handle(), original_handle);
 }
 
 TEST_F(ValidatedVulkanMemory, MoveAssignsImageView)
@@ -171,15 +171,15 @@ TEST_F(ValidatedVulkanMemory, MoveAssignsImageView)
         range,
     };
 
-    ASSERT_TRUE(view_a.native());
-    ASSERT_TRUE(view_b.native());
+    ASSERT_TRUE(view_a.handle());
+    ASSERT_TRUE(view_b.handle());
 
-    auto const original_handle = view_a.native();
+    auto const original_handle = view_a.handle();
 
     view_b = std::move(view_a);
 
-    EXPECT_FALSE(view_a.native());
-    EXPECT_EQ(view_b.native(), original_handle);
+    EXPECT_FALSE(view_a.handle());
+    EXPECT_EQ(view_b.handle(), original_handle);
 }
 
 TEST_F(ValidatedVulkanMemory, SelfMoveAssignsImageView)
@@ -203,12 +203,12 @@ TEST_F(ValidatedVulkanMemory, SelfMoveAssignsImageView)
         range,
     };
 
-    ASSERT_TRUE(view.native());
+    ASSERT_TRUE(view.handle());
 
-    auto const original_handle = view.native();
+    auto const original_handle = view.handle();
     view.operator=(std::move(view));
 
-    EXPECT_EQ(view.native(), original_handle);
+    EXPECT_EQ(view.handle(), original_handle);
 }
 
 TEST_F(ValidatedVulkanMemory, CreatesSingleMipLevelView)
@@ -237,7 +237,7 @@ TEST_F(ValidatedVulkanMemory, CreatesSingleMipLevelView)
         range,
     };
 
-    EXPECT_TRUE(view.native());
+    EXPECT_TRUE(view.handle());
 }
 
 TEST_F(ValidatedVulkanMemory, CreatesViewsOfDifferentMipLevels)
@@ -266,7 +266,7 @@ TEST_F(ValidatedVulkanMemory, CreatesViewsOfDifferentMipLevels)
         range_a,
     };
 
-    ASSERT_TRUE(view_a.native());
+    ASSERT_TRUE(view_a.handle());
 
     vk::ImageSubresourceRange const range_b {
         .aspectMask = vk::ImageAspectFlagBits::eColor,
@@ -282,7 +282,7 @@ TEST_F(ValidatedVulkanMemory, CreatesViewsOfDifferentMipLevels)
         range_b,
     };
 
-    ASSERT_TRUE(view_b.native());
+    ASSERT_TRUE(view_b.handle());
 }
 
 TEST_F(ValidatedVulkanMemory, CreatesMultipleArrayLayerView)
@@ -311,7 +311,7 @@ TEST_F(ValidatedVulkanMemory, CreatesMultipleArrayLayerView)
         range,
     };
 
-    ASSERT_TRUE(view.native());
+    ASSERT_TRUE(view.handle());
 }
 
 TEST_F(ValidatedVulkanMemory, RejectsInvalidSubresourceRange)

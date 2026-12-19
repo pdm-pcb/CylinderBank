@@ -75,8 +75,8 @@ TEST_F(ValidatedVulkanMemory, CopiesBufferContents)
     };
 
     vk::CopyBufferInfo2 const copy_info {
-        .srcBuffer = source.native(),
-        .dstBuffer = destination.native(),
+        .srcBuffer = source.handle(),
+        .dstBuffer = destination.handle(),
         .regionCount = 1U,
         .pRegions = &region,
     };
@@ -93,7 +93,7 @@ TEST_F(ValidatedVulkanMemory, CopiesBufferContents)
         .srcQueueFamilyIndex = vk::QueueFamilyIgnored,
         .dstQueueFamilyIndex = vk::QueueFamilyIgnored,
 
-        .buffer = destination.native(),
+        .buffer = destination.handle(),
         .offset = 0U,
         .size = dst_size,
     };
@@ -177,8 +177,8 @@ TEST_F(ValidatedVulkanMemory, CopiesPartialBufferContents)
     };
 
     vk::CopyBufferInfo2 const copy_info {
-        .srcBuffer = source.native(),
-        .dstBuffer = destination.native(),
+        .srcBuffer = source.handle(),
+        .dstBuffer = destination.handle(),
         .regionCount = 1U,
         .pRegions = &region,
     };
@@ -195,7 +195,7 @@ TEST_F(ValidatedVulkanMemory, CopiesPartialBufferContents)
         .srcQueueFamilyIndex = vk::QueueFamilyIgnored,
         .dstQueueFamilyIndex = vk::QueueFamilyIgnored,
 
-        .buffer = destination.native(),
+        .buffer = destination.handle(),
         .offset = 0U,
         .size = dst_size,
     };
@@ -279,8 +279,8 @@ TEST_F(ValidatedVulkanMemory, CopiesFromNonzeroSourceOffset)
     };
 
     vk::CopyBufferInfo2 const copy_info {
-        .srcBuffer = source.native(),
-        .dstBuffer = destination.native(),
+        .srcBuffer = source.handle(),
+        .dstBuffer = destination.handle(),
         .regionCount = 1U,
         .pRegions = &region,
     };
@@ -297,7 +297,7 @@ TEST_F(ValidatedVulkanMemory, CopiesFromNonzeroSourceOffset)
         .srcQueueFamilyIndex = vk::QueueFamilyIgnored,
         .dstQueueFamilyIndex = vk::QueueFamilyIgnored,
 
-        .buffer = destination.native(),
+        .buffer = destination.handle(),
         .offset = 0U,
         .size = dst_size,
     };
@@ -385,8 +385,8 @@ TEST_F(ValidatedVulkanMemory, WritesUploadBufferAtOffset)
     };
 
     vk::CopyBufferInfo2 const copy_info {
-        .srcBuffer = source.native(),
-        .dstBuffer = destination.native(),
+        .srcBuffer = source.handle(),
+        .dstBuffer = destination.handle(),
         .regionCount = 1U,
         .pRegions = &region,
     };
@@ -403,7 +403,7 @@ TEST_F(ValidatedVulkanMemory, WritesUploadBufferAtOffset)
         .srcQueueFamilyIndex = vk::QueueFamilyIgnored,
         .dstQueueFamilyIndex = vk::QueueFamilyIgnored,
 
-        .buffer = destination.native(),
+        .buffer = destination.handle(),
         .offset = 0U,
         .size = buffer_size,
     };
@@ -486,8 +486,8 @@ TEST_F(ValidatedVulkanMemory, ReadsReadbackBufferAtOffset)
     };
 
     vk::CopyBufferInfo2 const copy_info {
-        .srcBuffer = source.native(),
-        .dstBuffer = destination.native(),
+        .srcBuffer = source.handle(),
+        .dstBuffer = destination.handle(),
         .regionCount = 1U,
         .pRegions = &region,
     };
@@ -504,7 +504,7 @@ TEST_F(ValidatedVulkanMemory, ReadsReadbackBufferAtOffset)
         .srcQueueFamilyIndex = vk::QueueFamilyIgnored,
         .dstQueueFamilyIndex = vk::QueueFamilyIgnored,
 
-        .buffer = destination.native(),
+        .buffer = destination.handle(),
         .offset = 0U,
         .size = buffer_size,
     };
@@ -584,8 +584,8 @@ TEST_F(ValidatedVulkanMemory, CopiesLargerBufferContents)
     };
 
     vk::CopyBufferInfo2 const copy_info {
-        .srcBuffer = source.native(),
-        .dstBuffer = destination.native(),
+        .srcBuffer = source.handle(),
+        .dstBuffer = destination.handle(),
         .regionCount = 1U,
         .pRegions = &region,
     };
@@ -602,7 +602,7 @@ TEST_F(ValidatedVulkanMemory, CopiesLargerBufferContents)
         .srcQueueFamilyIndex = vk::QueueFamilyIgnored,
         .dstQueueFamilyIndex = vk::QueueFamilyIgnored,
 
-        .buffer = destination.native(),
+        .buffer = destination.handle(),
         .offset = 0U,
         .size = dst_size,
     };
@@ -690,8 +690,8 @@ TEST_F(ValidatedVulkanMemory, CopiesThroughDevicePreferredBuffer)
     };
 
     vk::CopyBufferInfo2 const staging_copy_info {
-        .srcBuffer = source.native(),
-        .dstBuffer = intermediate.native(),
+        .srcBuffer = source.handle(),
+        .dstBuffer = intermediate.handle(),
         .regionCount = 1U,
         .pRegions = &region,
     };
@@ -708,7 +708,7 @@ TEST_F(ValidatedVulkanMemory, CopiesThroughDevicePreferredBuffer)
         .srcQueueFamilyIndex = vk::QueueFamilyIgnored,
         .dstQueueFamilyIndex = vk::QueueFamilyIgnored,
 
-        .buffer = intermediate.native(),
+        .buffer = intermediate.handle(),
         .offset = 0U,
         .size = buffer_size,
     };
@@ -721,8 +721,8 @@ TEST_F(ValidatedVulkanMemory, CopiesThroughDevicePreferredBuffer)
     cmd_buffer.pipelineBarrier2(staging_dependency_info);
 
     vk::CopyBufferInfo2 const dst_copy_info {
-        .srcBuffer = intermediate.native(),
-        .dstBuffer = destination.native(),
+        .srcBuffer = intermediate.handle(),
+        .dstBuffer = destination.handle(),
         .regionCount = 1U,
         .pRegions = &region,
     };
@@ -739,7 +739,7 @@ TEST_F(ValidatedVulkanMemory, CopiesThroughDevicePreferredBuffer)
         .srcQueueFamilyIndex = vk::QueueFamilyIgnored,
         .dstQueueFamilyIndex = vk::QueueFamilyIgnored,
 
-        .buffer = destination.native(),
+        .buffer = destination.handle(),
         .offset = 0U,
         .size = buffer_size,
     };

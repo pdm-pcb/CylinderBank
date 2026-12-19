@@ -24,16 +24,16 @@ static_assert(!std::is_move_assignable_v   <MemoryAllocator>);
 TEST_F(ValidatedVulkanDevice, CreatesAllocator)
 {
     MemoryAllocator const allocator { *_logical_device };
-    EXPECT_NE(allocator.native(), nullptr);
+    EXPECT_NE(allocator.handle(), nullptr);
 }
 
 TEST_F(ValidatedVulkanDevice, AllocatorUsesExpectedVulkanHandles)
 {
     MemoryAllocator const allocator { *_logical_device };
-    ASSERT_NE(allocator.native(), nullptr);
+    ASSERT_NE(allocator.handle(), nullptr);
 
     ::VmaAllocatorInfo info { };
-    ::vmaGetAllocatorInfo(allocator.native(), &info);
+    ::vmaGetAllocatorInfo(allocator.handle(), &info);
 
     EXPECT_EQ(info.instance,       *_instance->native());
     EXPECT_EQ(info.physicalDevice, *_physical_device->native());

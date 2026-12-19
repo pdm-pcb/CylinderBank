@@ -15,18 +15,15 @@ public:
     ImageView(LogicalDevice const &device,
               Image const &image,
               vk::ImageSubresourceRange const &range);
-
-    ImageView() = delete;
-
-    ~ImageView() noexcept = default;
-
     ImageView(LogicalDevice const &&,
               Image const &,
               vk::ImageSubresourceRange const &) = delete;
-
     ImageView(LogicalDevice const &,
               Image const &&,
               vk::ImageSubresourceRange const &) = delete;
+    ImageView() = delete;
+
+    ~ImageView() noexcept = default;
 
     ImageView(ImageView const &) = delete;
     ImageView(ImageView &&) noexcept = default;
@@ -34,7 +31,7 @@ public:
     ImageView & operator=(ImageView const &) = delete;
     ImageView & operator=(ImageView &&) noexcept ;
 
-    [[nodiscard]] auto native() const noexcept
+    [[nodiscard]] auto handle() const noexcept
     {
         return *_native;
     }

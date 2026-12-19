@@ -22,7 +22,7 @@ Image::Image(MemoryAllocator const &allocator, ImageDesc const &desc) :
     auto const alloc_create_info = make_allocation_info(MemoryAccess::DevicePreferred);
 
     auto const result = ::vmaCreateImage(
-        _allocator->native(),
+        _allocator->handle(),
         &image_create_info,
         &alloc_create_info,
         &_native,
@@ -77,7 +77,7 @@ void Image::_release() noexcept
     if (_native)
     {
         ::vmaDestroyImage(
-            _allocator->native(),
+            _allocator->handle(),
             _native,
             _allocation
         );

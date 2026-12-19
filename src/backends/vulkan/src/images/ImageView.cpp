@@ -16,7 +16,7 @@ ImageView::ImageView(LogicalDevice const &device,
                      vk::ImageSubresourceRange const &range)
 {
     auto const create_info =
-        make_image_view_create_info(image.native(), image.description(), range);
+        make_image_view_create_info(image.handle(), image.description(), range);
 
     _native = device.native().createImageView(create_info);
 }

@@ -31,7 +31,8 @@ public:
 
     explicit Instance(Config const &config);
     Instance();
-    ~Instance() = default;
+
+    ~Instance() noexcept = default;
 
     Instance(Instance const &) = delete;
     Instance(Instance &&)      = delete;

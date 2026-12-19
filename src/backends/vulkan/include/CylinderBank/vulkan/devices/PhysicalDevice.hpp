@@ -18,13 +18,13 @@ public:
         Instance const &instance,
         PhysicalDeviceRequests const &requirements = { }
     );
-
     explicit PhysicalDevice(
         Instance const &&,
         PhysicalDeviceRequests const & = { }
     ) = delete;
+    PhysicalDevice() = delete;
 
-    ~PhysicalDevice() = default;
+    ~PhysicalDevice() noexcept = default;
 
     PhysicalDevice(PhysicalDevice const &) = delete;
     PhysicalDevice(PhysicalDevice &&) = delete;
