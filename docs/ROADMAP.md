@@ -28,8 +28,8 @@ Milestones are roughly ordered by dependency, and everything is aspirational.
 - [x] Command pools, command buffers, submission, and fences
 - [x] VMA, buffer allocation, memory mapping, and transfers
 - [x] CI/local tests; lavapipe, sanitizers, and so on
-- [ ] Images, image views, layouts, transitions, and pipeline barriers
-- [ ] Image uploads, copies, and readback
+- [x] Images, image views, layouts, transitions, and pipeline barriers
+- [x] Image uploads, copies, and readback
 - [ ] Shader compilation and SPIR-V integration
 - [ ] Graphics pipelines and dynamic rendering
 - [ ] Offscreen rendering and output verification

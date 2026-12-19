@@ -27,6 +27,7 @@ target_sources(
         src/images/Image.cpp
         src/images/ImageView.cpp
         src/images/image_barriers.cpp
+        src/shaders/spirv.cpp
 )
 
 target_include_directories(

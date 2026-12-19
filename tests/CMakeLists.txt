@@ -24,6 +24,19 @@ if(CB_ENABLE_VULKAN)
             unit/images/image_helpers_tests.cpp
             unit/images/image_subresource_tests.cpp
             unit/images/image_barriers_tests.cpp
+            unit/shaders/spirv_tests.cpp
+    )
+
+    set(spirv_fixture_dir "${CMAKE_CURRENT_BINARY_DIR}/spirv-fixtures")
+    file(MAKE_DIRECTORY "${spirv_fixture_dir}")
+    file(WRITE "${spirv_fixture_dir}/empty.spv"            "")
+    file(WRITE "${spirv_fixture_dir}/unaligned.spv"        "012345678901234567890")
+    file(WRITE "${spirv_fixture_dir}/bad_magic_number.spv" "01234567890123456789")
+
+    target_compile_definitions(
+        cylinderbank_unit_tests
+        PRIVATE
+            "CB_SPIRV_FIXTURE_DIR=\"${spirv_fixture_dir}\""
     )
 
     target_link_libraries(
@@ -53,15 +66,17 @@ if(CB_ENABLE_VULKAN)
     cb_configure_target(cylinderbank_unit_tests)
 
     gtest_discover_tests(
-            cylinderbank_unit_tests
-            PROPERTIES
-                LABELS "unit"
-                LABELS "vulkan"
-                TIMEOUT 300
+        cylinderbank_unit_tests
+        PROPERTIES
+            LABELS "unit"
+            LABELS "vulkan"
+            TIMEOUT 300
     )
 
     if(CB_ENABLE_VULKAN_INTEGRATION_TESTS)
         add_executable(cylinderbank_integration_tests)
+
+        include("${CMAKE_CURRENT_SOURCE_DIR}/shaders.cmake")
 
         target_sources(
             cylinderbank_integration_tests
