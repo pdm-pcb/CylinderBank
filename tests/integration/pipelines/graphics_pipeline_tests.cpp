@@ -36,9 +36,10 @@ TEST_F(ValidatedVulkanDevice, CreatesGraphicsPipeline)
     auto const vertex_code = load_spirv(shader_dir / "01triangle.vert.spv");
     auto const fragment_code = load_spirv(shader_dir / "01triangle.frag.spv");
 
-    ShaderModule     const vertex   { *_logical_device, vertex_code };
-    ShaderModule     const fragment { *_logical_device, fragment_code };
-    PipelineLayout   const layout   { *_logical_device };
+    PipelineLayout const layout   { *_logical_device };
+    ShaderModule   const vertex   { *_logical_device, vertex_code };
+    ShaderModule   const fragment { *_logical_device, fragment_code };
+
     GraphicsPipeline const pipeline {
         *_logical_device,
         {
@@ -58,9 +59,9 @@ TEST_F(ValidatedVulkanDevice, MoveConstructsGraphicsPipeline)
     auto const vertex_code = load_spirv(shader_dir / "01triangle.vert.spv");
     auto const fragment_code = load_spirv(shader_dir / "01triangle.frag.spv");
 
+    PipelineLayout const layout   { *_logical_device };
     ShaderModule   const vertex   { *_logical_device, vertex_code };
     ShaderModule   const fragment { *_logical_device, fragment_code };
-    PipelineLayout const layout   { *_logical_device };
 
     GraphicsPipeline pipeline_a {
         *_logical_device,
@@ -88,9 +89,9 @@ TEST_F(ValidatedVulkanDevice, MoveAssignsGraphicsPipeline)
     auto const vertex_code = load_spirv(shader_dir / "01triangle.vert.spv");
     auto const fragment_code = load_spirv(shader_dir / "01triangle.frag.spv");
 
+    PipelineLayout const layout   { *_logical_device };
     ShaderModule   const vertex   { *_logical_device, vertex_code };
     ShaderModule   const fragment { *_logical_device, fragment_code };
-    PipelineLayout const layout   { *_logical_device };
 
     GraphicsPipeline pipeline_a {
         *_logical_device,
@@ -130,9 +131,9 @@ TEST_F(ValidatedVulkanDevice, SelfMoveAssignsGraphicsPipeline)
     auto const vertex_code = load_spirv(shader_dir / "01triangle.vert.spv");
     auto const fragment_code = load_spirv(shader_dir / "01triangle.frag.spv");
 
+    PipelineLayout const layout   { *_logical_device };
     ShaderModule   const vertex   { *_logical_device, vertex_code };
     ShaderModule   const fragment { *_logical_device, fragment_code };
-    PipelineLayout const layout   { *_logical_device };
 
     GraphicsPipeline pipeline {
         *_logical_device,
@@ -151,6 +152,83 @@ TEST_F(ValidatedVulkanDevice, SelfMoveAssignsGraphicsPipeline)
     pipeline.operator=(std::move(pipeline));
 
     EXPECT_EQ(pipeline.handle(), original_handle);
+}
+
+TEST_F(ValidatedVulkanDevice, RejectsMissingPipelineLayout)
+{
+    auto const shader_dir = std::filesystem::path { CB_TEST_SHADER_DIR };
+    auto const vertex_code = load_spirv(shader_dir / "01triangle.vert.spv");
+    auto const fragment_code = load_spirv(shader_dir / "01triangle.frag.spv");
+
+    ShaderModule   const vertex   { *_logical_device, vertex_code };
+    ShaderModule   const fragment { *_logical_device, fragment_code };
+
+    GraphicsPipeline::Config const config {
+        .layout = nullptr,
+        .vertex_shader = vertex.handle(),
+        .fragment_shader = fragment.handle(),
+        .color_format = vk::Format::eR8G8B8A8Unorm,
+    };
+
+    EXPECT_THROW((GraphicsPipeline { *_logical_device, config }), std::invalid_argument);
+}
+
+TEST_F(ValidatedVulkanDevice, RejectsMissingVertexShader)
+{
+    auto const shader_dir = std::filesystem::path { CB_TEST_SHADER_DIR };
+    auto const vertex_code = load_spirv(shader_dir / "01triangle.vert.spv");
+    auto const fragment_code = load_spirv(shader_dir / "01triangle.frag.spv");
+
+    PipelineLayout const layout   { *_logical_device };
+    ShaderModule   const fragment { *_logical_device, fragment_code };
+
+    GraphicsPipeline::Config const config {
+        .layout = layout.handle(),
+        .vertex_shader = nullptr,
+        .fragment_shader = fragment.handle(),
+        .color_format = vk::Format::eR8G8B8A8Unorm,
+    };
+
+    EXPECT_THROW((GraphicsPipeline { *_logical_device, config }), std::invalid_argument);
+}
+
+TEST_F(ValidatedVulkanDevice, RejectsMissingFragmentShader)
+{
+    auto const shader_dir = std::filesystem::path { CB_TEST_SHADER_DIR };
+    auto const vertex_code = load_spirv(shader_dir / "01triangle.vert.spv");
+    auto const fragment_code = load_spirv(shader_dir / "01triangle.frag.spv");
+
+    PipelineLayout const layout   { *_logical_device };
+    ShaderModule   const vertex   { *_logical_device, vertex_code };
+
+    GraphicsPipeline::Config const config {
+        .layout = layout.handle(),
+        .vertex_shader = vertex.handle(),
+        .fragment_shader = nullptr,
+        .color_format = vk::Format::eR8G8B8A8Unorm,
+    };
+
+    EXPECT_THROW((GraphicsPipeline { *_logical_device, config }), std::invalid_argument);
+}
+
+TEST_F(ValidatedVulkanDevice, RejectsUndefinedColorFormat)
+{
+    auto const shader_dir = std::filesystem::path { CB_TEST_SHADER_DIR };
+    auto const vertex_code = load_spirv(shader_dir / "01triangle.vert.spv");
+    auto const fragment_code = load_spirv(shader_dir / "01triangle.frag.spv");
+
+    PipelineLayout const layout   { *_logical_device };
+    ShaderModule   const vertex   { *_logical_device, vertex_code };
+    ShaderModule   const fragment { *_logical_device, fragment_code };
+
+    GraphicsPipeline::Config const config {
+        .layout = layout.handle(),
+        .vertex_shader = vertex.handle(),
+        .fragment_shader = fragment.handle(),
+        .color_format = vk::Format::eUndefined,
+    };
+
+    EXPECT_THROW((GraphicsPipeline { *_logical_device, config }), std::invalid_argument);
 }
 
 } // namespace cb::vulkan

@@ -29,6 +29,26 @@ GraphicsPipeline::GraphicsPipeline(LogicalDevice const &device, Config const &co
         throw std::invalid_argument { "Graphics pipeline requires a color attachment format." };
     }
 
+    if(!config.layout)
+    {
+        throw std::invalid_argument { "Graphics pipeline requires a pipeline layout." };
+    }
+
+    if(!config.vertex_shader)
+    {
+        throw std::invalid_argument { "Graphics pipeline requires a vertex shader." };
+    }
+
+    if(!config.fragment_shader)
+    {
+        throw std::invalid_argument { "Graphics pipeline requires a fragment shader." };
+    }
+
+    if(config.color_format == vk::Format::eUndefined)
+    {
+        throw std::invalid_argument { "Graphics pipeline requires a color attachment format." };
+    }
+
     std::array<vk::PipelineShaderStageCreateInfo, 2> const shader_stages {
         vk::PipelineShaderStageCreateInfo {
             .stage = vk::ShaderStageFlagBits::eVertex,
