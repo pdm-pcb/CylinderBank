@@ -6,3 +6,4 @@ CMakeUserPresets.json
 
 build/
 
+*.patch
