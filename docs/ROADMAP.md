@@ -30,7 +30,7 @@ Milestones are roughly ordered by dependency, and everything is aspirational.
 - [x] CI/local tests; lavapipe, sanitizers, and so on
 - [x] Images, image views, layouts, transitions, and pipeline barriers
 - [x] Image uploads, copies, and readback
-- [ ] Shader compilation and SPIR-V integration
+- [x] Shader compilation and SPIR-V integration
 - [ ] Graphics pipelines and dynamic rendering
 - [ ] Offscreen rendering and output verification
 - [ ] Window creation, surfaces, and presentation-aware device selection
