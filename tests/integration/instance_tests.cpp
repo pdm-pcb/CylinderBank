@@ -7,10 +7,28 @@
 #include <algorithm>
 #include <memory>
 #include <stdexcept>
+#include <type_traits>
 #include <vulkan/vulkan_raii.hpp>
 
 namespace cb::vulkan
 {
+
+static_assert(std::is_default_constructible_v<Instance>);
+static_assert(!std::is_copy_constructible_v<Instance>);
+static_assert(!std::is_constructible_v<Instance, Instance &>);
+static_assert(!std::is_constructible_v<Instance, Instance const &&>);
+static_assert(!std::is_copy_assignable_v<Instance>);
+static_assert(!std::is_assignable_v<Instance &, Instance &>);
+static_assert(!std::is_assignable_v<Instance &, Instance const &&>);
+static_assert(!std::is_move_constructible_v<Instance>);
+static_assert(!std::is_move_assignable_v<Instance>);
+static_assert(std::is_nothrow_destructible_v<Instance>);
+
+// Configuration is read during construction; temporaries are allowed.
+static_assert(std::is_constructible_v<Instance, Instance::Config &>);
+static_assert(std::is_constructible_v<Instance, Instance::Config const &>);
+static_assert(std::is_constructible_v<Instance, Instance::Config &&>);
+static_assert(std::is_constructible_v<Instance, Instance::Config const &&>);
 
 TEST(InstanceIntegration, CreatesHeadlessInstance)
 {

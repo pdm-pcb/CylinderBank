@@ -10,15 +10,23 @@
 namespace cb::vulkan
 {
 
-static_assert(std::is_constructible_v<CommandPool,  LogicalDevice &, std::uint32_t>);
-static_assert(std::is_constructible_v<CommandPool,  LogicalDevice const &, std::uint32_t>);
+static_assert(!std::is_default_constructible_v<CommandPool>);
+static_assert(!std::is_copy_constructible_v<CommandPool>);
+static_assert(!std::is_constructible_v<CommandPool, CommandPool &>);
+static_assert(!std::is_constructible_v<CommandPool, CommandPool const &&>);
+static_assert(!std::is_copy_assignable_v<CommandPool>);
+static_assert(!std::is_assignable_v<CommandPool &, CommandPool &>);
+static_assert(!std::is_assignable_v<CommandPool &, CommandPool const &&>);
+static_assert(!std::is_move_constructible_v<CommandPool>);
+static_assert(!std::is_move_assignable_v<CommandPool>);
+static_assert(std::is_nothrow_destructible_v<CommandPool>);
+
+static_assert(std::is_constructible_v<CommandPool, LogicalDevice &, std::uint32_t>);
+static_assert(std::is_constructible_v<CommandPool, LogicalDevice const &, std::uint32_t>);
+
+// Reject temporary parent objects.
 static_assert(!std::is_constructible_v<CommandPool, LogicalDevice &&, std::uint32_t>);
 static_assert(!std::is_constructible_v<CommandPool, LogicalDevice const &&, std::uint32_t>);
-
-static_assert(!std::is_copy_constructible_v<CommandPool>);
-static_assert(!std::is_copy_assignable_v   <CommandPool>);
-static_assert(!std::is_move_constructible_v<CommandPool>);
-static_assert(!std::is_move_assignable_v   <CommandPool>);
 
 template<typename T>
 concept CanAllocatePrimary = requires(T &&pool)

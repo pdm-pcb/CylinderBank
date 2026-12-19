@@ -12,20 +12,40 @@
 namespace cb::vulkan
 {
 
-namespace
-{
+static_assert(!std::is_default_constructible_v<PhysicalDevice>);
+static_assert(!std::is_copy_constructible_v<PhysicalDevice>);
+static_assert(!std::is_constructible_v<PhysicalDevice, PhysicalDevice &>);
+static_assert(!std::is_constructible_v<PhysicalDevice, PhysicalDevice const &&>);
+static_assert(!std::is_copy_assignable_v<PhysicalDevice>);
+static_assert(!std::is_assignable_v<PhysicalDevice &, PhysicalDevice &>);
+static_assert(!std::is_assignable_v<PhysicalDevice &, PhysicalDevice const &&>);
+static_assert(!std::is_move_constructible_v<PhysicalDevice>);
+static_assert(!std::is_move_assignable_v<PhysicalDevice>);
+static_assert(std::is_nothrow_destructible_v<PhysicalDevice>);
 
+// Default device requirements.
 static_assert(std::is_constructible_v<PhysicalDevice, Instance &>);
 static_assert(std::is_constructible_v<PhysicalDevice, Instance const &>);
+
+// Reject temporary parent objects.
 static_assert(!std::is_constructible_v<PhysicalDevice, Instance &&>);
 static_assert(!std::is_constructible_v<PhysicalDevice, Instance const &&>);
 
-static_assert(!std::is_copy_constructible_v<PhysicalDevice>);
-static_assert(!std::is_copy_assignable_v   <PhysicalDevice>);
-static_assert(!std::is_move_constructible_v<PhysicalDevice>);
-static_assert(!std::is_move_assignable_v   <PhysicalDevice>);
+// Explicit device requirements.
+static_assert(
+    std::is_constructible_v<PhysicalDevice, Instance &, PhysicalDeviceRequests const &>
+);
+static_assert(
+    std::is_constructible_v<PhysicalDevice, Instance const &, PhysicalDeviceRequests const &>
+);
 
-}
+// Reject temporary parent objects.
+static_assert(
+    !std::is_constructible_v<PhysicalDevice, Instance &&, PhysicalDeviceRequests const &>
+);
+static_assert(
+    !std::is_constructible_v<PhysicalDevice, Instance const &&, PhysicalDeviceRequests const &>
+);
 
 TEST_F(ValidatedVulkanInstance, SelectsPhysicalDevice)
 {

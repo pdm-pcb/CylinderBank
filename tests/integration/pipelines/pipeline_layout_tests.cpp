@@ -2,20 +2,26 @@
 #include "fixtures/ValidatedVulkanDevice.hpp"
 
 #include <gtest/gtest.h>
+#include <type_traits>
 
 namespace cb::vulkan
 {
 
 static_assert(!std::is_default_constructible_v<PipelineLayout>);
 static_assert(!std::is_copy_constructible_v<PipelineLayout>);
+static_assert(!std::is_constructible_v<PipelineLayout, PipelineLayout &>);
+static_assert(!std::is_constructible_v<PipelineLayout, PipelineLayout const &&>);
 static_assert(!std::is_copy_assignable_v<PipelineLayout>);
+static_assert(!std::is_assignable_v<PipelineLayout &, PipelineLayout &>);
+static_assert(!std::is_assignable_v<PipelineLayout &, PipelineLayout const &&>);
 static_assert(std::is_nothrow_move_constructible_v<PipelineLayout>);
 static_assert(std::is_nothrow_move_assignable_v<PipelineLayout>);
 static_assert(std::is_nothrow_destructible_v<PipelineLayout>);
 
+static_assert(std::is_constructible_v<PipelineLayout, LogicalDevice &>);
 static_assert(std::is_constructible_v<PipelineLayout, LogicalDevice const &>);
 
-// Reject temporary logical devices
+// Reject temporary parent objects.
 static_assert(!std::is_constructible_v<PipelineLayout, LogicalDevice &&>);
 static_assert(!std::is_constructible_v<PipelineLayout, LogicalDevice const &&>);
 

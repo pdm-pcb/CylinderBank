@@ -8,6 +8,7 @@
 #include <array>
 #include <cstddef>
 #include <stdexcept>
+#include <type_traits>
 #include <vk_mem_alloc.h>
 #include <vulkan/vulkan.hpp>
 
@@ -16,29 +17,21 @@ namespace cb::vulkan
 
 static_assert(!std::is_default_constructible_v<Buffer>);
 static_assert(!std::is_copy_constructible_v<Buffer>);
+static_assert(!std::is_constructible_v<Buffer, Buffer &>);
+static_assert(!std::is_constructible_v<Buffer, Buffer const &&>);
 static_assert(!std::is_copy_assignable_v<Buffer>);
+static_assert(!std::is_assignable_v<Buffer &, Buffer &>);
+static_assert(!std::is_assignable_v<Buffer &, Buffer const &&>);
 static_assert(std::is_nothrow_move_constructible_v<Buffer>);
 static_assert(std::is_nothrow_move_assignable_v<Buffer>);
 static_assert(std::is_nothrow_destructible_v<Buffer>);
 
-static_assert(std::is_constructible_v<
-    Buffer,
-    MemoryAllocator const &,
-    Buffer::Config const &
->);
+static_assert(std::is_constructible_v<Buffer, MemoryAllocator &, Buffer::Config const &>);
+static_assert(std::is_constructible_v<Buffer, MemoryAllocator const &, Buffer::Config const &>);
 
-static_assert(!std::is_constructible_v<
-    Buffer,
-    MemoryAllocator &&,
-    Buffer::Config const &
->);
-
-static_assert(!std::is_constructible_v<
-    Buffer,
-    MemoryAllocator const &&,
-    Buffer::Config const &
->);
-
+// Reject temporary parent objects.
+static_assert(!std::is_constructible_v<Buffer, MemoryAllocator &&, Buffer::Config const &>);
+static_assert(!std::is_constructible_v<Buffer, MemoryAllocator const &&, Buffer::Config const &>);
 
 TEST_F(ValidatedVulkanDevice, CreatesBuffer)
 {

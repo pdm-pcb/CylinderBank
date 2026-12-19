@@ -11,15 +11,23 @@
 namespace cb::vulkan
 {
 
-static_assert(std::is_constructible_v<MemoryAllocator,  LogicalDevice &>);
-static_assert(std::is_constructible_v<MemoryAllocator,  LogicalDevice const &>);
+static_assert(!std::is_default_constructible_v<MemoryAllocator>);
+static_assert(!std::is_copy_constructible_v<MemoryAllocator>);
+static_assert(!std::is_constructible_v<MemoryAllocator, MemoryAllocator &>);
+static_assert(!std::is_constructible_v<MemoryAllocator, MemoryAllocator const &&>);
+static_assert(!std::is_copy_assignable_v<MemoryAllocator>);
+static_assert(!std::is_assignable_v<MemoryAllocator &, MemoryAllocator &>);
+static_assert(!std::is_assignable_v<MemoryAllocator &, MemoryAllocator const &&>);
+static_assert(!std::is_move_constructible_v<MemoryAllocator>);
+static_assert(!std::is_move_assignable_v<MemoryAllocator>);
+static_assert(std::is_nothrow_destructible_v<MemoryAllocator>);
+
+static_assert(std::is_constructible_v<MemoryAllocator, LogicalDevice &>);
+static_assert(std::is_constructible_v<MemoryAllocator, LogicalDevice const &>);
+
+// Reject temporary parent objects.
 static_assert(!std::is_constructible_v<MemoryAllocator, LogicalDevice &&>);
 static_assert(!std::is_constructible_v<MemoryAllocator, LogicalDevice const &&>);
-
-static_assert(!std::is_copy_constructible_v<MemoryAllocator>);
-static_assert(!std::is_copy_assignable_v   <MemoryAllocator>);
-static_assert(!std::is_move_constructible_v<MemoryAllocator>);
-static_assert(!std::is_move_assignable_v   <MemoryAllocator>);
 
 TEST_F(ValidatedVulkanDevice, CreatesAllocator)
 {

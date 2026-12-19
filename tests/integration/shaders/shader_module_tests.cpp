@@ -2,28 +2,37 @@
 #include "CylinderBank/vulkan/shaders/spirv.hpp"
 #include "fixtures/ValidatedVulkanDevice.hpp"
 
-#include <filesystem>
 #include <gtest/gtest.h>
+#include <cstdint>
+#include <filesystem>
+#include <span>
+#include <type_traits>
 
 namespace cb::vulkan
 {
 
 static_assert(!std::is_default_constructible_v<ShaderModule>);
 static_assert(!std::is_copy_constructible_v<ShaderModule>);
+static_assert(!std::is_constructible_v<ShaderModule, ShaderModule &>);
+static_assert(!std::is_constructible_v<ShaderModule, ShaderModule const &&>);
 static_assert(!std::is_copy_assignable_v<ShaderModule>);
+static_assert(!std::is_assignable_v<ShaderModule &, ShaderModule &>);
+static_assert(!std::is_assignable_v<ShaderModule &, ShaderModule const &&>);
 static_assert(std::is_nothrow_move_constructible_v<ShaderModule>);
 static_assert(std::is_nothrow_move_assignable_v<ShaderModule>);
 static_assert(std::is_nothrow_destructible_v<ShaderModule>);
 
 static_assert(
+    std::is_constructible_v<ShaderModule, LogicalDevice &, std::span<std::uint32_t const>>
+);
+static_assert(
     std::is_constructible_v<ShaderModule, LogicalDevice const &, std::span<std::uint32_t const>>
 );
 
-// Reject temporary logical devices
+// Reject temporary parent objects.
 static_assert(
     !std::is_constructible_v<ShaderModule, LogicalDevice &&, std::span<std::uint32_t const>>
 );
-
 static_assert(
     !std::is_constructible_v<ShaderModule, LogicalDevice const &&, std::span<std::uint32_t const>>
 );
