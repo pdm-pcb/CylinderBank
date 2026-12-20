@@ -9,22 +9,22 @@ if(CB_ENABLE_VULKAN)
     target_sources(
         cylinderbank_unit_tests
         PRIVATE
-            unit/api_version_tests.cpp
-            unit/extension_tests.cpp
-            unit/validation_tests.cpp
-            unit/diag_tests.cpp
-            unit/debug_messenger_tests.cpp
-            unit/devices/physical_device_feature_tests.cpp
-            unit/devices/device_queue_tests.cpp
-            unit/devices/physical_device_eval_tests.cpp
-            unit/devices/physical_device_selection_tests.cpp
-            unit/devices/device_feature_chain_tests.cpp
-            unit/memory/memory_access_tests.cpp
-            unit/memory/validate_range_tests.cpp
-            unit/images/image_helpers_tests.cpp
-            unit/images/image_subresource_tests.cpp
-            unit/images/image_barriers_tests.cpp
-            unit/shaders/spirv_tests.cpp
+            "unit/api_version_tests.cpp"
+            "unit/extension_tests.cpp"
+            "unit/validation_tests.cpp"
+            "unit/diag_tests.cpp"
+            "unit/debug_messenger_tests.cpp"
+            "unit/devices/physical_device_feature_tests.cpp"
+            "unit/devices/device_queue_tests.cpp"
+            "unit/devices/physical_device_eval_tests.cpp"
+            "unit/devices/physical_device_selection_tests.cpp"
+            "unit/devices/device_feature_chain_tests.cpp"
+            "unit/memory/memory_access_tests.cpp"
+            "unit/memory/validate_range_tests.cpp"
+            "unit/images/image_helpers_tests.cpp"
+            "unit/images/image_subresource_tests.cpp"
+            "unit/images/image_barriers_tests.cpp"
+            "unit/shaders/spirv_tests.cpp"
     )
 
     set(spirv_fixture_dir "${CMAKE_CURRENT_BINARY_DIR}/spirv-fixtures")
@@ -56,11 +56,11 @@ if(CB_ENABLE_VULKAN)
     target_precompile_headers(
         cylinderbank_unit_tests
         PRIVATE
-            <vulkan/vulkan.hpp>
-            <gtest/gtest.h>
-            <algorithm>
-            <vector>
-            <expected>
+            "<vulkan/vulkan.hpp>"
+            "<gtest/gtest.h>"
+            "<algorithm>"
+            "<vector>"
+            "<expected>"
     )
 
     cb_configure_target(cylinderbank_unit_tests)
@@ -81,21 +81,22 @@ if(CB_ENABLE_VULKAN)
         target_sources(
             cylinderbank_integration_tests
             PRIVATE
-                integration/devices/physical_device_tests.cpp
-                integration/devices/logical_device_tests.cpp
-                integration/commands/command_pool_tests.cpp
-                integration/commands/command_buffer_tests.cpp
-                integration/memory/memory_allocator_tests.cpp
-                integration/memory/buffer_tests.cpp
-                integration/memory/buffer_transfer_tests.cpp
-                integration/images/image_tests.cpp
-                integration/images/image_view_tests.cpp
-                integration/images/image_barriers_tests.cpp
-                integration/images/image_transfer_tests.cpp
-                integration/shaders/spirv_load_tests.cpp
-                integration/shaders/shader_module_tests.cpp
-                integration/pipelines/pipeline_layout_tests.cpp
-                integration/pipelines/graphics_pipeline_tests.cpp
+                "integration/devices/physical_device_tests.cpp"
+                "integration/devices/logical_device_tests.cpp"
+                "integration/commands/command_pool_tests.cpp"
+                "integration/commands/command_buffer_tests.cpp"
+                "integration/memory/memory_allocator_tests.cpp"
+                "integration/memory/buffer_tests.cpp"
+                "integration/memory/buffer_transfer_tests.cpp"
+                "integration/images/image_tests.cpp"
+                "integration/images/image_view_tests.cpp"
+                "integration/images/image_barriers_tests.cpp"
+                "integration/images/image_transfer_tests.cpp"
+                "integration/shaders/spirv_load_tests.cpp"
+                "integration/shaders/shader_module_tests.cpp"
+                "integration/pipelines/pipeline_layout_tests.cpp"
+                "integration/pipelines/graphics_pipeline_tests.cpp"
+                "integration/pipelines/dynamic_rendering_tests.cpp"
         )
 
         target_link_libraries(
@@ -116,13 +117,13 @@ if(CB_ENABLE_VULKAN)
         target_precompile_headers(
             cylinderbank_integration_tests
             PRIVATE
-                <vulkan/vulkan_raii.hpp>
-                <vk_mem_alloc.h>
-                <gtest/gtest.h>
-                <gmock/gmock.h>
-                <algorithm>
-                <vector>
-                <expected>
+                "<vulkan/vulkan_raii.hpp>"
+                "<vk_mem_alloc.h>"
+                "<gtest/gtest.h>"
+                "<gmock/gmock.h>"
+                "<algorithm>"
+                "<vector>"
+                "<expected>"
         )
 
         cb_configure_target(cylinderbank_integration_tests)
@@ -132,9 +133,8 @@ if(CB_ENABLE_VULKAN)
             "DISABLE_RTSS_LAYER=1"
         )
 
-        # Vulkan drivers and their dependencies can retain host allocations
-        # at process termination. Keep ASan enabled, but disable leak detection
-        # for Vulkan integration tests.
+        # Linux Vulkan drivers are so, so leaky. ASan is still good for
+        # everything but leaks, though.
         if(CB_ENABLE_ASAN AND CMAKE_SYSTEM_NAME STREQUAL "Linux")
             list(APPEND integration_test_environment
                 "ASAN_OPTIONS=detect_leaks=0:halt_on_error=1"

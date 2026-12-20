@@ -50,8 +50,7 @@ TEST_F(ValidatedVulkanDevice, MoveConstructsGraphicsPipeline)
 {
     PipelineLayout const layout { *_logical_device };
 
-    auto const pipeline_a =
-        make_triangle_pipeline(*_logical_device, layout, vk::Format::eR8G8B8A8Unorm);
+    auto pipeline_a = make_triangle_pipeline(*_logical_device, layout, vk::Format::eR8G8B8A8Unorm);
 
     ASSERT_TRUE(pipeline_a.handle());
     auto const handle_a = pipeline_a.handle();
