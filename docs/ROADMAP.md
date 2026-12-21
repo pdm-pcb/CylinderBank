@@ -31,7 +31,7 @@ Milestones are roughly ordered by dependency, and everything is aspirational.
 - [x] Images, image views, layouts, transitions, and pipeline barriers
 - [x] Image uploads, copies, and readback
 - [x] Shader compilation and SPIR-V integration
-- [ ] Graphics pipelines and dynamic rendering
+- [x] Graphics pipelines and dynamic rendering
 - [ ] Offscreen rendering and output verification
 - [ ] Window creation, surfaces, and presentation-aware device selection
 - [ ] Swapchains, semaphores, and presentation
