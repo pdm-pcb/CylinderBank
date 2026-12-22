@@ -16,9 +16,10 @@ Milestones are roughly ordered by dependency, and everything is aspirational.
 | --- | --- | --- |
 | Primary | Windows, Linux | x86_64 |
 | Secondary | Raspbian (Pi 4/5) | ARM64 |
-| Future | Steam Deck | x86_64 |
-| Future | Android, Steam Frame | ARM64 |
+| Secondary | Steam Deck | x86_64 |
+| Secondary| Android (tablet/phone) | ARM64 |
 | Future | MacOS | Apple M-series |
+| Future| Steam Frame | ARM64 |
 
 ## Current objectives
 
@@ -51,6 +52,7 @@ Milestones are roughly ordered by dependency, and everything is aspirational.
 - [ ] Run Hello, Triangle on Android 17 tablet
 - [ ] Run Hello, Triangle on Android 17 phone
 - [ ] Verify Android pause, resume, surface recreation and exit
+- [ ] Platform-appropriate startup diagnostics reporting the selected physical device, negotiated Vulkan API version, and enabled validation state
 - [ ] Document platform requirements and reproducible deployment procedures
 
 **Exit:** The same renderer produces the same triangle across all targeted hardware classes, with no unnecessary platform-specific changes to its core.
