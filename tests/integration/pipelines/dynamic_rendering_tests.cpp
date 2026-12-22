@@ -16,6 +16,9 @@
 #include <gtest/gtest.h>
 #include <vulkan/vulkan.hpp>
 
+namespace cb::vulkan
+{
+
 namespace
 {
 
@@ -29,15 +32,10 @@ Rgba8 constexpr magenta { 255U,   0U, 255U, 255U };
 static_assert(sizeof(Rgba8) == 4U);
 static_assert(std::is_trivially_copyable_v<Rgba8>);
 
-}
-
-namespace cb::vulkan
-{
-
-void record_rgba8_readback(vk::CommandBuffer const cmd,
-                           Image const &image,
-                           Buffer const &readback,
-                           ImageAccessScope const &source)
+void record_rgba8_readback_barriers(vk::CommandBuffer const cmd,
+                                    Image const &image,
+                                    Buffer const &readback,
+                                    ImageAccessScope const &source)
 {
     auto const full_range = full_subresource_range(image.description(),
                                                 vk::ImageAspectFlagBits::eColor);
@@ -108,6 +106,8 @@ void record_rgba8_readback(vk::CommandBuffer const cmd,
     };
 
     cmd.pipelineBarrier2(dependency_info);
+}
+
 }
 
 TEST_F(ValidatedVulkanMemory, ClearsColorAttachment)
@@ -185,7 +185,7 @@ TEST_F(ValidatedVulkanMemory, ClearsColorAttachment)
 
             cmd.endRendering();
 
-            record_rgba8_readback(
+            record_rgba8_readback_barriers(
                 cmd,
                 image,
                 readback,
@@ -206,12 +206,17 @@ TEST_F(ValidatedVulkanMemory, ClearsColorAttachment)
     }
 }
 
-TEST_F(ValidatedVulkanMemory, ClearsPartialRenderArea)
+TEST_F(ValidatedVulkanMemory, ClearsAssymetricPartialRenderArea)
 {
+    std::uint32_t constexpr width = 64U;
+    std::uint32_t constexpr height = 64U;
+
+    std::array<Rgba8, width * height> actual { };
+
     Image const image {
         *_allocator,
         {
-            .extent = { .width = 64U, .height = 64U },
+            .extent = { .width = width, .height = height },
             .format = vk::Format::eR8G8B8A8Unorm,
             .usage = vk::ImageUsageFlagBits::eColorAttachment
                      | vk::ImageUsageFlagBits::eTransferDst
@@ -219,16 +224,26 @@ TEST_F(ValidatedVulkanMemory, ClearsPartialRenderArea)
         },
     };
 
-    auto const full_range = full_subresource_range(image.description(), vk::ImageAspectFlagBits::eColor);
+    Buffer const readback {
+        *_allocator,
+        {
+            .size = std::as_writable_bytes(std::span { actual }).size(),
+            .usage = vk::BufferUsageFlagBits::eTransferDst,
+            .access = MemoryAccess::Readback,
+        }
+    };
 
-    ImageView const view { *_logical_device, image, full_range };
+    auto const range = full_subresource_range(image.description(),
+                                           vk::ImageAspectFlagBits::eColor);
+
+    ImageView const view { *_logical_device, image, range };
 
     record_and_wait(
         [&](vk::CommandBuffer const cmd)
         {
             auto const pre_clear = make_image_barrier(
                 image.handle(),
-                full_range,
+                range,
                 {
                     .layout = vk::ImageLayout::eUndefined,
                     .stages = { },
@@ -251,12 +266,12 @@ TEST_F(ValidatedVulkanMemory, ClearsPartialRenderArea)
                 image.handle(),
                 vk::ImageLayout::eTransferDstOptimal,
                 clear_color,
-                full_range
+                range
             );
 
             auto const pre_render = make_image_barrier(
                 image.handle(),
-                full_range,
+                range,
                 {
                     .layout = vk::ImageLayout::eTransferDstOptimal,
                     .stages = vk::PipelineStageFlagBits2::eClear,
@@ -271,7 +286,7 @@ TEST_F(ValidatedVulkanMemory, ClearsPartialRenderArea)
 
             record_image_barrier(cmd, pre_render);
 
-            vk::RenderingAttachmentInfo const color_attachment {
+            vk::RenderingAttachmentInfo const color_attachment_info {
                 .imageView = view.handle(),
                 .imageLayout = vk::ImageLayout::eColorAttachmentOptimal,
                 .loadOp = vk::AttachmentLoadOp::eClear,
@@ -281,21 +296,51 @@ TEST_F(ValidatedVulkanMemory, ClearsPartialRenderArea)
                 },
             };
 
-            vk::RenderingInfo const rendering {
+            vk::RenderingInfo const rendering_info {
                 .renderArea = {
-                    .offset = { .x = 16, .y = 16 },
-                    .extent = { .width = 32, .height = 32 },
+                    .offset = { .x = 8, .y = 20 },
+                    .extent = { .width = 40, .height = 16 },
                 },
                 .layerCount = 1U,
                 .colorAttachmentCount = 1U,
-                .pColorAttachments = &color_attachment,
+                .pColorAttachments = &color_attachment_info,
             };
 
-            cmd.beginRendering(rendering);
+            cmd.beginRendering(rendering_info);
 
             cmd.endRendering();
+
+            record_rgba8_readback_barriers(
+                cmd,
+                image,
+                readback,
+                {
+                    .layout = vk::ImageLayout::eColorAttachmentOptimal,
+                    .stages = vk::PipelineStageFlagBits2::eColorAttachmentOutput,
+                    .access = vk::AccessFlagBits2::eColorAttachmentWrite,
+                }
+            );
         }
     );
+
+    readback.read_into(std::as_writable_bytes(std::span { actual }));
+
+    for(auto y = 0U; y < height; ++y)
+    {
+        for(auto x = 0U; x < width; ++x)
+        {
+            auto const pixel = actual[y * width + x];
+
+            if((x >= 8U && x <= 47U) && (y >= 20U && y <= 35U))
+            {
+                ASSERT_EQ(pixel, red) << "Pixel (" << x << ", " << y << ")";
+            }
+            else
+            {
+                ASSERT_EQ(pixel, black) << "Pixel (" << x << ", " << y << ")";
+            }
+        }
+    }
 }
 
 TEST_F(ValidatedVulkanMemory, DrawsTriangle)
