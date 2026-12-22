@@ -345,22 +345,35 @@ TEST_F(ValidatedVulkanMemory, ClearsAssymetricPartialRenderArea)
 
 TEST_F(ValidatedVulkanMemory, DrawsTriangle)
 {
-    // 1. Create a 64 x 64 color attachment image
+    std::uint32_t constexpr width = 64U;
+    std::uint32_t constexpr height = 64U;
+
+    std::array<Rgba8, width * height> actual { };
+
     Image const image {
         *_allocator,
         {
-            .extent = { .width = 64U, .height = 64U },
+            .extent = { .width = width, .height = height },
             .format = vk::Format::eR8G8B8A8Unorm,
-            .usage = vk::ImageUsageFlagBits::eColorAttachment,
+            .usage = vk::ImageUsageFlagBits::eColorAttachment
+                     | vk::ImageUsageFlagBits::eTransferSrc,
         },
     };
 
-    // 2. Create its image view
-    auto const range =
-        full_subresource_range(image.description(), vk::ImageAspectFlagBits::eColor);
+    Buffer const readback {
+        *_allocator,
+        {
+            .size = std::as_writable_bytes(std::span { actual }).size(),
+            .usage = vk::BufferUsageFlagBits::eTransferDst,
+            .access = MemoryAccess::Readback,
+        }
+    };
+
+    auto const range = full_subresource_range(image.description(),
+                                           vk::ImageAspectFlagBits::eColor);
+
     ImageView const view { *_logical_device, image, range };
 
-    // 3. Create an empty layout and a pipeline using the test shaders
     PipelineLayout const pipeline_layout { *_logical_device };
     auto const pipeline = make_triangle_pipeline(*_logical_device,
                                                  pipeline_layout,
@@ -368,7 +381,6 @@ TEST_F(ValidatedVulkanMemory, DrawsTriangle)
 
     record_and_wait([&](vk::CommandBuffer const cmd)
     {
-        // 4. Transition into a color attachment layout
         auto const pre_render = make_image_barrier(
             image.handle(),
             range,
@@ -386,7 +398,6 @@ TEST_F(ValidatedVulkanMemory, DrawsTriangle)
 
         record_image_barrier(cmd, pre_render);
 
-        // 5. Describe the new color attachment for the renderer to being using
         vk::RenderingAttachmentInfo const color_attachment {
             .imageView = view.handle(),
             .imageLayout = vk::ImageLayout::eColorAttachmentOptimal,
@@ -407,13 +418,10 @@ TEST_F(ValidatedVulkanMemory, DrawsTriangle)
             .pColorAttachments = &color_attachment,
         };
 
-        // 6. Begin rendering
         cmd.beginRendering(rendering);
 
-        // 7. Bind the pipeline
         cmd.bindPipeline(vk::PipelineBindPoint::eGraphics, pipeline.handle());
 
-        // 8. Set the dynamic viewport and scissor
         vk::Viewport const viewport {
             .x = 0.0f,
             .y = 0.0f,
@@ -432,7 +440,6 @@ TEST_F(ValidatedVulkanMemory, DrawsTriangle)
 
         cmd.setScissor(0U, scissor);
 
-        // 9. Draw three vertices and one instance
         cmd.draw(
             3U, // vertex count
             1U, // instance count
@@ -440,9 +447,73 @@ TEST_F(ValidatedVulkanMemory, DrawsTriangle)
             0U  // first instance
         );
 
-        // 10. End rendering.
         cmd.endRendering();
+
+        record_rgba8_readback_barriers(
+            cmd,
+            image,
+            readback,
+            {
+                .layout = vk::ImageLayout::eColorAttachmentOptimal,
+                .stages = vk::PipelineStageFlagBits2::eColorAttachmentOutput,
+                .access = vk::AccessFlagBits2::eColorAttachmentWrite,
+            }
+        );
     });
+
+    readback.read_into(std::as_writable_bytes(std::span { actual }));
+
+    auto const pixel_at =
+        [&](std::size_t const x, std::size_t const y) -> Rgba8 const &
+        {
+            return actual.at(y * width + x);
+        };
+
+    // Pixels interior to the triangle
+    EXPECT_EQ(pixel_at(32U, 32U), magenta);
+    EXPECT_EQ(pixel_at(24U, 20U), magenta);
+    EXPECT_EQ(pixel_at(40U, 20U), magenta);
+    EXPECT_EQ(pixel_at(32U, 43U), magenta);
+
+    // Pixels from the cleared background
+    EXPECT_EQ(pixel_at(0U, 0U), black);
+    EXPECT_EQ(pixel_at(63U, 0U), black);
+    EXPECT_EQ(pixel_at(0U, 63U), black);
+    EXPECT_EQ(pixel_at(63U, 63U), black);
+
+    // Cleared background pixels nearer the triangle
+    EXPECT_EQ(pixel_at(20U, 40U), black);
+    EXPECT_EQ(pixel_at(24U, 43U), black);
+    EXPECT_EQ(pixel_at(32U, 52U), black);
+
+    uint32_t black_pixels = 0U;
+    uint32_t magenta_pixels = 0U;
+
+    // Run through and check that nothing else snuck in there, while counting pixels for later
+    for (std::size_t x = 0U; x < width; ++x)
+    {
+        for(auto y = 0U; y < height; ++y)
+        {
+            auto const pixel = pixel_at(x, y);
+            ASSERT_TRUE(pixel == black || pixel == magenta)
+                << "Unexpected color at pixel at ( " << x << ", " << y << ")";
+
+            if(pixel == black)
+            {
+                black_pixels += 1U;
+            }
+            else if(pixel == magenta)
+            {
+                magenta_pixels += 1U;
+            }
+        }
+    }
+
+    // Given a 64x64 image, and a 32px base and width, the "ideal" number of pixels of the
+    // triangle are 0.5*(32*32)=512. Then 512/4096 total pixels is 12.5%.
+    // The below test allows for 10% to 15% of the image to be magenta.
+    auto const pixel_ratio = static_cast<float>(magenta_pixels) / static_cast<float>(black_pixels);
+    EXPECT_NEAR(pixel_ratio, 0.125f, 0.025f);
 }
 
 TEST_F(ValidatedVulkanMemory, ReusesPipelineAcrossRenderTargets)

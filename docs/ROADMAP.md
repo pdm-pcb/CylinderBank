@@ -23,7 +23,6 @@ Milestones are roughly ordered by dependency, and everything is aspirational.
 ## Current objectives
 
 ### M1 — Vulkan foundation
-
 - [x] Instance, validation, physical device, logical device, and queues
 - [x] Command pools, command buffers, submission, and fences
 - [x] VMA, buffer allocation, memory mapping, and transfers
@@ -38,10 +37,25 @@ Milestones are roughly ordered by dependency, and everything is aspirational.
 - [ ] Hello, Triangle
 - [ ] Frames in flight, deferred resource lifetimes, and swapchain recreation
 - [ ] Clean build and execution instructions
-  Exit: Render a triangle in a resizable window on both primary platforms, with passing tests and no validation issues.
+  
+**Exit:** Render a triangle in a resizable window on both primary platforms, with passing tests and no validation issues.
+
+### M1.5 — Initial portability work
+- [ ] Establish ARM64 build presets
+- [ ] Build and run CylinderBank on Raspberry Pi 4
+- [ ] Verify offscreen rendering on its hardware Vulkan driver
+- [ ] Establish SteamOS devkit client for Steam Deck
+- [ ] Deploy native Linux Hello, Triangle to Steam Deck
+- [ ] Deploy Windows Hello, Triangle through Proton on Steam Deck
+- [ ] Establish an Android NDK/Gradle build
+- [ ] Run Hello, Triangle on Android 17 tablet
+- [ ] Run Hello, Triangle on Android 17 phone
+- [ ] Verify Android pause, resume, surface recreation and exit
+- [ ] Document platform requirements and reproducible deployment procedures
+
+**Exit:** The same renderer produces the same triangle across all targeted hardware classes, with no unnecessary platform-specific changes to its core.
 
 ### M2 — Interactive rendering sandbox
-
 - [ ] Depth testing and depth attachments
 - [ ] Textures, samplers, and mipmaps
 - [ ] Vertex/index buffers, mesh representation, and basic geometry
@@ -54,10 +68,10 @@ Milestones are roughly ordered by dependency, and everything is aspirational.
 - [ ] Configurable logging, diagnostic console, and user-facing error reporting
 - [ ] RenderDoc capture support, Tracy, and GPU timing
 - [ ] Installable CMake package, exported targets, and independent consumer tests
-  Exit: Navigate, inspect, pause, and profile a textured 3D scene; build a separate application against CylinderBank.
+
+**Exit:** Navigate, inspect, pause, and profile a textured 3D scene; build a separate application against CylinderBank.
 
 ### M3 — Model and material viewer
-
 - [ ] glTF 2.0 / GLB import; meshes, primitives, accessors, and node hierarchies
 - [ ] Asset identifiers, resource ownership, and basic asset caching
 - [ ] Linear color workflow, sRGB handling, HDR intermediates, and tone mapping
@@ -73,10 +87,10 @@ Milestones are roughly ordered by dependency, and everything is aspirational.
 - [ ] KTX2 textures, compression, and transcoding
 - [ ] Material, lighting, and environment inspection UI
 - [ ] Reference assets, rendering regression tests, and performance baselines
-  Exit: Load and inspect Blender-exported models with accurate materials under configurable lighting and environments; verify rendering against reference assets.
+
+**Exit:** Load and inspect Blender-exported models with accurate materials under configurable lighting and environments; verify rendering against reference assets.
 
 ### M4 — Scene renderer
-
 - [ ] World/entity representation, stable identifiers, and component ownership
 - [ ] Transform hierarchies, world-space transforms, and spatial bounds
 - [ ] Scene construction, editing, and serialization
@@ -94,12 +108,12 @@ Milestones are roughly ordered by dependency, and everything is aspirational.
 - [ ] Render graph, if warranted by pass complexity
 - [ ] Job scheduling and parallel command recording, where measurements justify them
 - [ ] CPU/GPU performance benchmarks, memory budgets, and scene scalability testing
-  Exit: Load, save, render, and animate a complex scene with asynchronous asset loading, multiple views, and demonstrable improvements in rendering performance and resource utilization.
+
+**Exit:** Load, save, render, and animate a complex scene with asynchronous asset loading, multiple views, and demonstrable improvements in rendering performance and resource utilization.
 
 ## Future ideas
 
 ### Physics laboratory
-
 - [ ] Geometry queries, collision primitives, broad/narrow phase, and raycasts
 - [ ] Rigid-body dynamics, gravity, integration, collision response, and constraints
 - [ ] Particle systems and debug visualization
@@ -108,7 +122,6 @@ Milestones are roughly ordered by dependency, and everything is aspirational.
 **Exit:** Interactively manipulate, pause, step, save, and restore a physical simulation; run it without a renderer.
 
 ### Procedural terrain
-
 - [ ] Seeded generation, noise, height maps, and terrain meshes
 - [ ] Elevation/slope-based texturing, chunk streaming, LODs, and terrain collision
 - [ ] Large-world coordinates and precision management
@@ -117,7 +130,6 @@ Milestones are roughly ordered by dependency, and everything is aspirational.
 **Exit:** Explore a reproducible, streamed procedural landscape larger than the visible region.
 
 ### Living wilderness
-
 - [ ] Biomes, procedural vegetation, day/night cycle, and atmospheric scattering
 - [ ] Weather, wind, volumetric clouds/fog, and volumetric shadows
 - [ ] Water rendering, rivers, lakes, hydrology, and terrain evolution
@@ -127,7 +139,6 @@ Milestones are roughly ordered by dependency, and everything is aspirational.
 **Exit:** Explore a changing wilderness with independent camera and simulation controls.
 
 ### Advanced rendering and compute
-
 - [ ] GPU-driven rendering, indirect draws, descriptor indexing, and GPU culling
 - [ ] Motion vectors, temporal rendering, TAA, and optional upscaling (e.g. FSR)
 - [ ] Optional ray queries, ray-tracing pipelines, and global illumination
@@ -137,17 +148,14 @@ Milestones are roughly ordered by dependency, and everything is aspirational.
 **Exit:** Compare selectable rendering techniques against visual references and performance measurements.
 
 ### Portability and XR
-
-- [ ] Validate ARM64, Raspberry Pi, Steam Deck, and Android deployment
 - [ ] Tile-friendly render paths and resource-budget/performance profiles
 - [ ] Touch, trackpad, gyro, and haptic input where supported
 - [ ] OpenXR lifecycle, stereoscopic views, and Steam Frame spatial controllers
-- [ ] Alternative graphics backend proof of concept (OpenGL/ES or Direct3D; TBD)
+- [ ] Alternative graphics backend proof of concept (OpenGL/ES, Direct3D, Metal; TBD)
 
 **Exit:** Run a substantial demo across multiple hardware classes and an XR demo on a supported runtime.
 
 ### Application experiments
-
 - [ ] Procedural city: roads, buildings, traffic, navigation, and NPC/agent simulation
 - [ ] Space simulation: orbital mechanics, reference frames, six-degree-of-freedom dynamics, and AI
 - [ ] Scientific visualization and graphics research demos
