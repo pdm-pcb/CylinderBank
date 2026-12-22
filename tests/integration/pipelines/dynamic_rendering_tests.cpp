@@ -418,10 +418,6 @@ TEST_F(ValidatedVulkanMemory, DrawsTriangle)
             .pColorAttachments = &color_attachment,
         };
 
-        cmd.beginRendering(rendering);
-
-        cmd.bindPipeline(vk::PipelineBindPoint::eGraphics, pipeline.handle());
-
         vk::Viewport const viewport {
             .x = 0.0f,
             .y = 0.0f,
@@ -431,22 +427,16 @@ TEST_F(ValidatedVulkanMemory, DrawsTriangle)
             .maxDepth = 1.0f,
         };
 
-        cmd.setViewport(0U, viewport);
-
         vk::Rect2D const scissor {
             .offset = { .x = 0, .y = 0 },
             .extent = image.description().extent,
         };
 
+        cmd.beginRendering(rendering);
+        cmd.bindPipeline(vk::PipelineBindPoint::eGraphics, pipeline.handle());
+        cmd.setViewport(0U, viewport);
         cmd.setScissor(0U, scissor);
-
-        cmd.draw(
-            3U, // vertex count
-            1U, // instance count
-            0U, // first vertex
-            0U  // first instance
-        );
-
+        cmd.draw(3U,1U,0U,0U);
         cmd.endRendering();
 
         record_rgba8_readback_barriers(
@@ -464,7 +454,7 @@ TEST_F(ValidatedVulkanMemory, DrawsTriangle)
     readback.read_into(std::as_writable_bytes(std::span { actual }));
 
     auto const pixel_at =
-        [&](std::size_t const x, std::size_t const y) -> Rgba8 const &
+        [&actual](std::size_t const x, std::size_t const y) -> Rgba8 const &
         {
             return actual.at(y * width + x);
         };
@@ -476,9 +466,9 @@ TEST_F(ValidatedVulkanMemory, DrawsTriangle)
     EXPECT_EQ(pixel_at(32U, 43U), magenta);
 
     // Pixels from the cleared background
-    EXPECT_EQ(pixel_at(0U, 0U), black);
-    EXPECT_EQ(pixel_at(63U, 0U), black);
-    EXPECT_EQ(pixel_at(0U, 63U), black);
+    EXPECT_EQ(pixel_at(0U,   0U), black);
+    EXPECT_EQ(pixel_at(63U,  0U), black);
+    EXPECT_EQ(pixel_at(0U,  63U), black);
     EXPECT_EQ(pixel_at(63U, 63U), black);
 
     // Cleared background pixels nearer the triangle
@@ -486,23 +476,18 @@ TEST_F(ValidatedVulkanMemory, DrawsTriangle)
     EXPECT_EQ(pixel_at(24U, 43U), black);
     EXPECT_EQ(pixel_at(32U, 52U), black);
 
-    uint32_t black_pixels = 0U;
+    // Run through and check that nothing else snuck in there, counting pixels for later
     uint32_t magenta_pixels = 0U;
 
-    // Run through and check that nothing else snuck in there, while counting pixels for later
-    for (std::size_t x = 0U; x < width; ++x)
+    for(auto y = 0U; y < height; ++y)
     {
-        for(auto y = 0U; y < height; ++y)
+        for (std::size_t x = 0U; x < width; ++x)
         {
             auto const pixel = pixel_at(x, y);
             ASSERT_TRUE(pixel == black || pixel == magenta)
                 << "Unexpected color at pixel at ( " << x << ", " << y << ")";
 
-            if(pixel == black)
-            {
-                black_pixels += 1U;
-            }
-            else if(pixel == magenta)
+            if(pixel == magenta)
             {
                 magenta_pixels += 1U;
             }
@@ -510,41 +495,72 @@ TEST_F(ValidatedVulkanMemory, DrawsTriangle)
     }
 
     // Given a 64x64 image, and a 32px base and width, the "ideal" number of pixels of the
-    // triangle are 0.5*(32*32)=512. Then 512/4096 total pixels is 12.5%.
-    // The below test allows for 10% to 15% of the image to be magenta.
-    auto const pixel_ratio = static_cast<float>(magenta_pixels) / static_cast<float>(black_pixels);
-    EXPECT_NEAR(pixel_ratio, 0.125f, 0.025f);
+    // triangle are 0.5*(32*32)=512. Then 512/4096 total pixels is 12.5% magenta. But every
+    // device will vary, so the below test allows for 11.5% to 13.5% magenta.
+    auto const pixel_ratio =
+        static_cast<float>(magenta_pixels) / static_cast<float>(actual.size());
+    EXPECT_NEAR(pixel_ratio, 0.125f, 0.01f);
 }
 
 TEST_F(ValidatedVulkanMemory, ReusesPipelineAcrossRenderTargets)
 {
-    // First image, range, and layout
+    // First image byte array, image, and readback buffer
+    std::uint32_t constexpr width_a = 64U;
+    std::uint32_t constexpr height_a = 64U;
+
+    std::array<Rgba8, width_a * height_a> actual_a { };
+
     Image const image_a {
         *_allocator,
         {
-            .extent = { .width = 64U, .height = 64U },
+            .extent = { .width = width_a, .height = height_a },
             .format = vk::Format::eR8G8B8A8Unorm,
-            .usage = vk::ImageUsageFlagBits::eColorAttachment,
+            .usage = vk::ImageUsageFlagBits::eColorAttachment
+                     | vk::ImageUsageFlagBits::eTransferSrc,
         },
     };
-    auto const range_a =
-        full_subresource_range(image_a.description(), vk::ImageAspectFlagBits::eColor);
+
+    auto const range_a = full_subresource_range(image_a.description(),
+                                             vk::ImageAspectFlagBits::eColor);
     ImageView const view_a { *_logical_device, image_a, range_a };
 
+    Buffer const readback_a {
+        *_allocator,
+        {
+            .size = std::as_writable_bytes(std::span { actual_a }).size(),
+            .usage = vk::BufferUsageFlagBits::eTransferDst,
+            .access = MemoryAccess::Readback,
+        }
+    };
 
-    // Second image, range, and layout
+    // Second image byte array, image, and readback buffer
+    std::uint32_t constexpr width_b = 128U;
+    std::uint32_t constexpr height_b = 64U;
+
+    std::array<Rgba8, width_b * height_b> actual_b { };
+
     Image const image_b {
         *_allocator,
         {
-            .extent = { .width = 128U, .height = 64U },
+            .extent = { .width = width_b, .height = height_b },
             .format = vk::Format::eR8G8B8A8Unorm,
-            .usage = vk::ImageUsageFlagBits::eColorAttachment,
+            .usage = vk::ImageUsageFlagBits::eColorAttachment
+                     | vk::ImageUsageFlagBits::eTransferSrc,
         },
     };
-    auto const range_b =
-        full_subresource_range(image_b.description(), vk::ImageAspectFlagBits::eColor);
+
+    auto const range_b = full_subresource_range(image_b.description(),
+                                             vk::ImageAspectFlagBits::eColor);
     ImageView const view_b { *_logical_device, image_b, range_b };
 
+    Buffer const readback_b {
+        *_allocator,
+        {
+            .size = std::as_writable_bytes(std::span { actual_b }).size(),
+            .usage = vk::BufferUsageFlagBits::eTransferDst,
+            .access = MemoryAccess::Readback,
+        }
+    };
 
     // Pipeline
     PipelineLayout const pipeline_layout { *_logical_device };
@@ -552,139 +568,137 @@ TEST_F(ValidatedVulkanMemory, ReusesPipelineAcrossRenderTargets)
                                                  pipeline_layout,
                                                  vk::Format::eR8G8B8A8Unorm);
 
-    // First draw call
+    // Lambda for recording the draw call while sharing the pipeline
+    auto const record_triangle_into_target =
+        [&pipeline](vk::CommandBuffer const cmd,
+                    Image const &image,
+                    vk::ImageSubresourceRange const &range,
+                    ImageView const &view)
+        {
+            auto const pre_render = make_image_barrier(
+                image.handle(),
+                range,
+                {
+                    .layout = vk::ImageLayout::eUndefined,
+                    .stages = { },
+                    .access = { },
+                },
+                {
+                    .layout = vk::ImageLayout::eColorAttachmentOptimal,
+                    .stages = vk::PipelineStageFlagBits2::eColorAttachmentOutput,
+                    .access = vk::AccessFlagBits2::eColorAttachmentWrite,
+                }
+            );
+
+            record_image_barrier(cmd, pre_render);
+
+            vk::RenderingAttachmentInfo const color_attachment {
+                .imageView = view.handle(),
+                .imageLayout = vk::ImageLayout::eColorAttachmentOptimal,
+                .loadOp = vk::AttachmentLoadOp::eClear,
+                .storeOp = vk::AttachmentStoreOp::eStore,
+                .clearValue = vk::ClearValue {
+                    vk::ClearColorValue { std::array<float, 4> { 0.0f, 0.0f, 0.0f, 1.0f } },
+                },
+            };
+
+            vk::RenderingInfo const rendering {
+                .renderArea = {
+                    .offset = { .x = 0, .y = 0 },
+                    .extent = image.description().extent,
+                },
+                .layerCount = 1U,
+                .colorAttachmentCount = 1U,
+                .pColorAttachments = &color_attachment,
+            };
+
+            vk::Viewport const viewport {
+                .x = 0.0f,
+                .y = 0.0f,
+                .width = static_cast<float>(image.description().extent.width),
+                .height = static_cast<float>(image.description().extent.height),
+                .minDepth = 0.0f,
+                .maxDepth = 1.0f,
+            };
+
+            vk::Rect2D const scissor {
+                .offset = { .x = 0, .y = 0 },
+                .extent = image.description().extent,
+            };
+
+            cmd.beginRendering(rendering);
+            cmd.bindPipeline(vk::PipelineBindPoint::eGraphics, pipeline.handle());
+            cmd.setViewport(0U, viewport);
+            cmd.setScissor(0U, scissor);
+            cmd.draw(3U,1U,0U,0U);
+            cmd.endRendering();
+        };
+
+    // Preparing a lambda to capture everything as in DrawsTriangle, but we're
+    // only concerned about the ratio of pixel colors this time
+    auto const test_pixels = [](std::span<Rgba8 const> const actual,
+                                std::size_t const width,
+                                std::size_t const height)
+    {
+        std::uint32_t magenta_pixels = 0U;
+
+        for(auto y = 0U; y < height; ++y)
+        {
+            for (std::size_t x = 0U; x < width; ++x)
+            {
+                auto const pixel = actual[y * width + x];
+                ASSERT_TRUE(pixel == black || pixel == magenta)
+                    << "Unexpected color in target a at pixel at ( " << x << ", " << y << ")";
+
+                if(pixel == magenta)
+                {
+                    magenta_pixels += 1U;
+                }
+            }
+        }
+
+        auto const pixel_ratio =
+            static_cast<float>(magenta_pixels) / static_cast<float>(actual.size());
+        EXPECT_NEAR(pixel_ratio, 0.125f, 0.01f);
+    };
+
+    // First draw call and readback
     record_and_wait([&](vk::CommandBuffer const cmd)
     {
-        auto const pre_render = make_image_barrier(
-            image_a.handle(),
-            range_a,
-            {
-                .layout = vk::ImageLayout::eUndefined,
-                .stages = { },
-                .access = { },
-            },
+        record_triangle_into_target(cmd, image_a, range_a, view_a);
+
+        record_rgba8_readback_barriers(
+            cmd,
+            image_a,
+            readback_a,
             {
                 .layout = vk::ImageLayout::eColorAttachmentOptimal,
                 .stages = vk::PipelineStageFlagBits2::eColorAttachmentOutput,
                 .access = vk::AccessFlagBits2::eColorAttachmentWrite,
             }
         );
-
-        record_image_barrier(cmd, pre_render);
-
-        vk::RenderingAttachmentInfo const color_attachment {
-            .imageView = view_a.handle(),
-            .imageLayout = vk::ImageLayout::eColorAttachmentOptimal,
-            .loadOp = vk::AttachmentLoadOp::eClear,
-            .storeOp = vk::AttachmentStoreOp::eStore,
-            .clearValue = vk::ClearValue {
-                vk::ClearColorValue { std::array<float, 4> { 0.0f, 0.0f, 0.0f, 1.0f } },
-            },
-        };
-
-        vk::RenderingInfo const rendering {
-            .renderArea = {
-                .offset = { .x = 0, .y = 0 },
-                .extent = image_a.description().extent,
-            },
-            .layerCount = 1U,
-            .colorAttachmentCount = 1U,
-            .pColorAttachments = &color_attachment,
-        };
-
-        cmd.beginRendering(rendering);
-
-        cmd.bindPipeline(vk::PipelineBindPoint::eGraphics, pipeline.handle());
-
-        vk::Viewport const viewport {
-            .x = 0.0f,
-            .y = 0.0f,
-            .width = static_cast<float>(image_a.description().extent.width),
-            .height = static_cast<float>(image_a.description().extent.height),
-            .minDepth = 0.0f,
-            .maxDepth = 1.0f,
-        };
-
-        cmd.setViewport(0U, viewport);
-
-        vk::Rect2D const scissor {
-            .offset = { .x = 0, .y = 0 },
-            .extent = image_a.description().extent,
-        };
-
-        cmd.setScissor(0U, scissor);
-
-        cmd.draw(3U,1U,0U,0U);
-
-        cmd.endRendering();
     });
+    readback_a.read_into(std::as_writable_bytes(std::span { actual_a }));
+    test_pixels(actual_a, width_a, height_a);
 
-    // Second draw call
+    // Second draw call and readback
     record_and_wait([&](vk::CommandBuffer const cmd)
     {
-        auto const pre_render = make_image_barrier(
-            image_b.handle(),
-            range_b,
-            {
-                .layout = vk::ImageLayout::eUndefined,
-                .stages = { },
-                .access = { },
-            },
+        record_triangle_into_target(cmd, image_b, range_b, view_b);
+
+        record_rgba8_readback_barriers(
+            cmd,
+            image_b,
+            readback_b,
             {
                 .layout = vk::ImageLayout::eColorAttachmentOptimal,
                 .stages = vk::PipelineStageFlagBits2::eColorAttachmentOutput,
                 .access = vk::AccessFlagBits2::eColorAttachmentWrite,
             }
         );
-
-        record_image_barrier(cmd, pre_render);
-
-        vk::RenderingAttachmentInfo const color_attachment {
-            .imageView = view_b.handle(),
-            .imageLayout = vk::ImageLayout::eColorAttachmentOptimal,
-            .loadOp = vk::AttachmentLoadOp::eClear,
-            .storeOp = vk::AttachmentStoreOp::eStore,
-            .clearValue = vk::ClearValue {
-                vk::ClearColorValue { std::array<float, 4> { 0.0f, 0.0f, 0.0f, 1.0f } },
-            },
-        };
-
-        vk::RenderingInfo const rendering {
-            .renderArea = {
-                .offset = { .x = 0, .y = 0 },
-                .extent = image_b.description().extent,
-            },
-            .layerCount = 1U,
-            .colorAttachmentCount = 1U,
-            .pColorAttachments = &color_attachment,
-        };
-
-        cmd.beginRendering(rendering);
-
-        cmd.bindPipeline(vk::PipelineBindPoint::eGraphics, pipeline.handle());
-
-        vk::Viewport const viewport {
-            .x = 0.0f,
-            .y = 0.0f,
-            .width = static_cast<float>(image_b.description().extent.width),
-            .height = static_cast<float>(image_b.description().extent.height),
-            .minDepth = 0.0f,
-            .maxDepth = 1.0f,
-        };
-
-        cmd.setViewport(0U, viewport);
-
-        vk::Rect2D const scissor {
-            .offset = { .x = 0, .y = 0 },
-            .extent = image_b.description().extent,
-        };
-
-        cmd.setScissor(0U, scissor);
-
-        cmd.draw(3U,1U,0U,0U);
-
-        cmd.endRendering();
     });
+    readback_b.read_into(std::as_writable_bytes(std::span { actual_b }));
+    test_pixels(actual_b, width_b, height_b);
 }
 
 } // namespace cb::vulkan
