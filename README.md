@@ -34,11 +34,10 @@ CylinderBank is for learning, but I also want to be able to share it. From that,
 
 Run `cmake -P scripts/test_all.cmake` from the repository root for clean local validation of all supported development presets (six on Linux, five on Windows). Individual configurations can also be run with CMake workflow presets.
 
-See [CI and local validation](docs/CI.md) for the CI matrix, sanitizer policy, and reproduction instructions.
-
 ## Docs
 
 - [Roadmap](docs/ROADMAP.md)
+- [CI and local validation](docs/CI.md)
 - [Architecture](docs/ARCHITECTURE.md)
 - [Research backlog](docs/RESEARCH.md)
 - [Architectural decision records](docs/ADR/README.md)
