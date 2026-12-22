@@ -13,6 +13,10 @@
 #include <span>
 #include <type_traits>
 #include <array>
+#include <filesystem>
+#include <fstream>
+#include <stdexcept>
+#include <vector>
 #include <gtest/gtest.h>
 #include <vulkan/vulkan.hpp>
 
@@ -108,6 +112,105 @@ void record_rgba8_readback_barriers(vk::CommandBuffer const cmd,
     cmd.pipelineBarrier2(dependency_info);
 }
 
+}
+
+void write_bmp(std::filesystem::path const &path,
+               std::uint32_t const width,
+               std::uint32_t const height,
+               std::span<Rgba8 const> const pixels)
+{
+    // Deliberately limit this test utility to small images.
+    // This also keeps the size calculations within uint32_t.
+    if (width == 0U || height == 0U ||
+        width > 4096U || height > 4096U ||
+        pixels.size() != static_cast<std::size_t>(width) * height)
+    {
+        throw std::invalid_argument { "Invalid BMP image dimensions." };
+    }
+
+    std::uint32_t constexpr header_size = 54U;
+
+    auto const row_bytes = width * 3U;
+    auto const row_stride = (row_bytes + 3U) & ~3U;
+    auto const pixel_bytes = row_stride * height;
+    auto const file_size = header_size + pixel_bytes;
+
+    std::array<std::uint8_t, header_size> header { };
+
+    auto const put_u16 =
+        [&](std::size_t const offset, std::uint16_t const value)
+        {
+            header[offset] =
+                static_cast<std::uint8_t>(value & 0xFFU);
+
+            header[offset + 1U] =
+                static_cast<std::uint8_t>((value >> 8U) & 0xFFU);
+        };
+
+    auto const put_u32 =
+        [&](std::size_t const offset, std::uint32_t const value)
+        {
+            for (std::size_t i = 0U; i < 4U; ++i)
+            {
+                header[offset + i] =
+                    static_cast<std::uint8_t>(
+                        (value >> (8U * i)) & 0xFFU
+                    );
+            }
+        };
+
+    // Bitmap file header
+    put_u16(0U, 0x4D42U);  // BM signature
+    put_u32(2U, file_size);
+    put_u32(10U, header_size);  // Pixel data offset
+
+    // Bitmap info header
+    put_u32(14U, 40U);  // DIB header size
+    put_u32(18U, width);
+    put_u32(22U, height);
+    put_u16(26U, 1U);   // Planes
+    put_u16(28U, 24U);  // Bits per pixel
+    put_u32(34U, pixel_bytes);
+
+    std::ofstream file { path, std::ios::binary };
+
+    if (!file)
+    {
+        throw std::runtime_error { "Failed to open BMP file." };
+    }
+
+    file.write(reinterpret_cast<char const *>(header.data()),
+               static_cast<std::streamsize>(header.size()));
+
+    std::vector<std::uint8_t> row(row_stride, 0U);
+
+    // Positive BMP height means bottom-up pixel storage.
+    for (auto y = height; y != 0U; --y)
+    {
+        auto const source_y = y - 1U;
+
+        for (std::uint32_t x = 0U; x < width; ++x)
+        {
+            auto const &pixel =
+                pixels[static_cast<std::size_t>(source_y) * width + x];
+
+            auto const destination = static_cast<std::size_t>(x) * 3U;
+
+            row[destination]      = pixel[2U]; // B
+            row[destination + 1U] = pixel[1U]; // G
+            row[destination + 2U] = pixel[0U]; // R
+        }
+
+        file.write(reinterpret_cast<char const *>(row.data()),
+                   static_cast<std::streamsize>(row.size()));
+    }
+
+    file.close();
+
+    if (!file)
+    {
+        throw std::runtime_error { "Failed to write BMP file." };
+    }
 }
 
 TEST_F(ValidatedVulkanMemory, ClearsColorAttachment)
@@ -500,6 +603,8 @@ TEST_F(ValidatedVulkanMemory, DrawsTriangle)
     auto const pixel_ratio =
         static_cast<float>(magenta_pixels) / static_cast<float>(actual.size());
     EXPECT_NEAR(pixel_ratio, 0.125f, 0.01f);
+
+    write_bmp("triangle.bmp", width, height, actual);
 }
 
 TEST_F(ValidatedVulkanMemory, ReusesPipelineAcrossRenderTargets)
