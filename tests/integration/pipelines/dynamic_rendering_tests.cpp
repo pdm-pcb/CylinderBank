@@ -6,26 +6,138 @@
 #include "CylinderBank/vulkan/pipelines/GraphicsPipeline.hpp"
 #include "fixtures/ValidatedVulkanMemory.hpp"
 #include "make_triangle_pipeline.hpp"
+#include "CylinderBank/vulkan/memory/Buffer.hpp"
+#include "CylinderBank/vulkan/memory/memory_access.hpp"
 
+#include <cstdint>
+#include <span>
+#include <type_traits>
 #include <array>
 #include <gtest/gtest.h>
 #include <vulkan/vulkan.hpp>
 
+namespace
+{
+
+using Rgba8 = std::array<std::uint8_t, 4>;
+
+Rgba8 constexpr black   {   0U,   0U,   0U, 255U };
+Rgba8 constexpr red     { 255U,   0U,   0U, 255U };
+Rgba8 constexpr green   {   0U, 255U,   0U, 255U };
+Rgba8 constexpr magenta { 255U,   0U, 255U, 255U };
+
+static_assert(sizeof(Rgba8) == 4U);
+static_assert(std::is_trivially_copyable_v<Rgba8>);
+
+}
+
 namespace cb::vulkan
 {
 
+void record_rgba8_readback(vk::CommandBuffer const cmd,
+                           Image const &image,
+                           Buffer const &readback,
+                           ImageAccessScope const &source)
+{
+    auto const full_range = full_subresource_range(image.description(),
+                                                vk::ImageAspectFlagBits::eColor);
+
+    auto const pre_readback = make_image_barrier(
+        image.handle(),
+        full_range,
+        source,
+        {
+            .layout   = vk::ImageLayout::eTransferSrcOptimal,
+            .stages   = vk::PipelineStageFlagBits2::eCopy,
+            .access = vk::AccessFlagBits2::eTransferRead,
+        }
+    );
+
+    record_image_barrier(cmd, pre_readback);
+
+    vk::ImageSubresourceLayers const subresource = {
+        .aspectMask = vk::ImageAspectFlagBits::eColor,
+        .mipLevel = 0U,
+        .baseArrayLayer = 0U,
+        .layerCount = 1U,
+    };
+
+    vk::Extent3D const extent = {
+        .width = image.description().extent.width,
+        .height = image.description().extent.height,
+        .depth = 1U,
+    };
+
+    vk::BufferImageCopy2 const copy_region {
+        .bufferOffset = 0U,
+        .bufferRowLength = 0U,
+        .bufferImageHeight = 0U,
+        .imageSubresource = subresource,
+        .imageOffset = { .x = 0, .y = 0, .z = 0 },
+        .imageExtent = extent,
+    };
+
+    vk::CopyImageToBufferInfo2 const copy_info {
+        .srcImage= image.handle(),
+        .srcImageLayout = vk::ImageLayout::eTransferSrcOptimal,
+        .dstBuffer = readback.handle(),
+        .regionCount = 1U,
+        .pRegions = &copy_region,
+    };
+
+    cmd.copyImageToBuffer2(copy_info);
+
+    vk::BufferMemoryBarrier2 const pre_host_read {
+        .srcStageMask = vk::PipelineStageFlagBits2::eCopy,
+        .srcAccessMask = vk::AccessFlagBits2::eTransferWrite,
+
+        .dstStageMask = vk::PipelineStageFlagBits2::eHost,
+        .dstAccessMask = vk::AccessFlagBits2::eHostRead,
+
+        .srcQueueFamilyIndex=  vk::QueueFamilyIgnored,
+        .dstQueueFamilyIndex=  vk::QueueFamilyIgnored,
+
+        .buffer = readback.handle(),
+        .offset = 0U,
+        .size = readback.size(),
+    };
+
+    vk::DependencyInfo const dependency_info {
+        .bufferMemoryBarrierCount = 1U,
+        .pBufferMemoryBarriers = &pre_host_read,
+    };
+
+    cmd.pipelineBarrier2(dependency_info);
+}
+
 TEST_F(ValidatedVulkanMemory, ClearsColorAttachment)
 {
+    std::uint32_t constexpr width = 64U;
+    std::uint32_t constexpr height = 64U;
+
+    std::array<Rgba8, width * height> actual { };
+
     Image const image {
         *_allocator,
         {
-            .extent = { .width = 64U, .height = 64U },
+            .extent = { .width = width, .height = height },
             .format = vk::Format::eR8G8B8A8Unorm,
-            .usage = vk::ImageUsageFlagBits::eColorAttachment,
+            .usage = vk::ImageUsageFlagBits::eColorAttachment
+                     | vk::ImageUsageFlagBits::eTransferSrc,
         },
     };
 
-    auto const range = full_subresource_range(image.description(), vk::ImageAspectFlagBits::eColor);
+    Buffer const readback {
+        *_allocator,
+        {
+            .size = std::as_writable_bytes(std::span { actual }).size(),
+            .usage = vk::BufferUsageFlagBits::eTransferDst,
+            .access = MemoryAccess::Readback,
+        }
+    };
+
+    auto const range = full_subresource_range(image.description(),
+                                           vk::ImageAspectFlagBits::eColor);
 
     ImageView const view { *_logical_device, image, range };
 
@@ -38,42 +150,60 @@ TEST_F(ValidatedVulkanMemory, ClearsColorAttachment)
                 {
                     .layout = vk::ImageLayout::eUndefined,
                     .stages = { },
-                    .accesses = { },
+                    .access = { },
                 },
                 {
                     .layout = vk::ImageLayout::eColorAttachmentOptimal,
                     .stages = vk::PipelineStageFlagBits2::eColorAttachmentOutput,
-                    .accesses = vk::AccessFlagBits2::eColorAttachmentWrite,
+                    .access = vk::AccessFlagBits2::eColorAttachmentWrite,
                 }
             );
 
             record_image_barrier(cmd, pre_render);
 
-            vk::RenderingAttachmentInfo const color_attachment {
+            vk::RenderingAttachmentInfo const color_attachment_info {
                 .imageView = view.handle(),
                 .imageLayout = vk::ImageLayout::eColorAttachmentOptimal,
                 .loadOp = vk::AttachmentLoadOp::eClear,
                 .storeOp = vk::AttachmentStoreOp::eStore,
                 .clearValue = vk::ClearValue {
-                    vk::ClearColorValue { std::array<float, 4> { 0.0f, 0.0f, 0.0f, 1.0f } },
+                    vk::ClearColorValue { std::array<float, 4> { 0.0f, 1.0f, 0.0f, 1.0f } },
                 },
             };
 
-            vk::RenderingInfo const rendering {
+            vk::RenderingInfo const rendering_info {
                 .renderArea = {
                     .offset = { .x = 0, .y = 0 },
                     .extent = image.description().extent,
                 },
                 .layerCount = 1U,
                 .colorAttachmentCount = 1U,
-                .pColorAttachments = &color_attachment,
+                .pColorAttachments = &color_attachment_info,
             };
 
-            cmd.beginRendering(rendering);
+            cmd.beginRendering(rendering_info);
 
             cmd.endRendering();
+
+            record_rgba8_readback(
+                cmd,
+                image,
+                readback,
+                {
+                    .layout = vk::ImageLayout::eColorAttachmentOptimal,
+                    .stages = vk::PipelineStageFlagBits2::eColorAttachmentOutput,
+                    .access = vk::AccessFlagBits2::eColorAttachmentWrite,
+                }
+            );
         }
     );
+
+    readback.read_into(std::as_writable_bytes(std::span { actual }));
+
+    for(auto i = 0U; i < actual.size(); ++i)
+    {
+        ASSERT_EQ(actual[i], green) << "Pixel index: " << i;
+    }
 }
 
 TEST_F(ValidatedVulkanMemory, ClearsPartialRenderArea)
@@ -102,12 +232,12 @@ TEST_F(ValidatedVulkanMemory, ClearsPartialRenderArea)
                 {
                     .layout = vk::ImageLayout::eUndefined,
                     .stages = { },
-                    .accesses = { },
+                    .access = { },
                 },
                 {
                     .layout = vk::ImageLayout::eTransferDstOptimal,
                     .stages = vk::PipelineStageFlagBits2::eClear,
-                    .accesses = vk::AccessFlagBits2::eTransferWrite,
+                    .access = vk::AccessFlagBits2::eTransferWrite,
                 }
             );
 
@@ -130,12 +260,12 @@ TEST_F(ValidatedVulkanMemory, ClearsPartialRenderArea)
                 {
                     .layout = vk::ImageLayout::eTransferDstOptimal,
                     .stages = vk::PipelineStageFlagBits2::eClear,
-                    .accesses = vk::AccessFlagBits2::eTransferWrite,
+                    .access = vk::AccessFlagBits2::eTransferWrite,
                 },
                 {
                     .layout = vk::ImageLayout::eColorAttachmentOptimal,
                     .stages = vk::PipelineStageFlagBits2::eColorAttachmentOutput,
-                    .accesses = vk::AccessFlagBits2::eColorAttachmentWrite,
+                    .access = vk::AccessFlagBits2::eColorAttachmentWrite,
                 }
             );
 
@@ -200,12 +330,12 @@ TEST_F(ValidatedVulkanMemory, DrawsTriangle)
             {
                 .layout = vk::ImageLayout::eUndefined,
                 .stages = { },
-                .accesses = { },
+                .access = { },
             },
             {
                 .layout = vk::ImageLayout::eColorAttachmentOptimal,
                 .stages = vk::PipelineStageFlagBits2::eColorAttachmentOutput,
-                .accesses = vk::AccessFlagBits2::eColorAttachmentWrite,
+                .access = vk::AccessFlagBits2::eColorAttachmentWrite,
             }
         );
 
@@ -315,12 +445,12 @@ TEST_F(ValidatedVulkanMemory, ReusesPipelineAcrossRenderTargets)
             {
                 .layout = vk::ImageLayout::eUndefined,
                 .stages = { },
-                .accesses = { },
+                .access = { },
             },
             {
                 .layout = vk::ImageLayout::eColorAttachmentOptimal,
                 .stages = vk::PipelineStageFlagBits2::eColorAttachmentOutput,
-                .accesses = vk::AccessFlagBits2::eColorAttachmentWrite,
+                .access = vk::AccessFlagBits2::eColorAttachmentWrite,
             }
         );
 
@@ -382,12 +512,12 @@ TEST_F(ValidatedVulkanMemory, ReusesPipelineAcrossRenderTargets)
             {
                 .layout = vk::ImageLayout::eUndefined,
                 .stages = { },
-                .accesses = { },
+                .access = { },
             },
             {
                 .layout = vk::ImageLayout::eColorAttachmentOptimal,
                 .stages = vk::PipelineStageFlagBits2::eColorAttachmentOutput,
-                .accesses = vk::AccessFlagBits2::eColorAttachmentWrite,
+                .access = vk::AccessFlagBits2::eColorAttachmentWrite,
             }
         );
 

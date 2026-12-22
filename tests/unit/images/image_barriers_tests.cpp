@@ -29,12 +29,12 @@ TEST(ImageBarriersTests, TransitionsUndefinedToCopyDestination)
         {
             .layout = vk::ImageLayout::eUndefined,
             .stages = vk::PipelineStageFlagBits2::eNone,
-            .accesses = vk::AccessFlagBits2::eNone,
+            .access = vk::AccessFlagBits2::eNone,
         },
         {
             .layout = vk::ImageLayout::eTransferDstOptimal,
             .stages = vk::PipelineStageFlagBits2::eCopy,
-            .accesses = vk::AccessFlagBits2::eTransferWrite,
+            .access = vk::AccessFlagBits2::eTransferWrite,
         }
     );
 
@@ -74,12 +74,12 @@ TEST(ImageBarriersTests, CopyDestinationBecomesCopySource)
         {
             .layout = vk::ImageLayout::eTransferDstOptimal,
             .stages = vk::PipelineStageFlagBits2::eCopy,
-            .accesses = vk::AccessFlagBits2::eTransferWrite,
+            .access = vk::AccessFlagBits2::eTransferWrite,
         },
         {
             .layout = vk::ImageLayout::eTransferSrcOptimal,
             .stages = vk::PipelineStageFlagBits2::eCopy,
-            .accesses = vk::AccessFlagBits2::eTransferRead,
+            .access = vk::AccessFlagBits2::eTransferRead,
         }
     );
 
@@ -119,12 +119,12 @@ TEST(ImageBarriersTests, CopyDestinationBecomesShaderReadable)
         {
             .layout = vk::ImageLayout::eTransferDstOptimal,
             .stages = vk::PipelineStageFlagBits2::eCopy,
-            .accesses = vk::AccessFlagBits2::eTransferWrite,
+            .access = vk::AccessFlagBits2::eTransferWrite,
         },
         {
             .layout = vk::ImageLayout::eShaderReadOnlyOptimal,
             .stages = vk::PipelineStageFlagBits2::eFragmentShader,
-            .accesses = vk::AccessFlagBits2::eShaderSampledRead,
+            .access = vk::AccessFlagBits2::eShaderSampledRead,
         }
     );
 
@@ -164,12 +164,12 @@ TEST(ImageBarriersTests, SynchronizesWithoutLayoutTransition)
         {
             .layout = vk::ImageLayout::eGeneral,
             .stages = vk::PipelineStageFlagBits2::eComputeShader,
-            .accesses = vk::AccessFlagBits2::eShaderStorageWrite,
+            .access = vk::AccessFlagBits2::eShaderStorageWrite,
         },
         {
             .layout = vk::ImageLayout::eGeneral,
             .stages = vk::PipelineStageFlagBits2::eFragmentShader,
-            .accesses = vk::AccessFlagBits2::eShaderSampledRead,
+            .access = vk::AccessFlagBits2::eShaderSampledRead,
         }
     );
 

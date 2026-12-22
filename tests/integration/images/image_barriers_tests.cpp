@@ -35,7 +35,7 @@ TEST_F(ValidatedVulkanMemory, TransitionsImageLayout)
             {
                 .layout = vk::ImageLayout::eTransferDstOptimal,
                 .stages = vk::PipelineStageFlagBits2::eCopy,
-                .accesses = vk::AccessFlagBits2::eTransferWrite,
+                .access = vk::AccessFlagBits2::eTransferWrite,
             });
 
         record_image_barrier(cmd, barrier);

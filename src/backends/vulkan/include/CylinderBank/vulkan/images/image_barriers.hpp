@@ -10,7 +10,7 @@ struct ImageAccessScope final
 {
     vk::ImageLayout layout { };
     vk::PipelineStageFlags2 stages { };
-    vk::AccessFlags2 accesses { };
+    vk::AccessFlags2 access { };
 };
 
 [[nodiscard]] constexpr
@@ -21,9 +21,9 @@ vk::ImageMemoryBarrier2 make_image_barrier(vk::Image const image,
 {
     return {
         .srcStageMask = source.stages,
-        .srcAccessMask = source.accesses,
+        .srcAccessMask = source.access,
         .dstStageMask = destination.stages,
-        .dstAccessMask = destination.accesses,
+        .dstAccessMask = destination.access,
         .oldLayout = source.layout,
         .newLayout = destination.layout,
         .srcQueueFamilyIndex = vk::QueueFamilyIgnored,

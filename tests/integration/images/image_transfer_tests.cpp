@@ -54,12 +54,12 @@ TEST_F(ValidatedVulkanMemory, ClearsImageAndReadsBack)
                 {
                     .layout = vk::ImageLayout::eUndefined,
                     .stages = { },
-                    .accesses = { },
+                    .access = { },
                 },
                 {
                     .layout = vk::ImageLayout::eTransferDstOptimal,
                     .stages = vk::PipelineStageFlagBits2::eClear,
-                    .accesses = vk::AccessFlagBits2::eTransferWrite,
+                    .access = vk::AccessFlagBits2::eTransferWrite,
                 }
             );
 
@@ -82,12 +82,12 @@ TEST_F(ValidatedVulkanMemory, ClearsImageAndReadsBack)
                 {
                     .layout = vk::ImageLayout::eTransferDstOptimal,
                     .stages = vk::PipelineStageFlagBits2::eClear,
-                    .accesses = vk::AccessFlagBits2::eTransferWrite,
+                    .access = vk::AccessFlagBits2::eTransferWrite,
                 },
                 {
                     .layout = vk::ImageLayout::eTransferSrcOptimal,
                     .stages = vk::PipelineStageFlagBits2::eCopy,
-                    .accesses = vk::AccessFlagBits2::eTransferRead,
+                    .access = vk::AccessFlagBits2::eTransferRead,
                 }
             );
 
@@ -213,12 +213,12 @@ TEST_F(ValidatedVulkanMemory, UploadsViaImage)
             {
                 .layout = vk::ImageLayout::eUndefined,
                 .stages = { },
-                .accesses = { },
+                .access = { },
             },
             {
                 .layout = vk::ImageLayout::eTransferDstOptimal,
                 .stages = vk::PipelineStageFlagBits2::eCopy,
-                .accesses = vk::AccessFlagBits2::eTransferWrite,
+                .access = vk::AccessFlagBits2::eTransferWrite,
             }
         );
 
@@ -257,12 +257,12 @@ TEST_F(ValidatedVulkanMemory, UploadsViaImage)
             {
                 .layout = vk::ImageLayout::eTransferDstOptimal,
                 .stages = vk::PipelineStageFlagBits2::eCopy,
-                .accesses = vk::AccessFlagBits2::eTransferWrite,
+                .access = vk::AccessFlagBits2::eTransferWrite,
             },
             {
                 .layout = vk::ImageLayout::eTransferSrcOptimal,
                 .stages = vk::PipelineStageFlagBits2::eCopy,
-                .accesses = vk::AccessFlagBits2::eTransferRead,
+                .access = vk::AccessFlagBits2::eTransferRead,
             }
         );
 
@@ -364,12 +364,12 @@ TEST_F(ValidatedVulkanMemory, CopiesIntoImageSubregion)
             {
                 .layout = vk::ImageLayout::eUndefined,
                 .stages = { },
-                .accesses = { },
+                .access = { },
             },
             {
                 .layout = vk::ImageLayout::eTransferDstOptimal,
                 .stages = vk::PipelineStageFlagBits2::eClear,
-                .accesses = vk::AccessFlagBits2::eTransferWrite,
+                .access = vk::AccessFlagBits2::eTransferWrite,
             }
         );
 
@@ -393,12 +393,12 @@ TEST_F(ValidatedVulkanMemory, CopiesIntoImageSubregion)
             {
                 .layout = vk::ImageLayout::eTransferDstOptimal,
                 .stages = vk::PipelineStageFlagBits2::eClear,
-                .accesses = vk::AccessFlagBits2::eTransferWrite,
+                .access = vk::AccessFlagBits2::eTransferWrite,
             },
             {
                 .layout = vk::ImageLayout::eTransferDstOptimal,
                 .stages = vk::PipelineStageFlagBits2::eCopy,
-                .accesses = vk::AccessFlagBits2::eTransferWrite,
+                .access = vk::AccessFlagBits2::eTransferWrite,
             }
         );
 
@@ -438,12 +438,12 @@ TEST_F(ValidatedVulkanMemory, CopiesIntoImageSubregion)
                 .layout = vk::ImageLayout::eTransferDstOptimal,
                 .stages = vk::PipelineStageFlagBits2::eClear
                           | vk::PipelineStageFlagBits2::eCopy,
-                .accesses = vk::AccessFlagBits2::eTransferWrite,
+                .access = vk::AccessFlagBits2::eTransferWrite,
             },
             {
                 .layout = vk::ImageLayout::eTransferSrcOptimal,
                 .stages = vk::PipelineStageFlagBits2::eCopy,
-                .accesses = vk::AccessFlagBits2::eTransferRead,
+                .access = vk::AccessFlagBits2::eTransferRead,
             }
         );
 
@@ -557,12 +557,12 @@ TEST_F(ValidatedVulkanMemory, UploadsImageWithPaddedRows)
             {
                 .layout = vk::ImageLayout::eUndefined,
                 .stages = { },
-                .accesses = { },
+                .access = { },
             },
             {
                 .layout = vk::ImageLayout::eTransferDstOptimal,
                 .stages = vk::PipelineStageFlagBits2::eClear,
-                .accesses = vk::AccessFlagBits2::eTransferWrite,
+                .access = vk::AccessFlagBits2::eTransferWrite,
             }
         );
 
@@ -586,12 +586,12 @@ TEST_F(ValidatedVulkanMemory, UploadsImageWithPaddedRows)
             {
                 .layout = vk::ImageLayout::eTransferDstOptimal,
                 .stages = vk::PipelineStageFlagBits2::eClear,
-                .accesses = vk::AccessFlagBits2::eTransferWrite,
+                .access = vk::AccessFlagBits2::eTransferWrite,
             },
             {
                 .layout = vk::ImageLayout::eTransferDstOptimal,
                 .stages = vk::PipelineStageFlagBits2::eCopy,
-                .accesses = vk::AccessFlagBits2::eTransferWrite,
+                .access = vk::AccessFlagBits2::eTransferWrite,
             }
         );
 
@@ -631,12 +631,12 @@ TEST_F(ValidatedVulkanMemory, UploadsImageWithPaddedRows)
                 .layout = vk::ImageLayout::eTransferDstOptimal,
                 .stages = vk::PipelineStageFlagBits2::eClear
                           | vk::PipelineStageFlagBits2::eCopy,
-                .accesses = vk::AccessFlagBits2::eTransferWrite,
+                .access = vk::AccessFlagBits2::eTransferWrite,
             },
             {
                 .layout = vk::ImageLayout::eTransferSrcOptimal,
                 .stages = vk::PipelineStageFlagBits2::eCopy,
-                .accesses = vk::AccessFlagBits2::eTransferRead,
+                .access = vk::AccessFlagBits2::eTransferRead,
             }
         );
 
@@ -731,12 +731,12 @@ TEST_F(ValidatedVulkanMemory, AccessesMipLevelsIndependently)
             {
                 .layout = vk::ImageLayout::eUndefined,
                 .stages = { },
-                .accesses = { },
+                .access = { },
             },
             {
                 .layout = vk::ImageLayout::eTransferDstOptimal,
                 .stages = vk::PipelineStageFlagBits2::eClear,
-                .accesses = vk::AccessFlagBits2::eTransferWrite,
+                .access = vk::AccessFlagBits2::eTransferWrite,
             }
         );
 
@@ -759,12 +759,12 @@ TEST_F(ValidatedVulkanMemory, AccessesMipLevelsIndependently)
             {
                 .layout = vk::ImageLayout::eTransferDstOptimal,
                 .stages = vk::PipelineStageFlagBits2::eClear,
-                .accesses = vk::AccessFlagBits2::eTransferWrite,
+                .access = vk::AccessFlagBits2::eTransferWrite,
             },
             {
                 .layout = vk::ImageLayout::eTransferSrcOptimal,
                 .stages = vk::PipelineStageFlagBits2::eCopy,
-                .accesses = vk::AccessFlagBits2::eTransferRead,
+                .access = vk::AccessFlagBits2::eTransferRead,
             }
         );
 
@@ -777,12 +777,12 @@ TEST_F(ValidatedVulkanMemory, AccessesMipLevelsIndependently)
             {
                 .layout = vk::ImageLayout::eUndefined,
                 .stages = { },
-                .accesses = { },
+                .access = { },
             },
             {
                 .layout = vk::ImageLayout::eTransferDstOptimal,
                 .stages = vk::PipelineStageFlagBits2::eClear,
-                .accesses = vk::AccessFlagBits2::eTransferWrite,
+                .access = vk::AccessFlagBits2::eTransferWrite,
             }
         );
 
@@ -803,12 +803,12 @@ TEST_F(ValidatedVulkanMemory, AccessesMipLevelsIndependently)
             {
                 .layout = vk::ImageLayout::eTransferDstOptimal,
                 .stages = vk::PipelineStageFlagBits2::eClear,
-                .accesses = vk::AccessFlagBits2::eTransferWrite,
+                .access = vk::AccessFlagBits2::eTransferWrite,
             },
             {
                 .layout = vk::ImageLayout::eTransferSrcOptimal,
                 .stages = vk::PipelineStageFlagBits2::eCopy,
-                .accesses = vk::AccessFlagBits2::eTransferRead,
+                .access = vk::AccessFlagBits2::eTransferRead,
             }
         );
 

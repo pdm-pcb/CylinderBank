@@ -61,7 +61,7 @@ Milestones are roughly ordered by dependency, and everything is aspirational.
 - [ ] glTF 2.0 / GLB import; meshes, primitives, accessors, and node hierarchies
 - [ ] Asset identifiers, resource ownership, and basic asset caching
 - [ ] Linear color workflow, sRGB handling, HDR intermediates, and tone mapping
-- [ ] Surface normals, Blinn-Phong lighting, and directional, point, and spot lights
+- [ ] Surface normals, Blinn-Phong lighting, and directional, point, and spotlights
 - [ ] Material representation, texture bindings, and material instances
 - [ ] Tangent-space mathematics and normal mapping
 - [ ] Metallic-roughness PBR; emissive, occlusion, and other material maps
