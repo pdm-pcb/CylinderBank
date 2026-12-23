@@ -42,21 +42,22 @@ function(cb_initialize_sanitizers)
             )
         endif()
 
-        elseif(CMAKE_SYSTEM_NAME STREQUAL "Windows"
-            AND CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
+    elseif(CMAKE_SYSTEM_NAME STREQUAL "Windows"
+        AND CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
 
-            if(CB_ENABLE_UBSAN)
-                message(FATAL_ERROR "Native MSVC does not support UBSan")
-            endif()
+        if(CB_ENABLE_UBSAN)
+            message(FATAL_ERROR "Native MSVC does not support UBSan")
+        endif()
 
-            if(NOT CMAKE_BUILD_TYPE STREQUAL "RelWithDebInfo")
-                message(FATAL_ERROR
-                        "CylinderBank's MSVC ASan configuration "
-                        "currently requires RelWithDebInfo")
-            endif()
+        if(NOT CMAKE_BUILD_TYPE STREQUAL "RelWithDebInfo")
+            message(FATAL_ERROR
+                    "CylinderBank's MSVC ASan configuration "
+                    "currently requires RelWithDebInfo")
+        endif()
 
-            target_compile_options(cb_sanitizers INTERFACE /fsanitize=address)
-            target_link_options(cb_sanitizers INTERFACE /INCREMENTAL:NO)
+        target_compile_options(cb_sanitizers INTERFACE /fsanitize=address)
+        target_link_options(cb_sanitizers INTERFACE /INCREMENTAL:NO)
+
     else()
         message(FATAL_ERROR
             "CylinderBank: Sanitizers are not yet supported for "

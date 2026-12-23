@@ -37,6 +37,8 @@ target_include_directories(
     CylinderBank_Vulkan
     PUBLIC
         "${CMAKE_CURRENT_SOURCE_DIR}/include"
+    PRIVATE
+        "${CylinderBank_BINARY_DIR}/generated/include"
 )
 
 target_link_libraries(

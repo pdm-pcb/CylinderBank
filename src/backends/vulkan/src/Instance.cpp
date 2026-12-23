@@ -5,6 +5,7 @@
 #include "CylinderBank/vulkan/debug_messenger.hpp"
 #include "CylinderBank/vulkan/DiagCollector.hpp"
 #include "CylinderBank/vulkan/validation.hpp"
+#include "CylinderBank/version.hpp"
 
 #include <algorithm>
 #include <cstdint>
@@ -122,7 +123,12 @@ Instance::Instance(Config const &config) :
         .pApplicationName = config.app_name.data(),
         .applicationVersion = config.app_version,
         .pEngineName = "CylinderBank",
-        .engineVersion = vk::makeVersion(0, 1, 0),
+        .engineVersion = vk::makeApiVersion(
+            0U,
+            cb::version_major,
+            cb::version_minor,
+            cb::version_patch
+        ),
         .apiVersion = _api_version,
     };
 

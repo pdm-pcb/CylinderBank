@@ -8,7 +8,9 @@ Milestones are roughly ordered by dependency, and everything is aspirational.
 - Test-driven development, appropriate integration tests, and reproducible builds
 - Explicit ownership, maintainable interfaces, and measurable performance
 - Consumable CMake libraries with optional subsystems and documented dependencies
-- Vulkan first; additional graphics backends for funsies
+- Establish correctness and performance baselines before introducing alternative algorithms.
+- Maintain reproducible demo applications and versioned runtime assets.
+- Preserve headless simulation and backend-independent algorithm testing.
 
 ## Platform targets
 
@@ -38,6 +40,9 @@ Milestones are roughly ordered by dependency, and everything is aspirational.
 - [ ] `Hello, Triangle`
 - [ ] Frames in flight, deferred resource lifetimes, and swapchain recreation
 - [ ] Clean build and execution instructions
+- [ ] Verify standalone configuration without CMake presets on Windows and Linux.
+- [ ] Verify the native Visual Studio generator.
+- [ ] Document required toolchain environment initialization for Ninja builds.
   
 **Exit:** Render a triangle in a resizable window on both primary platforms, with passing tests and no validation issues.
 
@@ -54,6 +59,10 @@ Milestones are roughly ordered by dependency, and everything is aspirational.
 - [ ] Verify Android pause, resume, surface recreation and exit
 - [ ] Platform-appropriate startup diagnostics reporting the selected physical device, negotiated Vulkan API version, and enabled validation state
 - [ ] Document platform requirements and reproducible deployment procedures
+- [ ] Automated engine version management and build identification
+- [ ] CMake installation rules and CPack application packaging
+- [ ] GitHub Actions release workflow and artifact publication
+- [ ] Package checksums and automatically generated release notes
 
 **Exit:** The same renderer produces the same triangle across all targeted hardware classes, with no unnecessary platform-specific changes to its core.
 

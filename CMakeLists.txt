@@ -1,9 +1,24 @@
 cmake_minimum_required(VERSION 3.31)
 
+set_property(
+    DIRECTORY APPEND PROPERTY
+    CMAKE_CONFIGURE_DEPENDS
+    "${CMAKE_CURRENT_SOURCE_DIR}/.version"
+)
+
+file(READ "${CMAKE_CURRENT_SOURCE_DIR}/.version" CYLINDERBANK_VERSION)
+string(STRIP "${CYLINDERBANK_VERSION}" CYLINDERBANK_VERSION)
+
 project(
     CylinderBank
-    VERSION 0.1.0
-    LANGUAGES C CXX
+        VERSION "${CYLINDERBANK_VERSION}"
+        LANGUAGES C CXX
+)
+
+configure_file(
+    "cmake/templates/version.hpp.in"
+    "${CMAKE_CURRENT_BINARY_DIR}/generated/include/CylinderBank/version.hpp"
+    @ONLY
 )
 
 find_package(Threads REQUIRED)

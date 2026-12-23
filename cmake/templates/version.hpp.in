@@ -1,0 +1,18 @@
+#ifndef CYLINDERBANK_VERSION_HPP
+#define CYLINDERBANK_VERSION_HPP
+
+#include <cstdint>
+#include <string_view>
+
+namespace cb
+{
+
+inline constexpr std::uint32_t version_major { @PROJECT_VERSION_MAJOR@ };
+inline constexpr std::uint32_t version_minor { @PROJECT_VERSION_MINOR@ };
+inline constexpr std::uint32_t version_patch { @PROJECT_VERSION_PATCH@ };
+
+inline constexpr std::string_view version_string { "@PROJECT_VERSION@" };
+
+} // namespace cb
+
+#endif // CYLINDERBANK_VERSION_HPP

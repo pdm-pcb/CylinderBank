@@ -1,11 +1,13 @@
 cmake_minimum_required(VERSION 3.31)
 
+# Normalize CB_CLEAN for consumption by bootstrap below
 if(CB_CLEAN)
     set(CB_CLEAN ON)
 else()
     set(CB_CLEAN OFF)
 endif()
 
+# Go
 if(CMAKE_HOST_WIN32 AND NOT CB_VS_ENV_READY)
     find_program(
         VSWHERE
