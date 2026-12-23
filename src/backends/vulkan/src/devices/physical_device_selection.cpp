@@ -33,7 +33,8 @@ namespace cb::vulkan
 std::optional<PhysicalDeviceSelection> select_physical_device(
     std::span<PhysicalDeviceCapabilities const> const devices,
     PhysicalDeviceRequests const &requests,
-    std::uint32_t const instance_api_version)
+    std::uint32_t const instance_api_version,
+    bool const require_presentation)
 {
     std::optional<PhysicalDeviceSelection> best;
     std::pair<std::uint32_t, std::uint32_t> best_rank { };
@@ -43,7 +44,8 @@ std::optional<PhysicalDeviceSelection> select_physical_device(
         auto plan = evaluate_physical_device(
             devices[i],
             requests,
-            instance_api_version
+            instance_api_version,
+            require_presentation
         );
 
         if (!plan)

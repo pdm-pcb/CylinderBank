@@ -13,6 +13,14 @@
 namespace cb::vulkan
 {
 
+struct PresentationCapabilities final
+{
+    std::vector<vk::Bool32> queue_support;
+
+    bool has_surface_formats { false };
+    bool has_present_modes { false };
+};
+
 struct PhysicalDeviceCapabilities final
 {
     std::string name;
@@ -20,9 +28,10 @@ struct PhysicalDeviceCapabilities final
     std::uint32_t api_version { 0U };
     vk::PhysicalDeviceType type { vk::PhysicalDeviceType::eOther };
 
-    PhysicalDeviceFeatureConfig features { };
-
     std::vector<vk::QueueFamilyProperties> queue_families { };
+    std::optional<PresentationCapabilities> presentation { std::nullopt };
+
+    PhysicalDeviceFeatureConfig features { };
     std::vector<std::string> extensions { };
 };
 
@@ -35,10 +44,13 @@ struct PhysicalDeviceRequests final
 struct PhysicalDevicePlan final
 {
     std::uint32_t api_version { 0U };
+
     std::uint32_t graphics_queue_family_index { 0U };
+    std::optional<std::uint32_t> present_queue_family_index { std::nullopt };
 
     PhysicalDeviceFeatureConfig features { };
     std::vector<std::string> extensions { };
+
 };
 
 enum class PhysicalDeviceRejection : std::uint8_t
@@ -46,14 +58,19 @@ enum class PhysicalDeviceRejection : std::uint8_t
     UnsupportedApiVersion,
     MissingGraphicsQueue,
     MissingRequiredFeature,
-    MissingRequiredExtension
+    MissingRequiredExtension,
+    MissingPresentationCapabilities,
+    MissingPresentQueue,
+    MissingSurfaceFormats,
+    MissingPresentModes,
 };
 
 [[nodiscard]]
 std::expected<PhysicalDevicePlan, PhysicalDeviceRejection>
 evaluate_physical_device(PhysicalDeviceCapabilities const &capabilities,
                          PhysicalDeviceRequests const &requests,
-                         std::uint32_t instance_api_version);
+                         std::uint32_t instance_api_version,
+                         bool require_presentation = false);
 
 } // namespace cb::vulkan
 

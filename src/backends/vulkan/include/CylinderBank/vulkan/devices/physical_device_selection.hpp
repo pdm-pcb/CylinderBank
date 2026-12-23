@@ -23,8 +23,8 @@ struct PhysicalDeviceSelection final
 std::optional<PhysicalDeviceSelection> select_physical_device(
     std::span<PhysicalDeviceCapabilities const> devices,
     PhysicalDeviceRequests const &requests,
-    std::uint32_t instance_api_version
-);
+    std::uint32_t instance_api_version,
+    bool require_presentation = false);
 
 } // namespace cb::vulkan
 

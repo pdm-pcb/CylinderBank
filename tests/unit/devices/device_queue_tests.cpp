@@ -1,4 +1,4 @@
-#include "CylinderBank/vulkan/devices/device_queues.hpp"
+#include "CylinderBank/vulkan/devices/physical_device_queues.hpp"
 
 #include <gtest/gtest.h>
 #include <vector>
@@ -6,7 +6,6 @@
 
 namespace cb::vulkan
 {
-
 static_assert(noexcept(select_graphics_queue_family({ })));
 
 TEST(DeviceQueueTests, RejectsEmptyQueueFamilies)
@@ -85,6 +84,211 @@ TEST(DeviceQueueTests, RejectsFamilyWithGraphicsButZeroQueues)
     auto const result = select_graphics_queue_family(families);
 
     EXPECT_FALSE(result.has_value());
+}
+
+TEST(DeviceQueueTests, PrefersCombinedQueueFamily)
+{
+    std::vector<vk::QueueFamilyProperties> const families {
+        {
+            .queueFlags = vk::QueueFlagBits::eGraphics,
+            .queueCount = 1U,
+        },
+        {
+            .queueFlags = vk::QueueFlagBits::eTransfer,
+            .queueCount = 1U,
+        },
+        {
+            .queueFlags = vk::QueueFlagBits::eGraphics,
+            .queueCount = 1U,
+        },
+    };
+
+    std::array<vk::Bool32, 3U> const presentation_support {
+        vk::False,
+        vk::True,
+        vk::True,
+    };
+
+    auto const result =
+        select_presentation_queue_families(families, presentation_support);
+
+    ASSERT_TRUE(result.has_value());
+    EXPECT_EQ(result->graphics_index, 2U);
+    EXPECT_EQ(result->present_index, 2U);
+}
+
+TEST(DeviceQueueTests, SelectsSeparateQueueFamilies)
+{
+    std::vector<vk::QueueFamilyProperties> const families {
+        {
+            .queueFlags = vk::QueueFlagBits::eGraphics,
+            .queueCount = 1U,
+        },
+        {
+            .queueFlags = vk::QueueFlagBits::eTransfer,
+            .queueCount = 1U,
+        },
+        {
+            .queueFlags = vk::QueueFlagBits::eCompute,
+            .queueCount = 1U,
+        },
+    };
+
+    std::array<vk::Bool32, 3U> const presentation_support {
+        vk::False,
+        vk::True,
+        vk::True,
+    };
+
+    auto const result =
+        select_presentation_queue_families(families, presentation_support);
+
+    ASSERT_TRUE(result.has_value());
+    EXPECT_EQ(result->graphics_index, 0U);
+    EXPECT_EQ(result->present_index, 1U);
+}
+
+TEST(DeviceQueueTests, RejectsMissingGraphicsQueue)
+{
+    std::vector<vk::QueueFamilyProperties> const families {
+        {
+            .queueFlags = vk::QueueFlagBits::eVideoDecodeKHR,
+            .queueCount = 1U,
+        },
+        {
+            .queueFlags = vk::QueueFlagBits::eTransfer,
+            .queueCount = 1U,
+        },
+        {
+            .queueFlags = vk::QueueFlagBits::eCompute,
+            .queueCount = 1U,
+        },
+    };
+
+    std::array<vk::Bool32, 3U> const presentation_support {
+        vk::True,
+        vk::True,
+        vk::True,
+    };
+
+    auto const result =
+        select_presentation_queue_families(families, presentation_support);
+
+    EXPECT_FALSE(result.has_value());
+}
+
+TEST(DeviceQueueTests, RejectsMissingPresentationQueue)
+{
+    std::vector<vk::QueueFamilyProperties> const families {
+        {
+            .queueFlags = vk::QueueFlagBits::eGraphics,
+            .queueCount = 1U,
+        },
+        {
+            .queueFlags = vk::QueueFlagBits::eTransfer,
+            .queueCount = 1U,
+        },
+        {
+            .queueFlags = vk::QueueFlagBits::eGraphics,
+            .queueCount = 1U,
+        },
+    };
+
+    std::array<vk::Bool32, 3U> const presentation_support {
+        vk::False,
+        vk::False,
+        vk::False,
+    };
+
+    auto const result =
+        select_presentation_queue_families(families, presentation_support);
+
+    EXPECT_FALSE(result.has_value());
+}
+
+TEST(DeviceQueueTests, RejectsMismatchedQueueSupportCount)
+{
+    std::vector<vk::QueueFamilyProperties> const families {
+        {
+            .queueFlags = vk::QueueFlagBits::eGraphics,
+            .queueCount = 1U,
+        },
+        {
+            .queueFlags = vk::QueueFlagBits::eTransfer,
+            .queueCount = 1U,
+        },
+    };
+
+    std::array<vk::Bool32, 3U> const presentation_support {
+        vk::False,
+        vk::False,
+        vk::False,
+    };
+
+    EXPECT_THROW(
+        static_cast<void>(select_presentation_queue_families(families, presentation_support)),
+        std::invalid_argument
+    );
+}
+
+TEST(DeviceQueueTests, RejectsPresentationFamilyWithZeroQueues)
+{
+    std::vector<vk::QueueFamilyProperties> const families {
+        {
+            .queueFlags = vk::QueueFlagBits::eGraphics,
+            .queueCount = 1U,
+        },
+        {
+            .queueFlags = vk::QueueFlagBits::eTransfer,
+            .queueCount = 1U,
+        },
+        {
+            .queueFlags = vk::QueueFlagBits::eGraphics,
+            .queueCount = 0U,
+        },
+    };
+
+    std::array<vk::Bool32, 3U> const presentation_support {
+        vk::False,
+        vk::False,
+        vk::True,
+    };
+
+    auto const result =
+        select_presentation_queue_families(families, presentation_support);
+
+    EXPECT_FALSE(result.has_value());
+}
+
+TEST(DeviceQueueTests, PrefersFirstEquivalentCombinedFamily)
+{
+    std::vector<vk::QueueFamilyProperties> const families {
+        {
+            .queueFlags = vk::QueueFlagBits::eTransfer,
+            .queueCount = 1U,
+        },
+        {
+            .queueFlags = vk::QueueFlagBits::eGraphics,
+            .queueCount = 1U,
+        },
+        {
+            .queueFlags = vk::QueueFlagBits::eGraphics,
+            .queueCount = 1U,
+        },
+    };
+
+    std::array<vk::Bool32, 3U> const presentation_support {
+        vk::False,
+        vk::True,
+        vk::True,
+    };
+
+    auto const result =
+        select_presentation_queue_families(families, presentation_support);
+
+    ASSERT_TRUE(result.has_value());
+    EXPECT_EQ(result->graphics_index, 1U);
+    EXPECT_EQ(result->present_index, 1U);
 }
 
 } // namespace cb::vulkan
