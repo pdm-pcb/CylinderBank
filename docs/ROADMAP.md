@@ -35,7 +35,7 @@ Milestones are roughly ordered by dependency, and everything is aspirational.
 - [x] Offscreen rendering and output verification
 - [ ] Window creation, surfaces, and presentation-aware device selection
 - [ ] Swapchains, semaphores, and presentation
-- [ ] Hello, Triangle
+- [ ] `Hello, Triangle`
 - [ ] Frames in flight, deferred resource lifetimes, and swapchain recreation
 - [ ] Clean build and execution instructions
   
@@ -46,11 +46,11 @@ Milestones are roughly ordered by dependency, and everything is aspirational.
 - [ ] Build and run CylinderBank on Raspberry Pi 4
 - [ ] Verify offscreen rendering on its hardware Vulkan driver
 - [ ] Establish SteamOS devkit client for Steam Deck
-- [ ] Deploy native Linux Hello, Triangle to Steam Deck
-- [ ] Deploy Windows Hello, Triangle through Proton on Steam Deck
+- [ ] Deploy native Linux `Hello, Triangle` to Steam Deck
+- [ ] Deploy Windows `Hello, Triangle` through Proton on Steam Deck
 - [ ] Establish an Android NDK/Gradle build
-- [ ] Run Hello, Triangle on Android 17 tablet
-- [ ] Run Hello, Triangle on Android 17 phone
+- [ ] Run `Hello, Triangle` on Android 17 tablet
+- [ ] Run `Hello, Triangle` on Android 17 phone
 - [ ] Verify Android pause, resume, surface recreation and exit
 - [ ] Platform-appropriate startup diagnostics reporting the selected physical device, negotiated Vulkan API version, and enabled validation state
 - [ ] Document platform requirements and reproducible deployment procedures
