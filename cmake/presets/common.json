@@ -27,6 +27,7 @@
       "inherits": "base",
       "cacheVariables": {
         "BUILD_TESTING": "ON",
+        "CB_ENABLE_SANDBOX": "ON",
         "CB_ENABLE_VULKAN_INTEGRATION_TESTS": "ON"
       }
     },

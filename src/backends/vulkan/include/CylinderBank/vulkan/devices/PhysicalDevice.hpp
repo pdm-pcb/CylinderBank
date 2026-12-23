@@ -16,11 +16,13 @@ class PhysicalDevice final
 public:
     explicit PhysicalDevice(
         Instance const &instance,
-        PhysicalDeviceRequests const &requirements = { }
+        PhysicalDeviceRequests const &requirements = { },
+        vk::raii::SurfaceKHR const *surface = nullptr
     );
     explicit PhysicalDevice(
         Instance const &&,
-        PhysicalDeviceRequests const & = { }
+        PhysicalDeviceRequests const & = { },
+        vk::raii::SurfaceKHR const * = nullptr
     ) = delete;
     PhysicalDevice() = delete;
 

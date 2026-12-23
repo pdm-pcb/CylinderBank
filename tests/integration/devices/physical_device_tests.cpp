@@ -32,9 +32,7 @@ static_assert(!std::is_constructible_v<PhysicalDevice, Instance &&>);
 static_assert(!std::is_constructible_v<PhysicalDevice, Instance const &&>);
 
 // Explicit device requirements.
-static_assert(
-    std::is_constructible_v<PhysicalDevice, Instance &, PhysicalDeviceRequests const &>
-);
+static_assert(std::is_constructible_v<PhysicalDevice, Instance &, PhysicalDeviceRequests const &>);
 static_assert(
     std::is_constructible_v<PhysicalDevice, Instance const &, PhysicalDeviceRequests const &>
 );
@@ -77,9 +75,7 @@ TEST_F(ValidatedVulkanInstance, SelectsDeviceWithGraphicsQueueFamily)
 
     auto const &family = families[index];
 
-    EXPECT_TRUE(static_cast<bool>(
-        family.queueFlags & vk::QueueFlagBits::eGraphics
-    ));
+    EXPECT_TRUE(static_cast<bool>(family.queueFlags & vk::QueueFlagBits::eGraphics));
 }
 
 TEST_F(ValidatedVulkanInstance, SelectsRequiredFeatures)
@@ -91,10 +87,9 @@ TEST_F(ValidatedVulkanInstance, SelectsRequiredFeatures)
     EXPECT_TRUE(enabled.sync2);
     EXPECT_TRUE(enabled.dynamic_rendering);
 
-    auto const supported = device.native().getFeatures2<
-        vk::PhysicalDeviceFeatures2,
-        vk::PhysicalDeviceVulkan13Features
-    >();
+    auto const supported =
+        device.native()
+            .getFeatures2<vk::PhysicalDeviceFeatures2, vk::PhysicalDeviceVulkan13Features>();
 
     auto const &features13 = supported.get<vk::PhysicalDeviceVulkan13Features>();
 
@@ -115,11 +110,16 @@ TEST_F(ValidatedVulkanInstance, NegotiatesOptionalFeatures)
     auto const supported = device.native().getFeatures();
     auto const &enabled = device.plan().features;
 
-    EXPECT_EQ(enabled.fill_mode_nonsolid,
-              supported.fillModeNonSolid == vk::True);
+    EXPECT_EQ(enabled.fill_mode_nonsolid, supported.fillModeNonSolid == vk::True);
 
-    EXPECT_EQ(enabled.sampler_anisotropy,
-              supported.samplerAnisotropy == vk::True);
+    EXPECT_EQ(enabled.sampler_anisotropy, supported.samplerAnisotropy == vk::True);
+}
+
+TEST_F(ValidatedVulkanInstance, RejectsNullSurface)
+{
+    vk::raii::SurfaceKHR const surface { nullptr };
+
+    EXPECT_THROW((PhysicalDevice { *_instance, { }, &surface }), std::invalid_argument);
 }
 
 } // namespace cb::vulkan
