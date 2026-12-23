@@ -35,7 +35,7 @@ Milestones are roughly ordered by dependency, and everything is aspirational.
 - [x] Shader compilation and SPIR-V integration
 - [x] Graphics pipelines and dynamic rendering
 - [x] Offscreen rendering and output verification
-- [ ] Window creation, surfaces, and presentation-aware device selection
+- [x] Window creation, surfaces, and presentation-aware device selection
 - [ ] Swapchains, semaphores, and presentation
 - [ ] `Hello, Triangle`
 - [ ] Frames in flight, deferred resource lifetimes, and swapchain recreation
