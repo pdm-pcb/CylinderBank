@@ -1,6 +1,10 @@
 include(FetchContent)
 
 function(fetch_gtest)
+    if(TARGET GTest::gtest_main)
+        return()
+    endif()
+
     set(INSTALL_GTEST OFF CACHE BOOL "Install GoogleTest" FORCE)
 
     if(CB_ENABLE_ASAN OR CB_ENABLE_UBSAN)

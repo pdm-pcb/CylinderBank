@@ -12,7 +12,7 @@
         "CB_CPU_TARGET": "generic",
         "CB_CXX_STANDARD": "23",
         "CB_ENABLE_VULKAN": "ON",
-        "CB_ENABLE_SANDBOX": "ON",
+        "CB_ENABLE_SANDBOX": "OFF",
         "CB_ENABLE_VULKAN_INTEGRATION_TESTS": "OFF",
         "BUILD_TESTING": "ON"
       }
