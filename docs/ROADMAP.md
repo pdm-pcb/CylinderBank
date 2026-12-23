@@ -59,25 +59,40 @@ Milestones are roughly ordered by dependency, and everything is aspirational.
 
 ### M2 — Interactive rendering sandbox
 - [ ] Depth testing and depth attachments
-- [ ] Textures, samplers, and mipmaps
-- [ ] Vertex/index buffers, mesh representation, and basic geometry
-- [ ] Math utilities, coordinate systems, transforms, and projections
-- [ ] Uniform buffers, descriptor sets, and shader resource binding
-- [ ] Keyboard, mouse, gamepad, and action-based input
+- [ ] Vertex/index buffers, mesh representation, and procedural geometry
+- [ ] Uniform buffers, descriptor sets, push constants, and shader resource binding
+- [ ] Textures, samplers, filtering, and mipmap generation
+- [ ] Linear color workflow, sRGB texture sampling, and display encoding
+- [ ] Asset location, shader compilation, and runtime asset distribution conventions
+- [ ] Math utilities, coordinate system conventions, transforms, projections, and quaternions
+- [ ] Keyboard, mouse, gamepad, touch, and action-based input
 - [ ] Free-flight camera and interactive 3D scene
-- [ ] Independent rendering and simulation timing; pause, single-step, and time scaling
-- [ ] Dear ImGui integration and runtime inspection tools
-- [ ] Configurable logging, diagnostic console, and user-facing error reporting
+- [ ] Independent rendering and fixed-step simulation timing; pause, single-step, and time scaling
+- [ ] Headless simulation and rendering-independent simulation tests
+- [ ] Configurable logging and user-facing error reporting
+- [ ] Dear ImGui integration, diagnostic console, and runtime inspection tools
+- [ ] Debug geometry, coordinate axes, grids, and wireframe visualization
 - [ ] RenderDoc capture support, Tracy, and GPU timing
 - [ ] Installable CMake package, exported targets, and independent consumer tests
+- [ ] Reproducible release deployment and smoke testing on targeted platforms
 
-**Exit:** Navigate, inspect, pause, and profile a textured 3D scene; build a separate application against CylinderBank.
+**Exit:** Navigate, inspect, pause, and profile a textured 3D scene; advance its simulation independently of rendering; distribute the sandbox and build a separate application against CylinderBank.
+
+### M2.5 — Second graphics backend proof of concept
+- [ ] Direct3D 12 device and resource fundamentals
+- [ ] Command recording, synchronization, swapchain, and presentation
+- [ ] Shader toolchain investigation
+- [ ] Reproduce a small, representative M2 demo
+- [ ] Identify genuinely shared rendering policies and backend-specific mechanisms
+- [ ] Compare native Vulkan, native D3D12, and appropriate Proton configurations
 
 ### M3 — Model and material viewer
-- [ ] glTF 2.0 / GLB import; meshes, primitives, accessors, and node hierarchies
-- [ ] Asset identifiers, resource ownership, and basic asset caching
-- [ ] Linear color workflow, sRGB handling, HDR intermediates, and tone mapping
-- [ ] Surface normals, Blinn-Phong lighting, and directional, point, and spotlights
+- [ ] Asset identifiers, resource ownership, asset manifests, and basic asset caching
+- [ ] glTF 2.0 / GLB import; meshes, primitives, accessors, and static node hierarchies
+- [ ] Import validation, fallback resources, and unsupported feature reporting
+- [ ] HDR render targets, exposure, and tone mapping
+- [ ] Surface normals, normal transformations, and directional, point, and spotlights
+- [ ] Blinn-Phong lighting as a reference implementation
 - [ ] Material representation, texture bindings, and material instances
 - [ ] Tangent-space mathematics and normal mapping
 - [ ] Metallic-roughness PBR; emissive, occlusion, and other material maps
@@ -86,32 +101,42 @@ Milestones are roughly ordered by dependency, and everything is aspirational.
 - [ ] Directional light shadow maps, depth bias, and PCF
 - [ ] Alpha masking, transparency, and draw ordering
 - [ ] MSAA and attachment resolve operations
-- [ ] KTX2 textures, compression, and transcoding
+- [ ] KTX2 textures, compression, transcoding, and device-format selection
 - [ ] Material, lighting, and environment inspection UI
-- [ ] Reference assets, rendering regression tests, and performance baselines
+- [ ] Reference assets and reusable rendering regression tests
+- [ ] Forward rendering performance and image-quality baselines across hardware classes
 
-**Exit:** Load and inspect Blender-exported models with accurate materials under configurable lighting and environments; verify rendering against reference assets.
+**Exit:** Load and inspect Blender-exported models with accurate materials under configurable lighting and environments; verify rendering against reference assets and establish a measured reference rendering path.
 
 ### M4 — Scene renderer
+M4.1 — Functional scene renderer
 - [ ] World/entity representation, stable identifiers, and component ownership
 - [ ] Transform hierarchies, world-space transforms, and spatial bounds
-- [ ] Scene construction, editing, and serialization
+- [ ] Scene construction, editing, and versioned serialization
 - [ ] Renderable extraction, draw lists, and material-based sorting
 - [ ] Multiple cameras, views, viewports, and reusable render targets
 - [ ] Animation clips, interpolation, and animation playback
 - [ ] Skeletal animation, skinning, morph targets, and animation blending
-- [ ] Frustum culling, visibility testing, and spatial acceleration structures
-- [ ] Mesh LODs, instancing, and draw batching
-- [ ] Asset loading states, asynchronous loading, and resource caching
-- [ ] Asynchronous GPU uploads, staging resource management, and deferred destruction
+- [ ] Frustum culling and visibility testing
 - [ ] Render-pass organization, resource dependencies, and transient attachments
 - [ ] Cascaded shadow maps and improved shadow filtering
 - [ ] Screen-space ambient occlusion and basic post-processing
+
+**Exit:** Load, save, edit, render, and animate a complex scene through multiple independent views.
+
+M4.2 — Scene scalability
+- [ ] Reproducible scene scalability benchmarks and memory budgets
+- [ ] Data-oriented component storage and traversal experiments
+- [ ] Spatial acceleration structures where justified by visibility workloads
+- [ ] Mesh LODs, instancing, and draw batching
+- [ ] Asset loading states, asynchronous loading, and resource caching
+- [ ] Asynchronous GPU uploads, staging resource management, and deferred destruction
 - [ ] Render graph, if warranted by pass complexity
 - [ ] Job scheduling and parallel command recording, where measurements justify them
-- [ ] CPU/GPU performance benchmarks, memory budgets, and scene scalability testing
+- [ ] Desktop, handheld, and mobile performance characterization
+- [ ] Comparative performance and resource utilization validation
 
-**Exit:** Load, save, render, and animate a complex scene with asynchronous asset loading, multiple views, and demonstrable improvements in rendering performance and resource utilization.
+**Exit:** Demonstrate measurable improvements in scene scalability, frame times, loading behavior, and memory utilization relative to M4.1.
 
 ## Future ideas
 
@@ -173,3 +198,6 @@ Milestones are roughly ordered by dependency, and everything is aspirational.
 - [ ] No unexpected validation errors; performance-sensitive changes are measurable
 - [ ] Relevant platform and downstream build configurations remain functional
 - [ ] Public interfaces, build changes, and significant decisions are documented
+- [ ] Representative release builds have been smoke-tested on the relevant target platforms.
+- [ ] New asset dependencies are reproducible and distributable.
+- [ ] Performance comparisons identify hardware, configuration, workload, and baseline.
