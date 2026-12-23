@@ -18,10 +18,9 @@ namespace
 {
 
 // =============================================================================
-PhysicalDeviceCapabilities discover_capabilities(
-    vk::raii::PhysicalDevice const &device, std::uint32_t const instance_api_version,
-    vk::SurfaceKHR surface
-)
+PhysicalDeviceCapabilities discover_capabilities(vk::raii::PhysicalDevice const &device,
+                                                 std::uint32_t const instance_api_version,
+                                                 vk::SurfaceKHR surface)
 {
     auto const properties = device.getProperties();
 
@@ -46,10 +45,12 @@ PhysicalDeviceCapabilities discover_capabilities(
 
     auto const &features_13 = features.get<vk::PhysicalDeviceVulkan13Features>();
 
-    capabilities.features = { .fill_mode_nonsolid = features_10.fillModeNonSolid == vk::True,
-                              .sampler_anisotropy = features_10.samplerAnisotropy == vk::True,
-                              .sync2 = features_13.synchronization2 == vk::True,
-                              .dynamic_rendering = features_13.dynamicRendering == vk::True };
+    capabilities.features = {
+        .fill_mode_nonsolid = features_10.fillModeNonSolid  == vk::True,
+        .sampler_anisotropy = features_10.samplerAnisotropy == vk::True,
+        .sync2              = features_13.synchronization2  == vk::True,
+        .dynamic_rendering  = features_13.dynamicRendering  == vk::True,
+    };
 
     capabilities.queue_families = device.getQueueFamilyProperties();
 
@@ -93,8 +94,8 @@ PhysicalDeviceCapabilities discover_capabilities(
 // =============================================================================
 PhysicalDevice::PhysicalDevice(Instance const &instance,
                                PhysicalDeviceRequests const &requirements,
-                               vk::raii::SurfaceKHR const *surface) :
-    _instance { instance }
+                               vk::raii::SurfaceKHR const *surface)
+    : _instance { instance }
 {
     auto devices = _instance.native().enumeratePhysicalDevices();
     std::vector<PhysicalDeviceCapabilities> capabilities;
@@ -110,8 +111,7 @@ PhysicalDevice::PhysicalDevice(Instance const &instance,
     for(auto const &device : devices)
     {
         capabilities.emplace_back(
-            discover_capabilities(device, _instance.api_version(), surface_handle)
-        );
+            discover_capabilities(device, _instance.api_version(), surface_handle));
     }
 
     auto selection =

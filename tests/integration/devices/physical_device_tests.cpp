@@ -34,16 +34,13 @@ static_assert(!std::is_constructible_v<PhysicalDevice, Instance const &&>);
 // Explicit device requirements.
 static_assert(std::is_constructible_v<PhysicalDevice, Instance &, PhysicalDeviceRequests const &>);
 static_assert(
-    std::is_constructible_v<PhysicalDevice, Instance const &, PhysicalDeviceRequests const &>
-);
+    std::is_constructible_v<PhysicalDevice, Instance const &, PhysicalDeviceRequests const &>);
 
 // Reject temporary parent objects.
 static_assert(
-    !std::is_constructible_v<PhysicalDevice, Instance &&, PhysicalDeviceRequests const &>
-);
+    !std::is_constructible_v<PhysicalDevice, Instance &&, PhysicalDeviceRequests const &>);
 static_assert(
-    !std::is_constructible_v<PhysicalDevice, Instance const &&, PhysicalDeviceRequests const &>
-);
+    !std::is_constructible_v<PhysicalDevice, Instance const &&, PhysicalDeviceRequests const &>);
 
 TEST_F(ValidatedVulkanInstance, SelectsPhysicalDevice)
 {

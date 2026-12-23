@@ -14,14 +14,16 @@
 namespace cb::vulkan
 {
 
+// ================================================================================================
 [[nodiscard]]
-std::expected<PhysicalDevicePlan, PhysicalDeviceRejection> evaluate_physical_device(
-    PhysicalDeviceCapabilities const &capabilities,
-    PhysicalDeviceRequests const &requests,
-    std::uint32_t const instance_api_version,
-    bool const require_presentation)
+std::expected<PhysicalDevicePlan, PhysicalDeviceRejection>
+evaluate_physical_device(PhysicalDeviceCapabilities const &capabilities,
+                         PhysicalDeviceRequests const &requests,
+                         std::uint32_t const instance_api_version,
+                         bool const require_presentation)
 {
-    auto const version = negotiate_api_version(capabilities.api_version, instance_api_version);
+    auto const version =
+        negotiate_api_version(capabilities.api_version, instance_api_version);
 
     if(!version)
     {
@@ -46,9 +48,9 @@ std::expected<PhysicalDevicePlan, PhysicalDeviceRejection> evaluate_physical_dev
 
         auto const &presentation = *capabilities.presentation;
 
-        auto const queue_families = select_presentation_queue_families(
-            capabilities.queue_families, presentation.queue_support
-        );
+        auto const queue_families =
+            select_presentation_queue_families(capabilities.queue_families,
+                                               presentation.queue_support);
 
         if(!queue_families)
         {
@@ -84,7 +86,8 @@ std::expected<PhysicalDevicePlan, PhysicalDeviceRejection> evaluate_physical_dev
         requested_extensions.required.emplace_back(VK_KHR_SWAPCHAIN_EXTENSION_NAME);
     }
 
-    auto extensions = negotiate_extensions(capabilities.extensions, requested_extensions);
+    auto extensions =
+        negotiate_extensions(capabilities.extensions, requested_extensions);
 
     if(!extensions)
     {

@@ -11,7 +11,11 @@ SpaceBeforeCpp11BracedList: true
 Cpp11BracedListStyle: false
 SpaceInEmptyBraces: Always
 AlignAfterOpenBracket: true
-BreakAfterOpenBracketFunction: true
-BreakBeforeCloseBracketFunction: true
+BreakAfterOpenBracketFunction: false
+BreakBeforeCloseBracketFunction: false
 BreakAfterOpenBracketBracedList: true
 BreakBeforeCloseBracketBracedList: true
+BinPackArguments: false
+BinPackParameters: OnePerLine
+AllowAllArgumentsOnNextLine: false
+AllowAllParametersOfDeclarationOnNextLine: false
