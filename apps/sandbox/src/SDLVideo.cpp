@@ -33,10 +33,11 @@ SDLVideo::~SDLVideo() noexcept
 SDLWindowPtr create_window()
 {
     SDLWindowPtr window {
-        ::SDL_CreateWindow(
-            "CylinderBank Sandbox", 1024, 768,
-            SDL_WINDOW_VULKAN | SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY
-        ),
+        ::SDL_CreateWindow("CylinderBank Sandbox",
+                           1024,
+                           768,
+                           SDL_WINDOW_VULKAN | SDL_WINDOW_RESIZABLE |
+                               SDL_WINDOW_HIGH_PIXEL_DENSITY),
         &::SDL_DestroyWindow,
     };
 
@@ -54,12 +55,12 @@ cb::vulkan::RequestedExtensions get_window_instance_extensions()
 {
     std::uint32_t count = 0U;
 
-    auto const names = SDL_Vulkan_GetInstanceExtensions(&count);
+    auto const names = ::SDL_Vulkan_GetInstanceExtensions(&count);
 
     if(!names)
     {
         throw std::runtime_error {
-            std::string { "Could not obtain Vulkan extensions: " } + SDL_GetError(),
+            std::string { "Could not obtain Vulkan extensions: " } + ::SDL_GetError(),
         };
     }
 
@@ -76,15 +77,16 @@ cb::vulkan::RequestedExtensions get_window_instance_extensions()
 
 // =================================================================================================
 [[nodiscard]]
-vk::raii::SurfaceKHR create_surface(cb::vulkan::Instance const &instance, SDL_Window &window)
+vk::raii::SurfaceKHR create_surface(cb::vulkan::Instance const &instance, ::SDL_Window &window)
 {
-    VkSurfaceKHR surface = VK_NULL_HANDLE;
+    ::VkSurfaceKHR surface = VK_NULL_HANDLE;
 
-    if(!SDL_Vulkan_CreateSurface(&window,
-                                 static_cast<VkInstance>(*instance.native()),
-                                 nullptr, &surface))
+    if(!::SDL_Vulkan_CreateSurface(&window,
+                                   static_cast<VkInstance>(*instance.native()),
+                                   nullptr,
+                                   &surface))
     {
-        throw std::runtime_error { std::string { "Surface creation failed: " } + SDL_GetError() };
+        throw std::runtime_error { std::string { "Surface creation failed: " } + ::SDL_GetError() };
     }
 
     return vk::raii::SurfaceKHR { instance.native(), surface };

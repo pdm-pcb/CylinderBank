@@ -135,4 +135,10 @@ TEST_F(ValidatedVulkanDevice, PreservesPhysicalDeviceParent)
     EXPECT_EQ(&_logical_device->physical_device(), _physical_device.get());
 }
 
+TEST_F(ValidatedVulkanDevice, HasNoPresentationQueue)
+{
+    EXPECT_FALSE(_logical_device->present_queue().has_value());
+    EXPECT_FALSE(_logical_device->present_queue_family_index().has_value());
+}
+
 } // namespace cb::vulkan

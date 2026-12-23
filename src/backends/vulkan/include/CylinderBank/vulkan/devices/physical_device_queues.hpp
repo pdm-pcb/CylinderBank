@@ -17,10 +17,22 @@ struct PresentationQueueFamilies final
 };
 
 // ================================================================================================
-[[nodiscard]] constexpr
-std::optional<PresentationQueueFamilies> select_presentation_queue_families(
-    std::span<vk::QueueFamilyProperties const> const families,
-    std::span<vk::Bool32 const> const presentation_support)
+[[nodiscard]] inline
+std::vector<std::uint32_t> unique_queue_families(std::uint32_t const graphics,
+                                                 std::optional<std::uint32_t> const present)
+{
+    if(!present || graphics == *present)
+    {
+        return { graphics };
+    }
+
+    return { graphics, *present };
+}
+
+// ================================================================================================
+[[nodiscard]] constexpr std::optional<PresentationQueueFamilies>
+select_presentation_queue_families(std::span<vk::QueueFamilyProperties const> const families,
+                                   std::span<vk::Bool32 const> const presentation_support)
 {
     if(families.size() != presentation_support.size())
     {

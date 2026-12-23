@@ -4,6 +4,7 @@
 #include <vulkan/vulkan_raii.hpp>
 #include <cstdint>
 #include <limits>
+#include <optional>
 
 namespace cb::vulkan
 {
@@ -40,6 +41,16 @@ public:
         return _graphics_queue_family_index;
     }
 
+    [[nodiscard]] std::optional<vk::raii::Queue> const & present_queue() const noexcept
+    {
+        return _present_queue;
+    }
+
+    [[nodiscard]] std::optional<std::uint32_t> present_queue_family_index() const noexcept
+    {
+        return _present_queue_family_index;
+    }
+
     [[nodiscard]] std::uint32_t api_version() const noexcept
     {
         return _api_version;
@@ -54,9 +65,13 @@ private:
     vk::raii::Device _native         { nullptr };
     vk::raii::Queue  _graphics_queue { nullptr };
 
+    std::optional<vk::raii::Queue> _present_queue { std::nullopt };
+
     std::uint32_t _graphics_queue_family_index {
         std::numeric_limits<std::uint32_t>::max()
     };
+
+    std::optional<std::uint32_t> _present_queue_family_index { std::nullopt };
 
     std::uint32_t _api_version { vk::ApiVersion14 };
 

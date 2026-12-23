@@ -50,6 +50,7 @@ option(CB_ENABLE_SANDBOX "Build CylinderBank sandbox application" OFF)
 option(CB_ENABLE_VULKAN_INTEGRATION_TESTS "Enable CylinderBank Vulkan integration tests" OFF)
 option(CB_ENABLE_ASAN  "Enable AddressSanitizer"          OFF)
 option(CB_ENABLE_UBSAN "Enable UndefinedBehaviorSanitizer" OFF)
+option(CB_ENABLE_VULKAN_WSI_TESTS "Enable Vulkan window system integration tests" OFF)
 
 include(CTest)
 

@@ -291,4 +291,34 @@ TEST(DeviceQueueTests, PrefersFirstEquivalentCombinedFamily)
     EXPECT_EQ(result->present_index, 1U);
 }
 
+TEST(DeviceQueueTests, ReturnsGraphicsFamilyForHeadlessDevice)
+{
+    auto const result = unique_queue_families(123U, std::nullopt);
+    ASSERT_EQ(result.size(), 1U);
+    EXPECT_EQ(result.front(), 123U);
+}
+
+TEST(DeviceQueueTests, DeduplicatesCombinedQueueFamily)
+{
+    auto const result = unique_queue_families(123U, 123U);
+    ASSERT_EQ(result.size(), 1U);
+    EXPECT_EQ(result.front(), 123U);
+}
+
+TEST(DeviceQueueTests, IncludesSeparateQueueFamilies)
+{
+    auto const result = unique_queue_families(123U, 456U);
+    ASSERT_EQ(result.size(), 2U);
+    EXPECT_EQ(result.front(), 123U);
+    EXPECT_EQ(result.back(), 456U);
+}
+
+TEST(DeviceQueueTests, IncludesPresentationFamilyWithIndexZero)
+{
+    auto const result = unique_queue_families(123U, 0U);
+    ASSERT_EQ(result.size(), 2U);
+    EXPECT_EQ(result.front(), 123U);
+    EXPECT_EQ(result.back(), 0U);
+}
+
 } // namespace cb::vulkan

@@ -15,3 +15,18 @@ target_link_libraries(
 )
 
 cb_configure_target(cylinderbank_sandbox)
+
+if(BUILD_TESTING AND CB_ENABLE_VULKAN_WSI_TESTS)
+    add_test(
+        NAME CylinderBank.WsiSmokeTest
+        COMMAND cylinderbank_sandbox --smoke-test
+    )
+
+    set_tests_properties(
+        CylinderBank.WsiSmokeTest
+        PROPERTIES
+            LABELS "wsi"
+            TIMEOUT 30
+            ENVIRONMENT "VK_VALIDATION_VALIDATE_SYNC=1;DISABLE_RTSS_LAYER=1"
+    )
+endif()
