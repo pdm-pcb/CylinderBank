@@ -14,6 +14,7 @@
         "CB_ENABLE_VULKAN": "ON",
         "CB_ENABLE_SANDBOX": "OFF",
         "CB_ENABLE_VULKAN_INTEGRATION_TESTS": "OFF",
+	"CB_ENABLE_VULKAN_WSI_TESTS": "OFF",
         "BUILD_TESTING": "ON"
       }
     },

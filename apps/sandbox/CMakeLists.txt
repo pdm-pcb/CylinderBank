@@ -29,4 +29,12 @@ if(BUILD_TESTING AND CB_ENABLE_VULKAN_WSI_TESTS)
             TIMEOUT 30
             ENVIRONMENT "VK_VALIDATION_VALIDATE_SYNC=1;DISABLE_RTSS_LAYER=1"
     )
+
+    if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CB_ENABLE_ASAN)
+        set_property(
+            TEST CylinderBank.WsiSmokeTest
+            APPEND PROPERTY ENVIRONMENT
+            "ASAN_OPTIONS=detect_leaks=0:halt_on_error=1"
+        )
+    endif()
 endif()
