@@ -109,7 +109,7 @@ Milestones are roughly ordered by dependency, and everything is aspirational.
 **Exit:** Load and inspect Blender-exported models with accurate materials under configurable lighting and environments; verify rendering against reference assets and establish a measured reference rendering path.
 
 ### M4 — Scene renderer
-M4.1 — Functional scene renderer
+#### M4.1 — Functional scene renderer
 - [ ] World/entity representation, stable identifiers, and component ownership
 - [ ] Transform hierarchies, world-space transforms, and spatial bounds
 - [ ] Scene construction, editing, and versioned serialization
@@ -124,7 +124,7 @@ M4.1 — Functional scene renderer
 
 **Exit:** Load, save, edit, render, and animate a complex scene through multiple independent views.
 
-M4.2 — Scene scalability
+#### M4.2 — Scene scalability
 - [ ] Reproducible scene scalability benchmarks and memory budgets
 - [ ] Data-oriented component storage and traversal experiments
 - [ ] Spatial acceleration structures where justified by visibility workloads
