@@ -25,13 +25,13 @@ std::optional<vk::Extent2D> choose_extent(vk::SurfaceCapabilitiesKHR const &capa
 
     if(extent.width == unspecified)
     {
-        extent = {
+        extent = vk::Extent2D {
             .width = std::clamp(requested_extent.width,
                                 capabilities.minImageExtent.width,
                                 capabilities.maxImageExtent.width),
             .height = std::clamp(requested_extent.height,
-                                capabilities.minImageExtent.height,
-                                capabilities.maxImageExtent.height),
+                                 capabilities.minImageExtent.height,
+                                 capabilities.maxImageExtent.height),
         };
     }
 
