@@ -70,6 +70,8 @@ void end_recording_presentable_image(vk::CommandBuffer const cmd, vk::Image cons
                                .stages = { },
                                .access = { },
                            });
+
+    record_image_barrier(cmd, barrier);
 }
 
 } // namespace cb::vulkan
