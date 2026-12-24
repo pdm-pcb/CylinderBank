@@ -36,7 +36,7 @@ Milestones are roughly ordered by dependency, and everything is aspirational.
 - [x] Graphics pipelines and dynamic rendering
 - [x] Offscreen rendering and output verification
 - [x] Window creation, surfaces, and presentation-aware device selection
-- [ ] Swapchains, semaphores, and presentation
+- [x] Swapchains, semaphores, and presentation
 - [ ] `Hello, Triangle`
 - [ ] Frames in flight, deferred resource lifetimes, and swapchain recreation
 - [ ] Clean build and execution instructions
