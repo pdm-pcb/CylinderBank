@@ -19,3 +19,5 @@ BinPackArguments: false
 BinPackParameters: OnePerLine
 AllowAllArgumentsOnNextLine: false
 AllowAllParametersOfDeclarationOnNextLine: false
+BreakBeforeBinaryOperators: NonAssignment
+AlignOperands: AlignAfterOperator
