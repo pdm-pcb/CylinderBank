@@ -2,6 +2,7 @@
 
 #include <SDL3/SDL_init.h>
 #include <SDL3/SDL_vulkan.h>
+#include <SDL3/SDL_video.h>
 
 #include <cstdint>
 #include <stdexcept>
@@ -36,14 +37,16 @@ SDLWindowPtr create_window()
         ::SDL_CreateWindow("CylinderBank Sandbox",
                            1024,
                            768,
-                           SDL_WINDOW_VULKAN | SDL_WINDOW_RESIZABLE |
-                               SDL_WINDOW_HIGH_PIXEL_DENSITY),
+                           SDL_WINDOW_VULKAN | SDL_WINDOW_RESIZABLE
+                               | SDL_WINDOW_HIGH_PIXEL_DENSITY),
         &::SDL_DestroyWindow,
     };
 
     if(!window)
     {
-        throw std::runtime_error { std::string { "Window creation failed: " } + ::SDL_GetError() };
+        throw std::runtime_error {
+            std::string { "Window creation failed: " } + ::SDL_GetError()
+        };
     }
 
     return window;
@@ -86,10 +89,31 @@ vk::raii::SurfaceKHR create_surface(cb::vulkan::Instance const &instance, ::SDL_
                                    nullptr,
                                    &surface))
     {
-        throw std::runtime_error { std::string { "Surface creation failed: " } + ::SDL_GetError() };
+        throw std::runtime_error {
+            std::string { "Surface creation failed: " } + ::SDL_GetError()
+        };
     }
 
     return vk::raii::SurfaceKHR { instance.native(), surface };
+}
+
+// ===============================================================================================
+[[nodiscard]]
+vk::Extent2D get_window_pixel_extent(SDL_Window &window)
+{
+    int width = 0;
+    int height = 0;
+    if(!::SDL_GetWindowSizeInPixels(&window, &width, &height))
+    {
+        throw std::runtime_error {
+            std::string { "Failed to query window size: " } + ::SDL_GetError()
+        };
+    }
+
+    return {
+        .width = static_cast<uint32_t>(width),
+        .height = static_cast<uint32_t>(height),
+    };
 }
 
 } // namespace cb::sandbox

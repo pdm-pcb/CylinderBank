@@ -35,6 +35,9 @@ get_window_instance_extensions();
 [[nodiscard]]
 vk::raii::SurfaceKHR create_surface(cb::vulkan::Instance const &instance, SDL_Window &window);
 
+[[nodiscard]]
+vk::Extent2D get_window_pixel_extent(SDL_Window &window);
+
 } // cb::sandbox
 
 #endif // CB_SANDBOX_SDLVIDEO_HPP

@@ -1,5 +1,6 @@
 #include "CylinderBank/vulkan/devices/LogicalDevice.hpp"
 #include "CylinderBank/vulkan/devices/PhysicalDevice.hpp"
+#include "CylinderBank/vulkan/presentation/Swapchain.hpp"
 #include "SDLVideo.hpp"
 
 #include <SDL3/SDL_events.h>
@@ -11,38 +12,19 @@
 #include <string>
 #include <string_view>
 
+using namespace cb::vulkan;
+
 namespace
 {
 
 // ================================================================================================
-void run_event_loop(::SDL_Window &window)
-{
-    auto const window_id = ::SDL_GetWindowID(&window);
-
-    while(true)
-    {
-        ::SDL_Event event { };
-
-        if(!::SDL_WaitEvent(&event))
-        {
-            throw std::runtime_error { std::string { "Event wait failed: " } + ::SDL_GetError() };
-        }
-
-        if(event.type == ::SDL_EVENT_QUIT ||
-           (event.type == ::SDL_EVENT_WINDOW_CLOSE_REQUESTED && event.window.windowID == window_id))
-        {
-            break;
-        }
-    }
-}
-
-// ================================================================================================
 void run_smoke_test(::SDL_Window *window,
-                    cb::vulkan::RequestedExtensions const &required_extensions,
-                    cb::vulkan::Instance const &instance,
+                    RequestedExtensions const &required_extensions,
+                    Instance const &instance,
                     vk::raii::SurfaceKHR const &surface,
-                    cb::vulkan::PhysicalDevice const &physical_device,
-                    cb::vulkan::LogicalDevice const &logical_device)
+                    PhysicalDevice const &physical_device,
+                    LogicalDevice const &logical_device,
+                    Swapchain const &swapchain)
 {
     auto const require = [](bool const condition, std::string_view const message)
     {
@@ -127,9 +109,48 @@ void run_smoke_test(::SDL_Window *window,
 
     require(!physical_device.native().getSurfacePresentModesKHR(*surface).empty(),
             "No supported presentation modes");
+
+    // Swapchain suitability
+    require(swapchain.native() != nullptr, "Invalid swapchain");
+
+    require(swapchain.config().extent.width > 0U && swapchain.config().extent.height > 0U,
+            "Swapchain extent must be nonzero");
+
+    require(swapchain.config().min_image_count <= swapchain.image_count(),
+            "Swapchain must support minimum image count");
+
+    for(auto i = 0U; i < swapchain.image_count(); ++i)
+    {
+        require(swapchain.image(i).image != nullptr, "Invalid swapchain image");
+        require(swapchain.image(i).view != nullptr, "Invalid swapchain image view");
+        require(swapchain.image(i).render_finished != nullptr, "Invalid swapchain image semaphore");
+    }
 }
 
+// ================================================================================================
+void run_event_loop(::SDL_Window &window)
+{
+    auto const window_id = ::SDL_GetWindowID(&window);
+
+    while(true)
+    {
+        ::SDL_Event event { };
+
+        if(!::SDL_WaitEvent(&event))
+        {
+            throw std::runtime_error { std::string { "Event wait failed: " } + ::SDL_GetError() };
+        }
+
+        if(event.type == ::SDL_EVENT_QUIT
+           || (event.type == ::SDL_EVENT_WINDOW_CLOSE_REQUESTED
+               && event.window.windowID == window_id))
+        {
+            break;
+        }
+    }
 }
+
+} // namespace
 
 // ================================================================================================
 int main(int argc, char *argv[])
@@ -142,7 +163,7 @@ int main(int argc, char *argv[])
         return EXIT_FAILURE;
     }
 
-    auto const diagnostics = std::make_shared<cb::vulkan::DiagCollector>();
+    auto const diagnostics = std::make_shared<DiagCollector>();
 
     try
     {
@@ -151,17 +172,23 @@ int main(int argc, char *argv[])
 
         auto const required_extensions = cb::sandbox::get_window_instance_extensions();
 
-        cb::vulkan::Instance const instance {
+        Instance const instance {
             {
                 .extensions = required_extensions,
-                .validation = cb::vulkan::ValidationMode::Required,
+                .validation = ValidationMode::Required,
             },
         };
 
         auto const surface = cb::sandbox::create_surface(instance, *window);
 
-        cb::vulkan::PhysicalDevice const physical_device { instance, { }, &surface };
-        cb::vulkan::LogicalDevice const logical_device { physical_device };
+        PhysicalDevice const physical_device { instance, { }, &surface };
+        LogicalDevice const logical_device { physical_device };
+
+        Swapchain const swapchain {
+            logical_device,
+            surface,
+            cb::sandbox::get_window_pixel_extent(*window),
+        };
 
         if(!smoke_test)
         {
@@ -174,7 +201,8 @@ int main(int argc, char *argv[])
                            instance,
                            surface,
                            physical_device,
-                           logical_device);
+                           logical_device,
+                           swapchain);
         }
     }
     catch(std::exception const &ex)

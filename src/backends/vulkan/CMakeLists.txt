@@ -32,6 +32,7 @@ target_sources(
         "src/pipelines/PipelineLayout.cpp"
         "src/pipelines/GraphicsPipeline.cpp"
         "src/presentation/swapchain_config.cpp"
+        "src/presentation/Swapchain.cpp"
 )
 
 target_include_directories(

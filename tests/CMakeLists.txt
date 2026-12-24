@@ -26,6 +26,7 @@ if(CB_ENABLE_VULKAN)
             "unit/images/image_barriers_tests.cpp"
             "unit/shaders/spirv_tests.cpp"
             "unit/presentation/swapchain_config_tests.cpp"
+            "unit/presentation/swapchain_ownership_tests.cpp"
     )
 
     set(spirv_fixture_dir "${CMAKE_CURRENT_BINARY_DIR}/spirv-fixtures")
