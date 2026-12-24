@@ -26,7 +26,7 @@ public:
     CommandPool & operator=(CommandPool &&) = delete;
 
     [[nodiscard]]
-    vk::raii::CommandBuffers allocate_primary(std::uint32_t count = 1U) &;
+    vk::raii::CommandBuffers allocate_primary_buffers(std::uint32_t count = 1U) const &;
 
     // Any buffers allocated from this pool must not have pending execution
     // in order for the pool to reset.

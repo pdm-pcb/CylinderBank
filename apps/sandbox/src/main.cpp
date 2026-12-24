@@ -1,6 +1,7 @@
 #include "CylinderBank/vulkan/devices/LogicalDevice.hpp"
 #include "CylinderBank/vulkan/devices/PhysicalDevice.hpp"
 #include "CylinderBank/vulkan/presentation/Swapchain.hpp"
+#include "CylinderBank/vulkan/presentation/present_frame.hpp"
 #include "SDLVideo.hpp"
 
 #include <SDL3/SDL_events.h>
@@ -12,19 +13,17 @@
 #include <string>
 #include <string_view>
 
-using namespace cb::vulkan;
-
 namespace
 {
 
 // ================================================================================================
 void run_smoke_test(::SDL_Window *window,
-                    RequestedExtensions const &required_extensions,
-                    Instance const &instance,
+                    cb::vulkan::RequestedExtensions const &required_extensions,
+                    cb::vulkan::Instance const &instance,
                     vk::raii::SurfaceKHR const &surface,
-                    PhysicalDevice const &physical_device,
-                    LogicalDevice const &logical_device,
-                    Swapchain const &swapchain)
+                    cb::vulkan::PhysicalDevice const &physical_device,
+                    cb::vulkan::LogicalDevice const &logical_device,
+                    cb::vulkan::Swapchain const &swapchain)
 {
     auto const require = [](bool const condition, std::string_view const message)
     {
@@ -150,6 +149,34 @@ void run_event_loop(::SDL_Window &window)
     }
 }
 
+// ================================================================================================
+void record_clear(vk::CommandBuffer const cmd, vk::ImageView const view, vk::Extent2D const extent)
+{
+    vk::RenderingAttachmentInfo const color_attachment {
+        .imageView = view,
+        .imageLayout = vk::ImageLayout::eColorAttachmentOptimal,
+        .loadOp = vk::AttachmentLoadOp::eClear,
+        .storeOp = vk::AttachmentStoreOp::eStore,
+        .clearValue =
+            vk::ClearValue {
+            vk::ClearColorValue { std::array { 0.1f, 0.75f, 0.1f, 1.0f } },
+        },
+};
+
+    vk::RenderingInfo const rendering_info {
+        .renderArea = {
+            .offset = { .x = 0, .y = 0 },
+            .extent = extent,
+        },
+        .layerCount = 1U,
+        .colorAttachmentCount = 1U,
+        .pColorAttachments = &color_attachment,
+    };
+
+    cmd.beginRendering(rendering_info);
+    cmd.endRendering();
+}
+
 } // namespace
 
 // ================================================================================================
@@ -163,7 +190,7 @@ int main(int argc, char *argv[])
         return EXIT_FAILURE;
     }
 
-    auto const diagnostics = std::make_shared<DiagCollector>();
+    auto const diagnostics = std::make_shared<cb::vulkan::DiagCollector>();
 
     try
     {
@@ -172,37 +199,45 @@ int main(int argc, char *argv[])
 
         auto const required_extensions = cb::sandbox::get_window_instance_extensions();
 
-        Instance const instance {
+        cb::vulkan::Instance const instance {
             {
                 .extensions = required_extensions,
-                .validation = ValidationMode::Required,
+                .validation = cb::vulkan::ValidationMode::Required,
             },
         };
 
         auto const surface = cb::sandbox::create_surface(instance, *window);
 
-        PhysicalDevice const physical_device { instance, { }, &surface };
-        LogicalDevice const logical_device { physical_device };
+        cb::vulkan::PhysicalDevice const physical_device { instance, { }, &surface };
+        cb::vulkan::LogicalDevice const logical_device { physical_device };
 
-        Swapchain const swapchain {
+        cb::vulkan::Swapchain const swapchain {
             logical_device,
             surface,
             cb::sandbox::get_window_pixel_extent(*window),
         };
 
-        if(!smoke_test)
+        if(smoke_test)
         {
-            ::run_event_loop(*window);
+            ::run_smoke_test(window.get(),
+                             required_extensions,
+                             instance,
+                             surface,
+                             physical_device,
+                             logical_device,
+                             swapchain);
         }
-        else
         {
-            run_smoke_test(window.get(),
-                           required_extensions,
-                           instance,
-                           surface,
-                           physical_device,
-                           logical_device,
-                           swapchain);
+            cb::vulkan::PresentationFrame frame { logical_device };
+
+            auto const result = present_frame(
+                logical_device,
+                swapchain,
+                frame,
+                record_clear
+            );
+
+            ::run_event_loop(*window);
         }
     }
     catch(std::exception const &ex)

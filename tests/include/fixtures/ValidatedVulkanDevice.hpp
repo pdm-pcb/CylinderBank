@@ -45,7 +45,7 @@ protected:
                 _logical_device->graphics_queue_family_index(),
             };
 
-            auto const buffers = pool.allocate_primary();
+            auto const buffers = pool.allocate_primary_buffers();
             auto const &cmd_buffer = buffers.front();
 
             cmd_buffer.begin(

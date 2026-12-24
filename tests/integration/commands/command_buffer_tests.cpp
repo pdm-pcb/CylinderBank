@@ -20,7 +20,7 @@ TEST_F(ValidatedVulkanDevice, AllocatesPrimaryCommandBuffer)
         _logical_device->graphics_queue_family_index()
     };
 
-    auto const buffers = pool.allocate_primary();
+    auto const buffers = pool.allocate_primary_buffers();
 
     ASSERT_EQ(buffers.size(), 1U);
     EXPECT_TRUE(static_cast<bool>(*buffers.front()));
@@ -33,7 +33,7 @@ TEST_F(ValidatedVulkanDevice, AllocatesMultipleCommandBuffers)
         _logical_device->graphics_queue_family_index()
     };
 
-    auto const buffers = pool.allocate_primary(3U);
+    auto const buffers = pool.allocate_primary_buffers(3U);
 
     ASSERT_EQ(buffers.size(), 3U);
 
@@ -54,10 +54,10 @@ TEST_F(ValidatedVulkanDevice, AllocatesMultipleCommandBuffersTwice)
         _logical_device->graphics_queue_family_index()
     };
 
-    auto const buffers_a = pool.allocate_primary(3U);
+    auto const buffers_a = pool.allocate_primary_buffers(3U);
     ASSERT_EQ(buffers_a.size(), 3U);
 
-    auto const buffers_b = pool.allocate_primary(3U);
+    auto const buffers_b = pool.allocate_primary_buffers(3U);
     ASSERT_EQ(buffers_b.size(), 3U);
 
     std::set<vk::CommandBuffer> unique_handles;
@@ -86,7 +86,7 @@ TEST_F(ValidatedVulkanDevice, RejectsZeroCommandBufferAllocation)
     };
 
     EXPECT_THROW(
-        static_cast<void>(pool.allocate_primary(0U)),
+        static_cast<void>(pool.allocate_primary_buffers(0U)),
         std::invalid_argument
     );
 }
@@ -98,7 +98,7 @@ TEST_F(ValidatedVulkanDevice, RecordPrimaryCommandBuffer)
         _logical_device->graphics_queue_family_index()
     };
 
-    auto const buffers = pool.allocate_primary();
+    auto const buffers = pool.allocate_primary_buffers();
     ASSERT_EQ(buffers.size(), 1U);
 
     auto const &cmd_buffer = buffers.front();
@@ -119,7 +119,7 @@ TEST_F(ValidatedVulkanDevice, SubmitsRecordedCommandBuffer)
         _logical_device->graphics_queue_family_index()
     };
 
-    auto const buffers = pool.allocate_primary();
+    auto const buffers = pool.allocate_primary_buffers();
     ASSERT_EQ(buffers.size(), 1U);
 
     auto const &cmd_buffer = buffers.front();
@@ -143,7 +143,7 @@ TEST_F(ValidatedVulkanDevice, SubmitsMultipleCommandBuffers)
         _logical_device->graphics_queue_family_index()
     };
 
-    auto const buffers = pool.allocate_primary(3U);
+    auto const buffers = pool.allocate_primary_buffers(3U);
     ASSERT_EQ(buffers.size(), 3U);
 
     auto const result = one_time_submit_and_wait(*_logical_device, buffers);
@@ -157,7 +157,7 @@ TEST_F(ValidatedVulkanDevice, ReusesBufferAfterPoolReset)
         _logical_device->graphics_queue_family_index()
     };
 
-    auto const buffers = pool.allocate_primary();
+    auto const buffers = pool.allocate_primary_buffers();
     ASSERT_EQ(buffers.size(), 1U);
 
     auto const &cmd_buffer = buffers.front();
@@ -188,7 +188,7 @@ TEST_F(ValidatedVulkanDevice, ResetsAndReusesAllAllocatedCommandBuffers)
         _logical_device->graphics_queue_family_index()
     };
 
-    auto const buffers = pool.allocate_primary(3U);
+    auto const buffers = pool.allocate_primary_buffers(3U);
     ASSERT_EQ(buffers.size(), 3U);
 
     std::vector<vk::CommandBuffer> original_handles;
@@ -226,11 +226,11 @@ TEST_F(ValidatedVulkanDevice, ResetDoesNotAffectOtherPools)
 
     ASSERT_NE(*pool_a.native(), *pool_b.native());
 
-    auto const buffers_a = pool_a.allocate_primary();
+    auto const buffers_a = pool_a.allocate_primary_buffers();
     ASSERT_EQ(buffers_a.size(), 1U);
     auto const &buffer_a = buffers_a.front();
 
-    auto const buffers_b = pool_b.allocate_primary();
+    auto const buffers_b = pool_b.allocate_primary_buffers();
     ASSERT_EQ(buffers_b.size(), 1U);
     auto const &buffer_b = buffers_b.front();
 

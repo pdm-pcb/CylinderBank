@@ -57,7 +57,7 @@ TEST_F(ValidatedVulkanMemory, CopiesBufferContents)
         _logical_device->graphics_queue_family_index(),
     };
 
-    auto const cmd_buffers = pool.allocate_primary();
+    auto const cmd_buffers = pool.allocate_primary_buffers();
     ASSERT_EQ(cmd_buffers.size(), 1U);
 
     auto const &cmd_buffer = cmd_buffers.front();
@@ -159,7 +159,7 @@ TEST_F(ValidatedVulkanMemory, CopiesPartialBufferContents)
         _logical_device->graphics_queue_family_index(),
     };
 
-    auto const cmd_buffers = pool.allocate_primary();
+    auto const cmd_buffers = pool.allocate_primary_buffers();
     ASSERT_EQ(cmd_buffers.size(), 1U);
 
     auto const &cmd_buffer = cmd_buffers.front();
@@ -261,7 +261,7 @@ TEST_F(ValidatedVulkanMemory, CopiesFromNonzeroSourceOffset)
         _logical_device->graphics_queue_family_index(),
     };
 
-    auto const cmd_buffers = pool.allocate_primary();
+    auto const cmd_buffers = pool.allocate_primary_buffers();
     ASSERT_EQ(cmd_buffers.size(), 1U);
 
     auto const &cmd_buffer = cmd_buffers.front();
@@ -367,7 +367,7 @@ TEST_F(ValidatedVulkanMemory, WritesUploadBufferAtOffset)
         _logical_device->graphics_queue_family_index(),
     };
 
-    auto const cmd_buffers = pool.allocate_primary();
+    auto const cmd_buffers = pool.allocate_primary_buffers();
     ASSERT_EQ(cmd_buffers.size(), 1U);
 
     auto const &cmd_buffer = cmd_buffers.front();
@@ -468,7 +468,7 @@ TEST_F(ValidatedVulkanMemory, ReadsReadbackBufferAtOffset)
         _logical_device->graphics_queue_family_index(),
     };
 
-    auto const cmd_buffers = pool.allocate_primary();
+    auto const cmd_buffers = pool.allocate_primary_buffers();
     ASSERT_EQ(cmd_buffers.size(), 1U);
 
     auto const &cmd_buffer = cmd_buffers.front();
@@ -566,7 +566,7 @@ TEST_F(ValidatedVulkanMemory, CopiesLargerBufferContents)
         _logical_device->graphics_queue_family_index(),
     };
 
-    auto const cmd_buffers = pool.allocate_primary();
+    auto const cmd_buffers = pool.allocate_primary_buffers();
     ASSERT_EQ(cmd_buffers.size(), 1U);
 
     auto const &cmd_buffer = cmd_buffers.front();
@@ -672,7 +672,7 @@ TEST_F(ValidatedVulkanMemory, CopiesThroughDevicePreferredBuffer)
         _logical_device->graphics_queue_family_index(),
     };
 
-    auto const cmd_buffers = pool.allocate_primary();
+    auto const cmd_buffers = pool.allocate_primary_buffers();
     ASSERT_EQ(cmd_buffers.size(), 1U);
 
     auto const &cmd_buffer = cmd_buffers.front();

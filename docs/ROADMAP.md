@@ -40,9 +40,9 @@ Milestones are roughly ordered by dependency, and everything is aspirational.
 - [ ] `Hello, Triangle`
 - [ ] Frames in flight, deferred resource lifetimes, and swapchain recreation
 - [ ] Clean build and execution instructions
-- [ ] Verify standalone configuration without CMake presets on Windows and Linux.
-- [ ] Verify the native Visual Studio generator.
-- [ ] Document required toolchain environment initialization for Ninja builds.
+- [ ] Verify standalone configuration without CMake presets on Windows and Linux
+- [ ] Verify the native Visual Studio generator
+- [ ] Document required toolchain environment initialization for Ninja builds
   
 **Exit:** Render a triangle in a resizable window on both primary platforms, with passing tests and no validation issues.
 

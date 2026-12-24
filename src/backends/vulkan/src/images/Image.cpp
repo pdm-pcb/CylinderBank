@@ -30,7 +30,7 @@ Image::Image(MemoryAllocator const &allocator, ImageDesc const &desc) :
         nullptr
     );
 
-    if (result != VK_SUCCESS)
+    if (result != ::VK_SUCCESS)
     {
         throw std::runtime_error {
             "Failed to create Vulkan image: "

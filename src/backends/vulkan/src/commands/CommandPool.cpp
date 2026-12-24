@@ -27,7 +27,7 @@ CommandPool::CommandPool(LogicalDevice const &device,
 
 // =============================================================================
 [[nodiscard]]
-vk::raii::CommandBuffers CommandPool::allocate_primary(std::uint32_t count) &
+vk::raii::CommandBuffers CommandPool::allocate_primary_buffers(std::uint32_t const count) const &
 {
     if (count == 0U)
     {

@@ -31,7 +31,7 @@ static_assert(!std::is_constructible_v<CommandPool, LogicalDevice const &&, std:
 template<typename T>
 concept CanAllocatePrimary = requires(T &&pool)
 {
-    std::forward<T>(pool).allocate_primary();
+    std::forward<T>(pool).allocate_primary_buffers();
 };
 
 static_assert( CanAllocatePrimary<CommandPool &>);
