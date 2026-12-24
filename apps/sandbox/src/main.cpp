@@ -17,6 +17,34 @@ namespace
 {
 
 // ================================================================================================
+void record_clear(vk::CommandBuffer const cmd, vk::ImageView const view, vk::Extent2D const extent)
+{
+    vk::RenderingAttachmentInfo const color_attachment {
+        .imageView = view,
+        .imageLayout = vk::ImageLayout::eColorAttachmentOptimal,
+        .loadOp = vk::AttachmentLoadOp::eClear,
+        .storeOp = vk::AttachmentStoreOp::eStore,
+        .clearValue =
+            vk::ClearValue {
+            vk::ClearColorValue { std::array { 0.1f, 0.75f, 0.1f, 1.0f } },
+        },
+};
+
+    vk::RenderingInfo const rendering_info {
+        .renderArea = {
+            .offset = { .x = 0, .y = 0 },
+            .extent = extent,
+        },
+        .layerCount = 1U,
+        .colorAttachmentCount = 1U,
+        .pColorAttachments = &color_attachment,
+    };
+
+    cmd.beginRendering(rendering_info);
+    cmd.endRendering();
+}
+
+// ================================================================================================
 void run_smoke_test(::SDL_Window *window,
                     cb::vulkan::RequestedExtensions const &required_extensions,
                     cb::vulkan::Instance const &instance,
@@ -122,59 +150,94 @@ void run_smoke_test(::SDL_Window *window,
     {
         require(swapchain.image(i).image != nullptr, "Invalid swapchain image");
         require(swapchain.image(i).view != nullptr, "Invalid swapchain image view");
-        require(swapchain.image(i).render_finished != nullptr, "Invalid swapchain image semaphore");
+        require(swapchain.image(i).render_finished != nullptr,
+                "Invalid swapchain image semaphore");
     }
-}
 
-// ================================================================================================
-void run_event_loop(::SDL_Window &window)
-{
-    auto const window_id = ::SDL_GetWindowID(&window);
+    cb::vulkan::PresentationFrame frame { logical_device };
 
-    while(true)
+    auto constexpr frame_count = 16U;
+    auto presented_count = 0U;
+
+    for(auto i = 0U; i < frame_count; ++i)
     {
-        ::SDL_Event event { };
+        auto const result = present_frame(logical_device, swapchain, frame, record_clear);
 
-        if(!::SDL_WaitEvent(&event))
-        {
-            throw std::runtime_error { std::string { "Event wait failed: " } + ::SDL_GetError() };
-        }
-
-        if(event.type == ::SDL_EVENT_QUIT
-           || (event.type == ::SDL_EVENT_WINDOW_CLOSE_REQUESTED
-               && event.window.windowID == window_id))
+        if(result != cb::vulkan::FrameResult::Presented)
         {
             break;
         }
+
+        ++presented_count;
     }
+
+    logical_device.native().waitIdle();
+
+    require(presented_count == frame_count, "Failed to present all smoke test frames");
 }
 
 // ================================================================================================
-void record_clear(vk::CommandBuffer const cmd, vk::ImageView const view, vk::Extent2D const extent)
+enum class EventLoopResult : std::uint8_t
 {
-    vk::RenderingAttachmentInfo const color_attachment {
-        .imageView = view,
-        .imageLayout = vk::ImageLayout::eColorAttachmentOptimal,
-        .loadOp = vk::AttachmentLoadOp::eClear,
-        .storeOp = vk::AttachmentStoreOp::eStore,
-        .clearValue =
-            vk::ClearValue {
-            vk::ClearColorValue { std::array { 0.1f, 0.75f, 0.1f, 1.0f } },
-        },
+    Quit,
+    RecreateSwapchain,
 };
 
-    vk::RenderingInfo const rendering_info {
-        .renderArea = {
-            .offset = { .x = 0, .y = 0 },
-            .extent = extent,
-        },
-        .layerCount = 1U,
-        .colorAttachmentCount = 1U,
-        .pColorAttachments = &color_attachment,
-    };
+[[nodiscard]]
+EventLoopResult run_event_loop(::SDL_Window &window,
+                               cb::vulkan::LogicalDevice const &logical_device,
+                               cb::vulkan::Swapchain const &swapchain,
+                               vk::Extent2D const &requested_extent)
+{
+    auto loop_result = EventLoopResult::Quit;
+    auto const window_id = ::SDL_GetWindowID(&window);
 
-    cmd.beginRendering(rendering_info);
-    cmd.endRendering();
+    cb::vulkan::PresentationFrame frame { logical_device };
+
+    while(true)
+    {
+        bool quit_requested = false;
+        ::SDL_Event event { };
+
+        while(::SDL_PollEvent(&event))
+        {
+            if(event.type == ::SDL_EVENT_QUIT
+               || (event.type == ::SDL_EVENT_WINDOW_CLOSE_REQUESTED
+                   && event.window.windowID == window_id))
+            {
+                quit_requested = true;
+                break;
+            }
+        }
+
+        if(quit_requested)
+        {
+            break;
+        }
+
+        auto const current_extent = cb::sandbox::get_window_pixel_extent(window);
+        if(current_extent != requested_extent
+            || current_extent.width == 0U
+            || current_extent.height == 0U
+            || (::SDL_GetWindowFlags(&window) & SDL_WINDOW_MINIMIZED))
+        {
+            loop_result = EventLoopResult::RecreateSwapchain;
+            break;
+        }
+
+        auto const present_result = present_frame(logical_device, swapchain, frame, record_clear);
+
+        if(present_result == cb::vulkan::FrameResult::PresentedSuboptimal
+           || present_result == cb::vulkan::FrameResult::OutOfDate)
+        {
+            loop_result = EventLoopResult::RecreateSwapchain;
+            break;
+        }
+    }
+
+    logical_device.native().waitIdle();
+
+    return loop_result;
 }
 
 } // namespace
@@ -191,6 +254,7 @@ int main(int argc, char *argv[])
     }
 
     auto const diagnostics = std::make_shared<cb::vulkan::DiagCollector>();
+    auto exit_code = EXIT_SUCCESS;
 
     try
     {
@@ -203,9 +267,11 @@ int main(int argc, char *argv[])
             {
                 .extensions = required_extensions,
                 .validation = cb::vulkan::ValidationMode::Required,
+                .diagnostics = diagnostics,
             },
         };
 
+        auto const requested_extent = cb::sandbox::get_window_pixel_extent(*window);
         auto const surface = cb::sandbox::create_surface(instance, *window);
 
         cb::vulkan::PhysicalDevice const physical_device { instance, { }, &surface };
@@ -214,7 +280,7 @@ int main(int argc, char *argv[])
         cb::vulkan::Swapchain const swapchain {
             logical_device,
             surface,
-            cb::sandbox::get_window_pixel_extent(*window),
+            requested_extent,
         };
 
         if(smoke_test)
@@ -227,24 +293,47 @@ int main(int argc, char *argv[])
                              logical_device,
                              swapchain);
         }
+        else
         {
-            cb::vulkan::PresentationFrame frame { logical_device };
-
-            auto const result = present_frame(
-                logical_device,
-                swapchain,
-                frame,
-                record_clear
-            );
-
-            ::run_event_loop(*window);
+            auto const loop_result =
+                ::run_event_loop(*window, logical_device, swapchain, requested_extent);
+            if(loop_result == ::EventLoopResult::RecreateSwapchain)
+            {
+                std::cout << "Swapchain recreation required.\n";
+            }
         }
     }
     catch(std::exception const &ex)
     {
-        std::cerr << ex.what() << std::endl;
-        return EXIT_FAILURE;
+        std::cerr << ex.what() << '\n';
+        exit_code = EXIT_FAILURE;
     }
 
-    return EXIT_SUCCESS;
+    using Severity = vk::DebugUtilsMessageSeverityFlagBitsEXT;
+
+    for(auto const &message : diagnostics->snapshot())
+    {
+        if(message.severity == Severity::eError)
+        {
+            std::cerr << "[Error] " << message.id << ": " << message.text << '\n';
+        }
+        else if(message.severity == Severity::eWarning)
+        {
+            std::cerr << "[Warning] " << message.id << ": " << message.text << '\n';
+        }
+    }
+
+    auto const dropped_count = diagnostics->dropped_messages_count();
+
+    if(dropped_count != 0U)
+    {
+        std::cerr << "Diagnostics dropped " << dropped_count << " messages.\n";
+    }
+
+    if(smoke_test && (diagnostics->has_errors() || dropped_count != 0U))
+    {
+        exit_code = EXIT_FAILURE;
+    }
+
+    return exit_code;
 }

@@ -1,9 +1,7 @@
 # CylinderBank
-
 An experimental C++ engine for real-time rendering and interactive simulation. Eventually.
 
 ## Status
-
 Slowly building up the foundations.
 
 ## Compatibility
@@ -31,11 +29,9 @@ CylinderBank is for learning, but I also want to be able to share it. From that,
 | OS| Android, x86 and ARM SteamOS, and maybe MacOS|
 
 ### Automated testing
-
 Run `cmake -P scripts/test_all.cmake` from the repository root for clean local validation of all supported development presets (six on Linux, five on Windows). Individual configurations can also be run with CMake workflow presets.
 
 ## Docs
-
 - [Roadmap](docs/ROADMAP.md)
 - [CI and local validation](docs/CI.md)
 - [Architecture](docs/ARCHITECTURE.md)
@@ -43,5 +39,4 @@ Run `cmake -P scripts/test_all.cmake` from the repository root for clean local v
 - [Architectural decision records](docs/ADR/README.md)
 
 ## Building
-
-I'm aiming for self-contained CMake for ease of building. `CMakePresets.json` contains the presets I use during development.
+I'm aiming for self-contained CMake for ease of building. `CMakePresets.json` contains the presets I use during development. If you've got RTSS/Afterburner running, there's a good chance you'll get validation warnings messages. 
