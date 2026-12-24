@@ -37,21 +37,24 @@ function(cb_configure_target target)
 #        endif()
 
     elseif(CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC")
-        target_compile_options(
-            ${target} PRIVATE
-                /W4
-        )
-
-#        if(CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
-#            target_compile_options(
-#                ${target} PRIVATE
-#                    /clang:-Wno-missing-designated-field-initializers
-#            )
-
         if(CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
             target_compile_options(
                 ${target} PRIVATE
+                    /W4
                     /permissive-
+                    /external:W0
+
+                    /w45267  # Deprecated implicit copy operations
+                    /w45263  # Move inhibits copy elision
+                    /we5262  # Implicit switch fallthrough
+                    /w44545  # Expression before comma has no effect
+                    /w44555  # Expression has no side effects
+            )
+        elseif(CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
+            target_compile_options(
+                ${target} PRIVATE
+                    /W4
+                    /clang:-Wpedantic
             )
         endif()
     endif()
