@@ -34,6 +34,10 @@ function(fetch_sdl3)
     set(SDL_OPENGLES  OFF CACHE BOOL "SDL OpenGL ES support")
     set(SDL_OFFSCREEN OFF CACHE BOOL "SDL offscreen video driver")
 
+    # Optional X11 integrations
+    set(SDL_X11_XSCRNSAVER OFF CACHE BOOL "SDL X11 screensaver support")
+    set(SDL_X11_XTEST      OFF CACHE BOOL "SDL X11 XTEST support")
+
     FetchContent_Declare(
             SDL3 SYSTEM
             GIT_REPOSITORY https://github.com/libsdl-org/SDL.git

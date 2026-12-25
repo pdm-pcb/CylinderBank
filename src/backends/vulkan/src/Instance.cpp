@@ -44,7 +44,7 @@ Instance::Instance(Config const &config) :
         available_layers,
         [&validation_layer_name](auto const &layer)
         {
-            return layer.layerName == validation_layer_name;
+            return validation_layer_name == layer.layerName.data();
         }
     );
 

@@ -20,7 +20,7 @@ public:
     struct Config final
     {
         std::string app_name { "CylinderBank Application" };
-        std::uint32_t app_version { vk::makeVersion(0, 0, 0)};
+        std::uint32_t app_version { vk::makeApiVersion(0U, 0U, 0U, 0U) };
         std::uint32_t api_version { vk::ApiVersion14 };
         RequestedExtensions extensions { };
 
