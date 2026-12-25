@@ -21,6 +21,9 @@
 namespace
 {
 
+constexpr std::size_t frames_in_flight = 2U;
+using FrameSlots = std::array<cb::vulkan::PresentationFrame, frames_in_flight>;
+
 // ================================================================================================
 void record_clear(vk::CommandBuffer const cmd, vk::ImageView const view, vk::Extent2D const extent)
 {
@@ -215,28 +218,33 @@ void run_smoke_test(::SDL_Window *window,
     require(swapchain.config().surface_format.format != vk::Format::eUndefined,
             "Invalid swapchain format");
 
-    // The swapchain and its associated resources are valid.
-    // The application successfully acquires and presents images repeatedly.
-    // The application exits successfully within the existing CTest timeout.
-    // Validation produces no warnings or errors.
-    // No diagnostic messages are dropped.
+    FrameSlots frames {
+        cb::vulkan::PresentationFrame { logical_device },
+        cb::vulkan::PresentationFrame { logical_device },
+    };
 
-    cb::vulkan::PresentationFrame frame { logical_device };
+    std::array<std::size_t, frames_in_flight> presented_per_slot { };
 
-    auto constexpr frame_count = 16U;
+    auto constexpr frame_count = 32U;
     auto presented_count = 0U;
 
     try
     {
-        auto constexpr max_attempts = 64U;
+        auto constexpr max_attempts = 128U;
+        std::size_t frame_index = 0U;
 
         for(auto i = 0U; i < max_attempts && presented_count < frame_count; ++i)
         {
-            auto const result = present_frame(logical_device, swapchain, frame, recorder_fn);
+            auto const result = present_frame(logical_device,
+                                              swapchain,
+                                              frames[frame_index],
+                                              recorder_fn);
 
             if(result == cb::vulkan::FrameResult::Presented)
             {
                 ++presented_count;
+                ++presented_per_slot[frame_index];
+                frame_index = (frame_index + 1U) % frames.size();
             }
             else if(result != cb::vulkan::FrameResult::TryAgain)
             {
@@ -261,6 +269,8 @@ void run_smoke_test(::SDL_Window *window,
     logical_device.native().waitIdle();
 
     require(presented_count == frame_count, "Failed to present all smoke test frames");
+    require(presented_per_slot[0] == frame_count/2, "Failed to utilize frame slot zero");
+    require(presented_per_slot[1] == frame_count/2, "Failed to utilize frame slot one");
 }
 
 // ================================================================================================
@@ -279,44 +289,53 @@ EventLoopResult run_event_loop(::SDL_Window &window,
                                Recorder const &recorder_fn)
 {
     auto loop_result = EventLoopResult::Quit;
-    auto const window_id = ::SDL_GetWindowID(&window);
 
-    cb::vulkan::PresentationFrame frame { logical_device };
-
-    while(true)
+    try
     {
-        bool quit_requested = false;
-        ::SDL_Event event { };
+        auto const window_id = ::SDL_GetWindowID(&window);
 
-        while(::SDL_PollEvent(&event))
+        FrameSlots frames {
+            cb::vulkan::PresentationFrame { logical_device },
+            cb::vulkan::PresentationFrame { logical_device },
+        };
+
+        std::size_t frame_index = 0U;
+
+        while(true)
         {
-            if(event.type == ::SDL_EVENT_QUIT
-               || (event.type == ::SDL_EVENT_WINDOW_CLOSE_REQUESTED
-                   && event.window.windowID == window_id))
+            bool quit_requested = false;
+
+            if(quit_requested)
             {
-                quit_requested = true;
                 break;
             }
-        }
+            ::SDL_Event event { };
 
-        if(quit_requested)
-        {
-            break;
-        }
+            while(::SDL_PollEvent(&event))
+            {
+                if(event.type == ::SDL_EVENT_QUIT
+                   || (event.type == ::SDL_EVENT_WINDOW_CLOSE_REQUESTED
+                       && event.window.windowID == window_id))
+                {
+                    quit_requested = true;
+                    break;
+                }
+            }
 
-        auto const current_extent = cb::sandbox::get_window_pixel_extent(window);
-        if(current_extent != requested_extent
-            || current_extent.width == 0U
-            || current_extent.height == 0U
-            || (::SDL_GetWindowFlags(&window) & SDL_WINDOW_MINIMIZED))
-        {
-            loop_result = EventLoopResult::RecreateSwapchain;
-            break;
-        }
+            auto const current_extent = cb::sandbox::get_window_pixel_extent(window);
+            if(current_extent != requested_extent
+                || current_extent.width == 0U
+                || current_extent.height == 0U
+                || (::SDL_GetWindowFlags(&window) & SDL_WINDOW_MINIMIZED))
+            {
+                loop_result = EventLoopResult::RecreateSwapchain;
+                break;
+            }
 
-        try
-        {
-            auto const present_result = present_frame(logical_device, swapchain, frame, recorder_fn);
+            auto const present_result = present_frame(logical_device,
+                                                      swapchain,
+                                                      frames[frame_index],
+                                                      recorder_fn);
 
             if(present_result == cb::vulkan::FrameResult::PresentedSuboptimal
                || present_result == cb::vulkan::FrameResult::OutOfDate)
@@ -324,20 +343,25 @@ EventLoopResult run_event_loop(::SDL_Window &window,
                 loop_result = EventLoopResult::RecreateSwapchain;
                 break;
             }
-        }
-        catch(...)
-        {
-            try
-            {
-                logical_device.native().waitIdle();
-            }
-            catch(std::exception const &ex)
-            {
-                std::cerr << "Device wait idle failed: " << ex.what() << std::endl;
-            }
 
-            throw;
+            if(present_result == cb::vulkan::FrameResult::Presented)
+            {
+                frame_index = (frame_index + 1U) % frames.size();
+            }
         }
+    }
+    catch(...)
+    {
+        try
+        {
+            logical_device.native().waitIdle();
+        }
+        catch(std::exception const &ex)
+        {
+            std::cerr << "Device wait idle failed: " << ex.what() << std::endl;
+        }
+
+        throw;
     }
 
     logical_device.native().waitIdle();

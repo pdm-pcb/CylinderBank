@@ -5,11 +5,34 @@ function(fetch_sdl3)
         return()
     endif()
 
-    set(SDL_TESTS OFF CACHE BOOL "Build SDL tests")
-    set(SDL_EXAMPLES OFF CACHE BOOL "Build SDL examples")
-    set(SDL_INSTALL OFF CACHE BOOL "SDL install targets")
-    set(SDL_UNINSTALL OFF CACHE BOOL "SDL uninstall targets")
+    # Good defaults
+    set(SDL_TESTS        OFF CACHE BOOL "Build SDL tests")
+    set(SDL_EXAMPLES     OFF CACHE BOOL "Build SDL examples")
+    set(SDL_INSTALL      OFF CACHE BOOL "SDL install targets")
+    set(SDL_UNINSTALL    OFF CACHE BOOL "SDL uninstall targets")
     set(SDL_TEST_LIBRARY OFF CACHE BOOL "SDL test library")
+
+    # Required subsystems
+    set(SDL_VIDEO  ON CACHE BOOL "SDL video subsystem")
+    set(SDL_VULKAN ON CACHE BOOL "SDL Vulkan support")
+
+    # Unused subsystems
+    set(SDL_AUDIO    OFF CACHE BOOL "SDL audio subsystem")
+    set(SDL_GPU      OFF CACHE BOOL "SDL GPU subsystem")
+    set(SDL_RENDER   OFF CACHE BOOL "SDL rendering subsystem")
+    set(SDL_CAMERA   OFF CACHE BOOL "SDL camera subsystem")
+    set(SDL_JOYSTICK OFF CACHE BOOL "SDL joystick subsystem")
+    set(SDL_HAPTIC   OFF CACHE BOOL "SDL haptic subsystem")
+    set(SDL_HIDAPI   OFF CACHE BOOL "SDL HIDAPI subsystem")
+    set(SDL_POWER    OFF CACHE BOOL "SDL power subsystem")
+    set(SDL_SENSOR   OFF CACHE BOOL "SDL sensor subsystem")
+    set(SDL_DIALOG   OFF CACHE BOOL "SDL dialog subsystem")
+    set(SDL_TRAY     OFF CACHE BOOL "SDL tray subsystem")
+
+    # Unused graphics integrations
+    set(SDL_OPENGL    OFF CACHE BOOL "SDL OpenGL support")
+    set(SDL_OPENGLES  OFF CACHE BOOL "SDL OpenGL ES support")
+    set(SDL_OFFSCREEN OFF CACHE BOOL "SDL offscreen video driver")
 
     FetchContent_Declare(
             SDL3 SYSTEM
