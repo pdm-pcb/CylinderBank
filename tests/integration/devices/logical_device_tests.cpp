@@ -112,7 +112,7 @@ TEST_F(ValidatedVulkanInstance, SupportsMultipleLogicalDevices)
 
     ASSERT_TRUE(static_cast<bool>(*device_a.native()));
     ASSERT_TRUE(static_cast<bool>(*device_b.native()));
-    EXPECT_NE(device_a.native(), device_b.native());
+    EXPECT_NE(*device_a.native(), *device_b.native());
 }
 
 TEST_F(ValidatedVulkanInstance, RealDevicePlanCreatesLogicalDevice)
