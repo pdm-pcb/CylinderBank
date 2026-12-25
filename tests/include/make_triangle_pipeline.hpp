@@ -17,7 +17,7 @@ GraphicsPipeline make_triangle_pipeline(LogicalDevice const &device,
                                         PipelineLayout const &layout,
                                         vk::Format const color_format)
 {
-    auto const shader_dir = std::filesystem::path { CB_TEST_SHADER_DIR };
+    auto const shader_dir = std::filesystem::path { CB_TRIANGLE_SHADER_DIR };
 
     auto const vertex_code   = load_spirv(shader_dir / "01triangle.vert.spv");
     auto const fragment_code = load_spirv(shader_dir / "01triangle.frag.spv");

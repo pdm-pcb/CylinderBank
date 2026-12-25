@@ -1,13 +1,18 @@
 #include "CylinderBank/vulkan/devices/LogicalDevice.hpp"
 #include "CylinderBank/vulkan/devices/PhysicalDevice.hpp"
+#include "CylinderBank/vulkan/pipelines/GraphicsPipeline.hpp"
+#include "CylinderBank/vulkan/pipelines/PipelineLayout.hpp"
 #include "CylinderBank/vulkan/presentation/Swapchain.hpp"
 #include "CylinderBank/vulkan/presentation/present_frame.hpp"
+#include "CylinderBank/vulkan/shaders/ShaderModule.hpp"
+#include "CylinderBank/vulkan/shaders/spirv.hpp"
 #include "SDLVideo.hpp"
 
 #include <SDL3/SDL_events.h>
 #include <SDL3/SDL_main.h>
 
 #include <algorithm>
+#include <filesystem>
 #include <iostream>
 #include <stdexcept>
 #include <string>
@@ -45,13 +50,64 @@ void record_clear(vk::CommandBuffer const cmd, vk::ImageView const view, vk::Ext
 }
 
 // ================================================================================================
+void record_triangle(vk::CommandBuffer const cmd,
+                     vk::ImageView const view,
+                     vk::Extent2D const extent,
+                     vk::Pipeline const pipeline)
+{
+    vk::RenderingAttachmentInfo const color_attachment {
+        .imageView = view,
+        .imageLayout = vk::ImageLayout::eColorAttachmentOptimal,
+        .loadOp = vk::AttachmentLoadOp::eClear,
+        .storeOp = vk::AttachmentStoreOp::eStore,
+        .clearValue =
+            vk::ClearValue {
+            vk::ClearColorValue { std::array { 0.0f, 0.0f, 0.0f, 1.0f } },
+        },
+    };
+
+    vk::RenderingInfo const rendering_info {
+        .renderArea = {
+            .offset = { .x = 0, .y = 0 },
+            .extent = extent,
+        },
+        .layerCount = 1U,
+        .colorAttachmentCount = 1U,
+        .pColorAttachments = &color_attachment,
+    };
+
+    vk::Viewport const viewport {
+        .x = 0.0f,
+        .y = static_cast<float>(extent.height),
+        .width = static_cast<float>(extent.width),
+        .height = -static_cast<float>(extent.height),
+        .minDepth = 0.0f,
+        .maxDepth = 1.0f,
+    };
+
+    vk::Rect2D const scissor {
+        .offset = { .x = 0, .y = 0 },
+        .extent = extent,
+    };
+
+    cmd.beginRendering(rendering_info);
+    cmd.bindPipeline(vk::PipelineBindPoint::eGraphics, pipeline);
+    cmd.setViewport(0U, viewport);
+    cmd.setScissor(0U, scissor);
+    cmd.draw(3U,1U,0U,0U);
+    cmd.endRendering();
+}
+
+// ================================================================================================
+template <typename Recorder>
 void run_smoke_test(::SDL_Window *window,
                     cb::vulkan::RequestedExtensions const &required_extensions,
                     cb::vulkan::Instance const &instance,
                     vk::raii::SurfaceKHR const &surface,
                     cb::vulkan::PhysicalDevice const &physical_device,
                     cb::vulkan::LogicalDevice const &logical_device,
-                    cb::vulkan::Swapchain const &swapchain)
+                    cb::vulkan::Swapchain const &swapchain,
+                    Recorder const &recorder_fn)
 {
     auto const require = [](bool const condition, std::string_view const message)
     {
@@ -154,21 +210,52 @@ void run_smoke_test(::SDL_Window *window,
                 "Invalid swapchain image semaphore");
     }
 
+    require(swapchain.image_count() > 0U, "Swapchain contains no images");
+
+    require(swapchain.config().surface_format.format != vk::Format::eUndefined,
+            "Invalid swapchain format");
+
+    // The swapchain and its associated resources are valid.
+    // The application successfully acquires and presents images repeatedly.
+    // The application exits successfully within the existing CTest timeout.
+    // Validation produces no warnings or errors.
+    // No diagnostic messages are dropped.
+
     cb::vulkan::PresentationFrame frame { logical_device };
 
     auto constexpr frame_count = 16U;
     auto presented_count = 0U;
 
-    for(auto i = 0U; i < frame_count; ++i)
+    try
     {
-        auto const result = present_frame(logical_device, swapchain, frame, record_clear);
+        auto constexpr max_attempts = 64U;
 
-        if(result != cb::vulkan::FrameResult::Presented)
+        for(auto i = 0U; i < max_attempts && presented_count < frame_count; ++i)
         {
-            break;
+            auto const result = present_frame(logical_device, swapchain, frame, recorder_fn);
+
+            if(result == cb::vulkan::FrameResult::Presented)
+            {
+                ++presented_count;
+            }
+            else if(result != cb::vulkan::FrameResult::TryAgain)
+            {
+                break;
+            }
+        }
+    }
+    catch(...)
+    {
+        try
+        {
+            logical_device.native().waitIdle();
+        }
+        catch(std::exception const &ex)
+        {
+            std::cerr << "Device wait idle failed: " << ex.what() << std::endl;
         }
 
-        ++presented_count;
+        throw;
     }
 
     logical_device.native().waitIdle();
@@ -183,11 +270,13 @@ enum class EventLoopResult : std::uint8_t
     RecreateSwapchain,
 };
 
+template <typename Recorder>
 [[nodiscard]]
 EventLoopResult run_event_loop(::SDL_Window &window,
                                cb::vulkan::LogicalDevice const &logical_device,
                                cb::vulkan::Swapchain const &swapchain,
-                               vk::Extent2D const &requested_extent)
+                               vk::Extent2D const &requested_extent,
+                               Recorder const &recorder_fn)
 {
     auto loop_result = EventLoopResult::Quit;
     auto const window_id = ::SDL_GetWindowID(&window);
@@ -225,19 +314,63 @@ EventLoopResult run_event_loop(::SDL_Window &window,
             break;
         }
 
-        auto const present_result = present_frame(logical_device, swapchain, frame, record_clear);
-
-        if(present_result == cb::vulkan::FrameResult::PresentedSuboptimal
-           || present_result == cb::vulkan::FrameResult::OutOfDate)
+        try
         {
-            loop_result = EventLoopResult::RecreateSwapchain;
-            break;
+            auto const present_result = present_frame(logical_device, swapchain, frame, recorder_fn);
+
+            if(present_result == cb::vulkan::FrameResult::PresentedSuboptimal
+               || present_result == cb::vulkan::FrameResult::OutOfDate)
+            {
+                loop_result = EventLoopResult::RecreateSwapchain;
+                break;
+            }
+        }
+        catch(...)
+        {
+            try
+            {
+                logical_device.native().waitIdle();
+            }
+            catch(std::exception const &ex)
+            {
+                std::cerr << "Device wait idle failed: " << ex.what() << std::endl;
+            }
+
+            throw;
         }
     }
 
     logical_device.native().waitIdle();
 
     return loop_result;
+}
+
+// ================================================================================================
+[[nodiscard]]
+cb::vulkan::GraphicsPipeline
+make_triangle_pipeline(cb::vulkan::LogicalDevice const &logical_device,
+                       cb::vulkan::PipelineLayout const &layout,
+                       vk::Format const color_format)
+{
+    using namespace cb::vulkan;
+
+    auto const shader_dir = std::filesystem::path { CB_TRIANGLE_SHADER_DIR };
+
+    auto const vertex_code   = load_spirv(shader_dir / "01triangle.vert.spv");
+    auto const fragment_code = load_spirv(shader_dir / "01triangle.frag.spv");
+
+    ShaderModule const vertex   { logical_device, vertex_code };
+    ShaderModule const fragment { logical_device, fragment_code };
+
+    return GraphicsPipeline {
+        logical_device,
+        {
+            .layout          = layout.handle(),
+            .vertex_shader   = vertex.handle(),
+            .fragment_shader = fragment.handle(),
+            .color_format    = color_format,
+        },
+    };
 }
 
 } // namespace
@@ -283,6 +416,18 @@ int main(int argc, char *argv[])
             requested_extent,
         };
 
+        cb::vulkan::PipelineLayout const pipeline_layout { logical_device };
+        auto const pipeline = make_triangle_pipeline(logical_device,
+                                                     pipeline_layout,
+                                                     swapchain.config().surface_format.format);
+
+        auto const recorder_fn = [&pipeline](vk::CommandBuffer const cmd,
+                                             vk::ImageView const view,
+                                             vk::Extent2D const extent)
+        {
+            record_triangle(cmd, view, extent, pipeline.handle());
+        };
+
         if(smoke_test)
         {
             ::run_smoke_test(window.get(),
@@ -291,12 +436,14 @@ int main(int argc, char *argv[])
                              surface,
                              physical_device,
                              logical_device,
-                             swapchain);
+                             swapchain,
+                             recorder_fn);
         }
         else
         {
             auto const loop_result =
-                ::run_event_loop(*window, logical_device, swapchain, requested_extent);
+                ::run_event_loop(*window, logical_device, swapchain, requested_extent, recorder_fn);
+
             if(loop_result == ::EventLoopResult::RecreateSwapchain)
             {
                 std::cout << "Swapchain recreation required.\n";
@@ -309,28 +456,27 @@ int main(int argc, char *argv[])
         exit_code = EXIT_FAILURE;
     }
 
-    using Severity = vk::DebugUtilsMessageSeverityFlagBitsEXT;
-
     for(auto const &message : diagnostics->snapshot())
     {
-        if(message.severity == Severity::eError)
+        if(message.severity == vk::DebugUtilsMessageSeverityFlagBitsEXT::eError)
         {
             std::cerr << "[Error] " << message.id << ": " << message.text << '\n';
         }
-        else if(message.severity == Severity::eWarning)
+        else if(message.severity == vk::DebugUtilsMessageSeverityFlagBitsEXT::eWarning)
         {
             std::cerr << "[Warning] " << message.id << ": " << message.text << '\n';
         }
     }
 
     auto const dropped_count = diagnostics->dropped_messages_count();
-
     if(dropped_count != 0U)
     {
         std::cerr << "Diagnostics dropped " << dropped_count << " messages.\n";
     }
 
-    if(smoke_test && (diagnostics->has_errors() || dropped_count != 0U))
+    if(smoke_test && (diagnostics->has_errors()
+                      || diagnostics->has_warnings()
+                      || dropped_count != 0U))
     {
         exit_code = EXIT_FAILURE;
     }

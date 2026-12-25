@@ -57,6 +57,13 @@ include(CTest)
 include(cb_configure_target)
 cb_initialize_sanitizers()
 
+if(CB_ENABLE_VULKAN AND
+   (CB_ENABLE_SANDBOX OR
+    (BUILD_TESTING AND CB_ENABLE_VULKAN_INTEGRATION_TESTS)))
+
+    include(triangle_shaders)
+endif()
+
 if(CB_ENABLE_VULKAN)
     add_subdirectory(src/backends/vulkan/)
 endif()

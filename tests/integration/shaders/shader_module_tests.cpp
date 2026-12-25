@@ -39,7 +39,7 @@ static_assert(
 
 TEST_F(ValidatedVulkanDevice, CreatesVertexShaderModule)
 {
-    auto const path = std::filesystem::path { CB_TEST_SHADER_DIR } / "01triangle.vert.spv";
+    auto const path = std::filesystem::path { CB_TRIANGLE_SHADER_DIR } / "01triangle.vert.spv";
     auto const words = load_spirv(path);
 
     ShaderModule const module {
@@ -52,7 +52,7 @@ TEST_F(ValidatedVulkanDevice, CreatesVertexShaderModule)
 
 TEST_F(ValidatedVulkanDevice, CreatesFragmentShaderModule)
 {
-    auto const path = std::filesystem::path { CB_TEST_SHADER_DIR } / "01triangle.frag.spv";
+    auto const path = std::filesystem::path { CB_TRIANGLE_SHADER_DIR } / "01triangle.frag.spv";
     auto const words = load_spirv(path);
 
     ShaderModule const module {
@@ -80,7 +80,7 @@ TEST_F(ValidatedVulkanDevice, RejectsInvalidMagicNumber)
 
 TEST_F(ValidatedVulkanDevice, MoveConstructsShaderModule)
 {
-    auto const path = std::filesystem::path { CB_TEST_SHADER_DIR } / "01triangle.vert.spv";
+    auto const path = std::filesystem::path { CB_TRIANGLE_SHADER_DIR } / "01triangle.vert.spv";
     auto const words = load_spirv(path);
     ShaderModule module_a { *_logical_device, words };
     ASSERT_TRUE(module_a.handle());
@@ -95,7 +95,7 @@ TEST_F(ValidatedVulkanDevice, MoveConstructsShaderModule)
 
 TEST_F(ValidatedVulkanDevice, SelfMoveAssignsShaderModule)
 {
-    auto const path = std::filesystem::path { CB_TEST_SHADER_DIR } / "01triangle.vert.spv";
+    auto const path = std::filesystem::path { CB_TRIANGLE_SHADER_DIR } / "01triangle.vert.spv";
     auto const words = load_spirv(path);
     ShaderModule module { *_logical_device, words };
     ASSERT_TRUE(module.handle());
@@ -111,7 +111,7 @@ TEST_F(ValidatedVulkanDevice, OutlivesSourceCodeStorage)
 {
     ShaderModule const module = [&]()
     {
-        auto const path = std::filesystem::path { CB_TEST_SHADER_DIR } / "01triangle.vert.spv";
+        auto const path = std::filesystem::path { CB_TRIANGLE_SHADER_DIR } / "01triangle.vert.spv";
         auto const code = load_spirv(path);
 
         return ShaderModule { *_logical_device, code };

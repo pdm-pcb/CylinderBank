@@ -78,8 +78,6 @@ if(CB_ENABLE_VULKAN)
     if(CB_ENABLE_VULKAN_INTEGRATION_TESTS)
         add_executable(cylinderbank_integration_tests)
 
-        include("${CMAKE_CURRENT_SOURCE_DIR}/shaders.cmake")
-
         target_sources(
             cylinderbank_integration_tests
             PRIVATE
@@ -149,6 +147,17 @@ if(CB_ENABLE_VULKAN)
             PROPERTY TEST_LAUNCHER
                 "${CMAKE_COMMAND}" -E env
                 ${integration_test_environment}
+        )
+
+        target_compile_definitions(
+            cylinderbank_integration_tests
+            PRIVATE
+                "CB_TRIANGLE_SHADER_DIR=\"${CB_TRIANGLE_SHADER_DIR}\""
+        )
+
+        add_dependencies(
+            cylinderbank_integration_tests
+            cylinderbank_triangle_shaders
         )
 
         gtest_discover_tests(

@@ -43,4 +43,17 @@ bool DiagCollector::has_errors() const
     );
 }
 
+// =============================================================================
+bool DiagCollector::has_warnings() const
+{
+    std::scoped_lock const lock(_messages_mutex);
+    return std::ranges::any_of(
+        _messages,
+        [](const auto& message)
+        {
+            return message.severity == vk::DebugUtilsMessageSeverityFlagBitsEXT::eWarning;
+        }
+    );
+}
+
 } // namespace cb::vulkanK

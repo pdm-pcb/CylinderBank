@@ -31,7 +31,7 @@ static_assert(!std::is_constructible_v<GraphicsPipeline, LogicalDevice &&,
 static_assert(!std::is_constructible_v<GraphicsPipeline, LogicalDevice const &&,
                                        GraphicsPipeline::Config const &>);
 
-auto const shader_dir = std::filesystem::path { CB_TEST_SHADER_DIR };
+auto const shader_dir = std::filesystem::path { CB_TRIANGLE_SHADER_DIR };
 auto const vertex_code = load_spirv(shader_dir / "01triangle.vert.spv");
 auto const fragment_code = load_spirv(shader_dir / "01triangle.frag.spv");
 

@@ -55,9 +55,19 @@ TEST(DiagCollector, RecordsMessages)
     ASSERT_EQ(messages[1].text, "Second message");
 }
 
-TEST(DiagCollector, RecognizesErrors)
+TEST(DiagCollector, RecognizesSeverityTypes)
 {
     DiagCollector collector;
+
+    collector.record({
+        .severity = vk::DebugUtilsMessageSeverityFlagBitsEXT::eInfo,
+        .types = vk::DebugUtilsMessageTypeFlagBitsEXT::eValidation,
+        .id = "CBTest",
+        .text = "Informational",
+    });
+
+    EXPECT_FALSE(collector.has_errors());
+    EXPECT_FALSE(collector.has_warnings());
 
     collector.record({
         .severity = vk::DebugUtilsMessageSeverityFlagBitsEXT::eWarning,
@@ -67,6 +77,7 @@ TEST(DiagCollector, RecognizesErrors)
     });
 
     EXPECT_FALSE(collector.has_errors());
+    EXPECT_TRUE(collector.has_warnings());
 
     collector.record({
         .severity = vk::DebugUtilsMessageSeverityFlagBitsEXT::eError,
@@ -76,6 +87,7 @@ TEST(DiagCollector, RecognizesErrors)
     });
 
     EXPECT_TRUE(collector.has_errors());
+    EXPECT_TRUE(collector.has_warnings());
 }
 
 TEST(DiagCollector, AcceptsConcurrentMessages)

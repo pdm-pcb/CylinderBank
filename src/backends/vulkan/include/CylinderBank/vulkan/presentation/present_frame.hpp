@@ -7,6 +7,8 @@
 
 #include <chrono>
 #include <cstdint>
+#include <concepts>
+#include <utility>
 
 namespace cb::vulkan
 {
@@ -24,6 +26,15 @@ enum class FrameResult : std::uint8_t
 };
 
 template <typename Recorder>
+concept FrameRecorder = requires(Recorder &&recorder_fn,
+                                 vk::CommandBuffer const &cmd,
+                                 vk::ImageView const &view,
+                                 vk::Extent2D const &extent)
+{
+    { std::forward<Recorder>(recorder_fn)(cmd, view, extent) } -> std::same_as<void>;
+};
+
+template <FrameRecorder Recorder>
 [[nodiscard]] FrameResult present_frame(LogicalDevice const &device,
                                         Swapchain const &swapchain,
                                         PresentationFrame &frame,

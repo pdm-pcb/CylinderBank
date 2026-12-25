@@ -43,6 +43,9 @@ public:
     bool has_errors() const;
 
     [[nodiscard]]
+    bool has_warnings() const;
+
+    [[nodiscard]]
     std::size_t dropped_messages_count() const noexcept
     {
         return _dropped_messages.load(std::memory_order::relaxed);

@@ -9,7 +9,7 @@ namespace cb::vulkan
 
 TEST(CompiledSpirvTests, LoadsVertexShader)
 {
-    auto const path = std::filesystem::path { CB_TEST_SHADER_DIR } / "01triangle.vert.spv";
+    auto const path = std::filesystem::path { CB_TRIANGLE_SHADER_DIR } / "01triangle.vert.spv";
     auto const words = load_spirv(path);
 
     ASSERT_GE(words.size(), 5U);
@@ -19,7 +19,7 @@ TEST(CompiledSpirvTests, LoadsVertexShader)
 
 TEST(CompiledSpirvTests, LoadsFragmentShader)
 {
-    auto const path = std::filesystem::path { CB_TEST_SHADER_DIR } / "01triangle.frag.spv";
+    auto const path = std::filesystem::path { CB_TRIANGLE_SHADER_DIR } / "01triangle.frag.spv";
     auto const words = load_spirv(path);
 
     ASSERT_GE(words.size(), 5U);

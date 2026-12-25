@@ -37,7 +37,7 @@ Milestones are roughly ordered by dependency, and everything is aspirational.
 - [x] Offscreen rendering and output verification
 - [x] Window creation, surfaces, and presentation-aware device selection
 - [x] Swapchains, semaphores, and presentation
-- [ ] `Hello, Triangle`
+- [x] `Hello, Triangle`
 - [ ] Frames in flight, deferred resource lifetimes, and swapchain recreation
 - [ ] Clean build and execution instructions
 - [ ] Verify standalone configuration without CMake presets on Windows and Linux

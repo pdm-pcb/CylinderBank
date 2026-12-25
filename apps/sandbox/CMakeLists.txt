@@ -30,6 +30,19 @@ if(BUILD_TESTING AND CB_ENABLE_VULKAN_WSI_TESTS)
             ENVIRONMENT "VK_VALIDATION_VALIDATE_SYNC=1;DISABLE_RTSS_LAYER=1"
     )
 
+    add_dependencies(
+        cylinderbank_sandbox
+        cylinderbank_triangle_shaders
+    )
+
+    target_compile_definitions(
+        cylinderbank_sandbox
+        PRIVATE
+            "CB_TRIANGLE_SHADER_DIR=\"${CB_TRIANGLE_SHADER_DIR}\""
+    )
+
+    # Linux Vulkan drivers are so, so leaky. ASan is still good for
+    # everything but leaks, though.
     if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CB_ENABLE_ASAN)
         set_property(
             TEST CylinderBank.WsiSmokeTest
