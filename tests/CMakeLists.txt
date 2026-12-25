@@ -98,6 +98,7 @@ if(CB_ENABLE_VULKAN)
                 "integration/pipelines/graphics_pipeline_tests.cpp"
                 "integration/pipelines/dynamic_rendering_tests.cpp"
                 "integration/commands/semaphore_tests.cpp"
+                "integration/presentation/presentation_frame_tests.cpp"
         )
 
         target_link_libraries(

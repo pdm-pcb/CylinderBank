@@ -47,6 +47,7 @@ Milestones are roughly ordered by dependency, and everything is aspirational.
 **Exit:** Render a triangle in a resizable window on both primary platforms, with passing tests and no validation issues.
 
 ### M1.5 — Initial portability work
+- [ ] Preserve and report detailed physical-device rejection reasons
 - [ ] Establish ARM64 build presets
 - [ ] Build and run CylinderBank on Raspberry Pi 4
 - [ ] Verify offscreen rendering on its hardware Vulkan driver
@@ -71,6 +72,7 @@ Milestones are roughly ordered by dependency, and everything is aspirational.
 - [ ] Vertex/index buffers, mesh representation, and procedural geometry
 - [ ] Uniform buffers, descriptor sets, push constants, and shader resource binding
 - [ ] Textures, samplers, filtering, and mipmap generation
+- [ ] Consolidate device feature discovery, negotiation, and enablement
 - [ ] Linear color workflow, sRGB texture sampling, and display encoding
 - [ ] Asset location, shader compilation, and runtime asset distribution conventions
 - [ ] Math utilities, coordinate system conventions, transforms, projections, and quaternions

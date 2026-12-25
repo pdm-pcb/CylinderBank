@@ -29,7 +29,7 @@ public:
     vk::raii::CommandBuffers allocate_primary_buffers(std::uint32_t count = 1U) &;
 
     // Any buffers allocated from this pool must not have pending execution
-    // in order for the pool to reset.
+    // in order for the pool to reset
     void reset() const &
     {
         _native.reset();
