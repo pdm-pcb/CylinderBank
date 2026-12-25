@@ -25,6 +25,7 @@ constexpr std::size_t frames_in_flight = 2U;
 using FrameSlots = std::array<cb::vulkan::PresentationFrame, frames_in_flight>;
 
 // ================================================================================================
+[[maybe_unused]]
 void record_clear(vk::CommandBuffer const cmd, vk::ImageView const view, vk::Extent2D const extent)
 {
     vk::RenderingAttachmentInfo const color_attachment {
