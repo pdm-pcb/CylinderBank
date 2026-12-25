@@ -290,26 +290,21 @@ EventLoopResult run_event_loop(::SDL_Window &window,
 {
     auto loop_result = EventLoopResult::Quit;
 
+    FrameSlots frames {
+        cb::vulkan::PresentationFrame { logical_device },
+        cb::vulkan::PresentationFrame { logical_device },
+    };
+
     try
     {
         auto const window_id = ::SDL_GetWindowID(&window);
-
-        FrameSlots frames {
-            cb::vulkan::PresentationFrame { logical_device },
-            cb::vulkan::PresentationFrame { logical_device },
-        };
 
         std::size_t frame_index = 0U;
 
         while(true)
         {
-            bool quit_requested = false;
-
-            if(quit_requested)
-            {
-                break;
-            }
             ::SDL_Event event { };
+            bool quit_requested = false;
 
             while(::SDL_PollEvent(&event))
             {
@@ -320,6 +315,11 @@ EventLoopResult run_event_loop(::SDL_Window &window,
                     quit_requested = true;
                     break;
                 }
+            }
+
+            if(quit_requested)
+            {
+                break;
             }
 
             auto const current_extent = cb::sandbox::get_window_pixel_extent(window);
