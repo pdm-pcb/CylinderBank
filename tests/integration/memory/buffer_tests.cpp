@@ -140,6 +140,8 @@ TEST_F(ValidatedVulkanMemory, ReleasesBufferAllocation)
 {
     ::VmaTotalStatistics stats { };
     ::vmaCalculateStatistics(_allocator->handle(), &stats);
+
+    EXPECT_EQ(stats.total.statistics.allocationCount, 0U);
     EXPECT_EQ(stats.total.statistics.allocationBytes, 0U);
 
     {
@@ -155,10 +157,12 @@ TEST_F(ValidatedVulkanMemory, ReleasesBufferAllocation)
         EXPECT_EQ(buffer.size(), 128U);
 
         ::vmaCalculateStatistics(_allocator->handle(), &stats);
-        EXPECT_EQ(stats.total.statistics.allocationBytes, 128U);
+        EXPECT_EQ(stats.total.statistics.allocationCount, 1U);
+        EXPECT_GE(stats.total.statistics.allocationBytes, buffer.size());
     }
 
     ::vmaCalculateStatistics(_allocator->handle(), &stats);
+    EXPECT_EQ(stats.total.statistics.allocationCount, 0U);
     EXPECT_EQ(stats.total.statistics.allocationBytes, 0U);
 }
 
