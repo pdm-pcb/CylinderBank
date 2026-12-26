@@ -79,14 +79,8 @@ std::string describe(PhysicalDeviceRejection const error)
 {
     switch(error)
     {
-    case PhysicalDeviceRejection::UnsupportedApiVersion:
-        return "Physical device doesn't support required Vulkan API version";
     case PhysicalDeviceRejection::MissingGraphicsQueue:
         return "Physical device is missing graphics queue";
-    case PhysicalDeviceRejection::MissingRequiredFeature:
-        return "Physical device is missing required features";
-    case PhysicalDeviceRejection::MissingRequiredExtension:
-        return "Physical device is missing required extensions";
     case PhysicalDeviceRejection::MissingPresentationCapabilities:
         return "Physical device is missing presentation ability";
     case PhysicalDeviceRejection::MissingPresentQueue:
@@ -169,10 +163,10 @@ format_physical_device_rejections(std::span<RejectedPhysicalDevice const> const 
             std::back_inserter(report),
             "[{}] {} (Vulkan {}.{}.{}):\n    {}\n\n",
             rejection.index,
-            vk::versionMajor(rejection.api_version),
-            vk::versionMinor(rejection.api_version),
-            vk::versionPatch(rejection.api_version),
             rejection.name,
+            vk::apiVersionMajor(rejection.api_version),
+            vk::apiVersionMinor(rejection.api_version),
+            vk::apiVersionPatch(rejection.api_version),
             description
         );
     }

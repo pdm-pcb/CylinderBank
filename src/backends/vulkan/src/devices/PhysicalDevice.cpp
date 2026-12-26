@@ -135,10 +135,10 @@ PhysicalDevice::PhysicalDevice(Instance const &instance,
         }
     }
 
-    _native = std::move(devices[selected->index]);
-    _plan = std::move(selected->plan);
-    _name = std::move(capabilities[selected->index].name);
-    _rejections = rejections;
+    _native     = std::move(devices[selected->index]);
+    _plan       = std::move(selected->plan);
+    _name       = std::move(capabilities[selected->index].name);
+    _rejections = std::move(rejections);
 }
 
 } // namespace cb::vulkan

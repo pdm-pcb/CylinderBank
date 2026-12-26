@@ -59,10 +59,7 @@ struct PhysicalDevicePlan final
 
 enum class PhysicalDeviceRejection : std::uint8_t
 {
-    UnsupportedApiVersion,
     MissingGraphicsQueue,
-    MissingRequiredFeature,
-    MissingRequiredExtension,
     MissingPresentationCapabilities,
     MissingPresentQueue,
     MissingSurfaceFormats,

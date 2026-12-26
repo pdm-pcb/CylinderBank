@@ -35,7 +35,7 @@ set_property(
     PROPERTY STRINGS generic x86-64-v3 arm64
 )
 
-set(CB_CPU_TUNE "genric" CACHE STRING "CPU microarchitecture tuning")
+set(CB_CPU_TUNE "generic" CACHE STRING "CPU microarchitecture tuning")
 
 set_property(
     CACHE CB_CPU_TUNE

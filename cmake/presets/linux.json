@@ -152,11 +152,13 @@
     },
     {
       "name": "linux-arm64-gcc-debug-build",
-      "configurePreset": "linux-arm64-gcc-debug"
+      "configurePreset": "linux-arm64-gcc-debug",
+      "jobs": 2
     },
     {
-      "name": "linux-arm64-gcc-debug-release",
-      "configurePreset": "linux-arm64-gcc-release"
+      "name": "linux-arm64-gcc-release-build",
+      "configurePreset": "linux-arm64-gcc-release",
+      "jobs": 2
     }
   ],
   "testPresets": [
@@ -193,12 +195,18 @@
     {
       "name": "linux-arm64-gcc-debug-test",
       "inherits": "test-base",
-      "configurePreset": "linux-arm64-gcc-debug"
+      "configurePreset": "linux-arm64-gcc-debug",
+      "execution": {
+        "jobs": 1
+      }
     },
     {
       "name": "linux-arm64-gcc-release-test",
       "inherits": "test-base",
-      "configurePreset": "linux-arm64-gcc-release"
+      "configurePreset": "linux-arm64-gcc-release",
+      "execution": {
+        "jobs": 1
+      }
     }
   ]
 }
