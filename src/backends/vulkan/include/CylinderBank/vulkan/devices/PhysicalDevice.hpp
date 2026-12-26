@@ -46,14 +46,30 @@ public:
         return _plan;
     }
 
+    [[nodiscard]]
+    std::string_view const name() const noexcept
+    {
+        return _name;
+    }
+
     [[nodiscard]] auto const & instance() const noexcept
     {
         return _instance;
     }
 
+    [[nodiscard]]
+    auto const &rejections() const noexcept
+    {
+        return _rejections;
+    }
+
 private:
     vk::raii::PhysicalDevice _native { nullptr };
+
     PhysicalDevicePlan _plan;
+    std::string _name;
+
+    std::vector<RejectedPhysicalDevice> _rejections;
 
     Instance const &_instance;
 };

@@ -5,7 +5,9 @@
 
 #include "CylinderBank/vulkan/devices/PhysicalDevice.hpp"
 
+#include <gmock/gmock.h>
 #include <gtest/gtest.h>
+#include <stdexcept>
 #include <type_traits>
 #include <vulkan/vulkan.hpp>
 
@@ -110,6 +112,31 @@ TEST_F(ValidatedVulkanInstance, NegotiatesOptionalFeatures)
     EXPECT_EQ(enabled.fill_mode_nonsolid, supported.fillModeNonSolid == vk::True);
 
     EXPECT_EQ(enabled.sampler_anisotropy, supported.samplerAnisotropy == vk::True);
+}
+
+TEST_F(ValidatedVulkanInstance, ReportsUnavailableRequiredExtension)
+{
+    auto constexpr missing_extension =
+        "VK_CYLINDERBANK_test_unavailable_required_extension";
+
+    PhysicalDeviceRequests const requests {
+        .extensions = {
+            .required = { missing_extension },
+            .optional = { },
+        },
+    };
+
+    try
+    {
+        static_cast<void>(PhysicalDevice { *_instance, requests });
+    }
+    catch(std::runtime_error const &error)
+    {
+        EXPECT_THAT(error.what(), ::testing::HasSubstr(missing_extension));
+        return;
+    }
+
+    FAIL() << "Physical device selection succeeded with an unavailable required extension";
 }
 
 TEST_F(ValidatedVulkanInstance, RejectsNullSurface)

@@ -63,6 +63,7 @@ TEST(InstanceIntegration, RejectsMissingRequiredExtension)
         .app_name = "InstanceIntegration::RejectsMissingRequiredExtension",
         .extensions = {
             .required = {"VK_EXT_MAKE_BELIEVE" },
+            .optional = { },
         },
     };
 
@@ -75,6 +76,7 @@ TEST(InstanceIntegration, EnablesRequestedExtension)
         .app_name = "InstanceIntegration::EnablesRequestedExtension",
         .extensions = {
             .required = {VK_EXT_DEBUG_UTILS_EXTENSION_NAME },
+            .optional = { },
         },
     };
 

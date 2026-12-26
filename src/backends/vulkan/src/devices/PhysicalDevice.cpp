@@ -114,19 +114,31 @@ PhysicalDevice::PhysicalDevice(Instance const &instance,
             discover_capabilities(device, _instance.api_version(), surface_handle));
     }
 
-    auto selection =
+    auto [selected, rejections] =
         select_physical_device(capabilities,
                                requirements,
                                _instance.api_version(),
                                surface != nullptr);
 
-    if(!selection)
+    if(!selected)
     {
-        throw std::runtime_error { "No suitable Vulkan physical device found." };
+        if(!rejections.empty())
+        {
+            throw std::runtime_error {
+                "No suitable Vulkan physical device found.\n"
+                + format_physical_device_rejections(rejections)
+            };
+        }
+        else
+        {
+            throw std::runtime_error { "No physical Vulkan devices to choose from." };
+        }
     }
 
-    _native = std::move(devices[selection->index]);
-    _plan = std::move(selection->plan);
+    _native = std::move(devices[selected->index]);
+    _plan = std::move(selected->plan);
+    _name = std::move(capabilities[selected->index].name);
+    _rejections = rejections;
 }
 
 } // namespace cb::vulkan

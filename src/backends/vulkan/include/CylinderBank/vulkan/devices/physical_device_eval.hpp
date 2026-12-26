@@ -3,6 +3,7 @@
 
 #include "CylinderBank/vulkan/RequestedExtensions.hpp"
 #include "CylinderBank/vulkan/devices/physical_device_features.hpp"
+#include "CylinderBank/vulkan/api_version.hpp"
 
 #include <vulkan/vulkan_raii.hpp>
 
@@ -11,6 +12,7 @@
 #include <string>
 #include <vector>
 #include <optional>
+#include <variant>
 
 namespace cb::vulkan
 {
@@ -67,8 +69,14 @@ enum class PhysicalDeviceRejection : std::uint8_t
     MissingPresentModes,
 };
 
+using PhysicalDeviceEvaluationError =
+    std::variant<ApiVersionError,
+                 PhysicalDeviceFeatureError,
+                 ExtensionError,
+                 PhysicalDeviceRejection>;
+
 [[nodiscard]]
-std::expected<PhysicalDevicePlan, PhysicalDeviceRejection>
+std::expected<PhysicalDevicePlan, PhysicalDeviceEvaluationError>
 evaluate_physical_device(PhysicalDeviceCapabilities const &capabilities,
                          PhysicalDeviceRequests const &requests,
                          std::uint32_t instance_api_version,

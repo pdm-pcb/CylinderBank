@@ -16,7 +16,7 @@ namespace cb::vulkan
 
 // ================================================================================================
 [[nodiscard]]
-std::expected<PhysicalDevicePlan, PhysicalDeviceRejection>
+std::expected<PhysicalDevicePlan, PhysicalDeviceEvaluationError>
 evaluate_physical_device(PhysicalDeviceCapabilities const &capabilities,
                          PhysicalDeviceRequests const &requests,
                          std::uint32_t const instance_api_version,
@@ -27,14 +27,16 @@ evaluate_physical_device(PhysicalDeviceCapabilities const &capabilities,
 
     if(!version)
     {
-        return std::unexpected(PhysicalDeviceRejection::UnsupportedApiVersion);
+        return std::unexpected(PhysicalDeviceEvaluationError { version.error() });
     }
 
     auto graphics_queue_family_index = select_graphics_queue_family(capabilities.queue_families);
 
     if(!graphics_queue_family_index)
     {
-        return std::unexpected(PhysicalDeviceRejection::MissingGraphicsQueue);
+        return std::unexpected(
+            PhysicalDeviceEvaluationError { PhysicalDeviceRejection::MissingGraphicsQueue }
+        );
     }
 
     std::optional<std::uint32_t> present_queue_family_index;
@@ -43,7 +45,9 @@ evaluate_physical_device(PhysicalDeviceCapabilities const &capabilities,
     {
         if(!capabilities.presentation)
         {
-            return std::unexpected(PhysicalDeviceRejection::MissingPresentationCapabilities);
+            return std::unexpected(
+                PhysicalDeviceEvaluationError { PhysicalDeviceRejection::MissingPresentationCapabilities }
+            );
         }
 
         auto const &presentation = *capabilities.presentation;
@@ -54,17 +58,23 @@ evaluate_physical_device(PhysicalDeviceCapabilities const &capabilities,
 
         if(!queue_families)
         {
-            return std::unexpected(PhysicalDeviceRejection::MissingPresentQueue);
+            return std::unexpected(
+                PhysicalDeviceEvaluationError { PhysicalDeviceRejection::MissingPresentQueue }
+            );
         }
 
         if(!presentation.has_surface_formats)
         {
-            return std::unexpected(PhysicalDeviceRejection::MissingSurfaceFormats);
+            return std::unexpected(
+                PhysicalDeviceEvaluationError { PhysicalDeviceRejection::MissingSurfaceFormats }
+            );
         }
 
         if(!presentation.has_present_modes)
         {
-            return std::unexpected(PhysicalDeviceRejection::MissingPresentModes);
+            return std::unexpected(
+                PhysicalDeviceEvaluationError { PhysicalDeviceRejection::MissingPresentModes }
+            );
         }
 
         graphics_queue_family_index = queue_families->graphics_index;
@@ -76,7 +86,7 @@ evaluate_physical_device(PhysicalDeviceCapabilities const &capabilities,
 
     if(!features)
     {
-        return std::unexpected(PhysicalDeviceRejection::MissingRequiredFeature);
+        return std::unexpected(PhysicalDeviceEvaluationError { features.error() });
     }
 
     auto requested_extensions = requests.extensions;
@@ -91,7 +101,7 @@ evaluate_physical_device(PhysicalDeviceCapabilities const &capabilities,
 
     if(!extensions)
     {
-        return std::unexpected(PhysicalDeviceRejection::MissingRequiredExtension);
+        return std::unexpected(PhysicalDeviceEvaluationError { extensions.error() });
     }
 
     return PhysicalDevicePlan {

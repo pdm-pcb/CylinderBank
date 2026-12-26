@@ -464,6 +464,18 @@ int main(int argc, char *argv[])
         auto const surface = cb::sandbox::create_surface(instance, *window);
 
         cb::vulkan::PhysicalDevice const physical_device { instance, { }, &surface };
+
+        if(!physical_device.rejections().empty())
+        {
+            std::cout << "Rejected physical devices:\n";
+            for(auto const &reject : physical_device.rejections())
+            {
+                std::cout << "    " << reject.name << "\n";
+            }
+        }
+
+        std::cout << "Selected " << physical_device.name() << "\n";
+
         cb::vulkan::LogicalDevice  const logical_device  { physical_device };
         cb::vulkan::PipelineLayout const pipeline_layout { logical_device };
         std::optional<cb::vulkan::GraphicsPipeline> pipeline;

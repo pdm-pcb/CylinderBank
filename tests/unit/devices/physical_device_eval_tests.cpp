@@ -1,9 +1,13 @@
+#include "CylinderBank/vulkan/RequestedExtensions.hpp"
+#include "CylinderBank/vulkan/api_version.hpp"
 #include "CylinderBank/vulkan/devices/physical_device_eval.hpp"
+#include "CylinderBank/vulkan/devices/physical_device_features.hpp"
 #include "mock_physical_device.hpp"
 
 #include <algorithm>
 #include <gtest/gtest.h>
 #include <stdexcept>
+#include <variant>
 #include <vulkan/vulkan.hpp>
 
 namespace cb::vulkan
@@ -27,7 +31,7 @@ TEST(PhysicalDeviceEvalTests, LimitsDeviceToInstanceVersion)
     EXPECT_EQ(result->api_version, vk::ApiVersion13);
 }
 
-TEST(PhsyicalDeviceEvalTests, RejectsOldCards)
+TEST(PhysicalDeviceEvalTests, PreservesUnsupportedVersionError)
 {
     auto device = mock_physical_device();
     device.api_version = vk::ApiVersion12;
@@ -35,7 +39,24 @@ TEST(PhsyicalDeviceEvalTests, RejectsOldCards)
     auto const result = evaluate_physical_device(device, { }, vk::ApiVersion14);
 
     ASSERT_FALSE(result.has_value());
-    EXPECT_EQ(result.error(), PhysicalDeviceRejection::UnsupportedApiVersion);
+    auto const *error = std::get_if<ApiVersionError>(&result.error());
+
+    ASSERT_NE(error, nullptr);
+    EXPECT_EQ(*error, ApiVersionError::UnsupportedVersion);
+}
+
+TEST(PhysicalDeviceEvalTests, PreservesUnsupportedVariantError)
+{
+    auto device = mock_physical_device();
+    device.api_version = vk::makeApiVersion(1U, 1U, 4U, 0U);
+
+    auto const result = evaluate_physical_device(device, { }, vk::ApiVersion14);
+
+    ASSERT_FALSE(result.has_value());
+    auto const *error = std::get_if<ApiVersionError>(&result.error());
+
+    ASSERT_NE(error, nullptr);
+    EXPECT_EQ(*error, ApiVersionError::UnsupportedVariant);
 }
 
 TEST(PhysicalDeviceEvalTests, RejectsMissingGraphicsQueue)
@@ -46,7 +67,10 @@ TEST(PhysicalDeviceEvalTests, RejectsMissingGraphicsQueue)
     auto const result = evaluate_physical_device(device, { }, vk::ApiVersion14);
 
     ASSERT_FALSE(result.has_value());
-    EXPECT_EQ(result.error(), PhysicalDeviceRejection::MissingGraphicsQueue);
+    auto const *error = std::get_if<PhysicalDeviceRejection>(&result.error());
+
+    ASSERT_NE(error, nullptr);
+    EXPECT_EQ(*error, PhysicalDeviceRejection::MissingGraphicsQueue);
 }
 
 TEST(PhysicalDeviceEvalTests, AcceptsNonzeroGraphicsQueueFamilyIndex)
@@ -72,7 +96,24 @@ TEST(PhysicalDeviceEvalTests, RejectsMissingRequiredFeatures)
     auto const result = evaluate_physical_device(device, { }, vk::ApiVersion14);
 
     ASSERT_FALSE(result.has_value());
-    EXPECT_EQ(result.error(), PhysicalDeviceRejection::MissingRequiredFeature);
+    auto const *error = std::get_if<PhysicalDeviceFeatureError>(&result.error());
+
+    ASSERT_NE(error, nullptr);
+    EXPECT_EQ(*error, PhysicalDeviceFeatureError::DynamicRendering);
+}
+
+TEST(PhysicalDeviceEvalTests, PreservesMissingSync2Error)
+{
+    auto device = mock_physical_device();
+    device.features.sync2 = false;
+
+    auto const result = evaluate_physical_device(device, { }, vk::ApiVersion14);
+
+    ASSERT_FALSE(result.has_value());
+    auto const *error = std::get_if<PhysicalDeviceFeatureError>(&result.error());
+
+    ASSERT_NE(error, nullptr);
+    EXPECT_EQ(*error, PhysicalDeviceFeatureError::Sync2);
 }
 
 TEST(PhysicalDeviceEvalTests, EnablesOptionalFeatures)
@@ -93,13 +134,32 @@ TEST(PhysicalDeviceEvalTests, EnablesOptionalFeatures)
     EXPECT_EQ(result->features.sampler_anisotropy, true);
 }
 
-TEST(PhsyicalDeviceEvalTests, RejectsMissingRequiredExtensions)
+TEST(PhysicalDeviceEvalTests, AcceptsDeviceWithoutRequestedOptionalFeature)
 {
-    auto const device = mock_physical_device();
+    auto device = mock_physical_device();
+    device.features.sampler_anisotropy = false;
+
+    PhysicalDeviceRequests const requirements {
+        .features = {
+            .required = { },
+            .optional = { .sampler_anisotropy = true },
+        },
+    };
+
+    auto const result = evaluate_physical_device(device, requirements, vk::ApiVersion14);
+
+    ASSERT_TRUE(result.has_value());
+    EXPECT_FALSE(result->features.sampler_anisotropy);
+}
+
+TEST(PhysicalDeviceEvalTests, PreservesMissingExtensionName)
+{
+    auto device = mock_physical_device();
+    device.extensions = { "VK_EXT_A" };
 
     PhysicalDeviceRequests const requirements {
         .extensions = {
-            .required = { "VK_EXT_A" },
+            .required = { "VK_EXT_A", "VK_EXT_B" },
             .optional = { },
         },
     };
@@ -107,7 +167,10 @@ TEST(PhsyicalDeviceEvalTests, RejectsMissingRequiredExtensions)
     auto const result = evaluate_physical_device(device, requirements, vk::ApiVersion14);
 
     ASSERT_FALSE(result.has_value());
-    EXPECT_EQ(result.error(), PhysicalDeviceRejection::MissingRequiredExtension);
+    auto const *error = std::get_if<ExtensionError>(&result.error());
+
+    ASSERT_NE(error, nullptr);
+    EXPECT_EQ(error->missing_extension, "VK_EXT_B");
 }
 
 TEST(PhysicalDeviceEvalTests, EnablesAvailableExtensions)
@@ -198,7 +261,10 @@ TEST(PhysicalDeviceEvalTests, RejectsMissingPresentationCapabilities)
     auto const result = evaluate_physical_device(device, { }, vk::ApiVersion14, true);
 
     ASSERT_FALSE(result.has_value());
-    EXPECT_EQ(result.error(), PhysicalDeviceRejection::MissingPresentationCapabilities);
+    auto const *error = std::get_if<PhysicalDeviceRejection>(&result.error());
+
+    ASSERT_NE(error, nullptr);
+    EXPECT_EQ(*error, PhysicalDeviceRejection::MissingPresentationCapabilities);
 }
 
 TEST(PhysicalDeviceEvalTests, RejectsPresentableDeviceWithoutGraphicsQueue)
@@ -210,7 +276,10 @@ TEST(PhysicalDeviceEvalTests, RejectsPresentableDeviceWithoutGraphicsQueue)
     auto const result = evaluate_physical_device(device, { }, vk::ApiVersion14, true);
 
     ASSERT_FALSE(result.has_value());
-    EXPECT_EQ(result.error(), PhysicalDeviceRejection::MissingGraphicsQueue);
+    auto const *error = std::get_if<PhysicalDeviceRejection>(&result.error());
+
+    ASSERT_NE(error, nullptr);
+    EXPECT_EQ(*error, PhysicalDeviceRejection::MissingGraphicsQueue);
 }
 
 TEST(PhysicalDeviceEvalTests, RejectsMissingPresentQueue)
@@ -222,10 +291,13 @@ TEST(PhysicalDeviceEvalTests, RejectsMissingPresentQueue)
     auto const result = evaluate_physical_device(device, { }, vk::ApiVersion14, true);
 
     ASSERT_FALSE(result.has_value());
-    EXPECT_EQ(result.error(), PhysicalDeviceRejection::MissingPresentQueue);
+    auto const *error = std::get_if<PhysicalDeviceRejection>(&result.error());
+
+    ASSERT_NE(error, nullptr);
+    EXPECT_EQ(*error, PhysicalDeviceRejection::MissingPresentQueue);
 }
 
-TEST(PhysicalDeviceEvalTests, RejectsMissingSwapchainExtension)
+TEST(PhysicalDeviceEvalTests, PreservesMissingSwapchainExtensionName)
 {
     auto device = mock_presentable_physical_device();
 
@@ -234,7 +306,10 @@ TEST(PhysicalDeviceEvalTests, RejectsMissingSwapchainExtension)
     auto const result = evaluate_physical_device(device, { }, vk::ApiVersion14, true);
 
     ASSERT_FALSE(result.has_value());
-    EXPECT_EQ(result.error(), PhysicalDeviceRejection::MissingRequiredExtension);
+    auto const *error = std::get_if<ExtensionError>(&result.error());
+
+    ASSERT_NE(error, nullptr);
+    EXPECT_EQ(error->missing_extension, VK_KHR_SWAPCHAIN_EXTENSION_NAME);
 }
 
 TEST(PhysicalDeviceEvalTests, RejectsMissingSurfaceFormats)
@@ -246,7 +321,10 @@ TEST(PhysicalDeviceEvalTests, RejectsMissingSurfaceFormats)
     auto const result = evaluate_physical_device(device, { }, vk::ApiVersion14, true);
 
     ASSERT_FALSE(result.has_value());
-    EXPECT_EQ(result.error(), PhysicalDeviceRejection::MissingSurfaceFormats);
+    auto const *error = std::get_if<PhysicalDeviceRejection>(&result.error());
+
+    ASSERT_NE(error, nullptr);
+    EXPECT_EQ(*error, PhysicalDeviceRejection::MissingSurfaceFormats);
 }
 
 TEST(PhysicalDeviceEvalTests, RejectsMissingPresentModes)
@@ -258,7 +336,10 @@ TEST(PhysicalDeviceEvalTests, RejectsMissingPresentModes)
     auto const result = evaluate_physical_device(device, { }, vk::ApiVersion14, true);
 
     ASSERT_FALSE(result.has_value());
-    EXPECT_EQ(result.error(), PhysicalDeviceRejection::MissingPresentModes);
+    auto const *error = std::get_if<PhysicalDeviceRejection>(&result.error());
+
+    ASSERT_NE(error, nullptr);
+    EXPECT_EQ(*error, PhysicalDeviceRejection::MissingPresentModes);
 }
 
 TEST(PhysicalDeviceEvalTests, AcceptsSeparateGraphicsAndPresentQueues)
@@ -296,10 +377,8 @@ TEST(PhysicalDeviceEvalTests, RejectsMismatchedPresentationSupportCount)
 
     device.presentation->queue_support.emplace_back(vk::False);
 
-    EXPECT_THROW(
-        static_cast<void>(evaluate_physical_device(device, { }, vk::ApiVersion14, true)),
-        std::invalid_argument
-    );
+    EXPECT_THROW(static_cast<void>(evaluate_physical_device(device, { }, vk::ApiVersion14, true)),
+                 std::invalid_argument);
 }
 
 TEST(PhysicalDeviceEvalTests, PrefersLaterCombinedQueueFamily)

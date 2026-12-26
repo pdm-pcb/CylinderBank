@@ -19,12 +19,29 @@ struct PhysicalDeviceSelection final
     PhysicalDevicePlan plan;
 };
 
+struct RejectedPhysicalDevice final
+{
+    std::size_t index;
+    std::string name;
+    std::uint32_t api_version;
+    PhysicalDeviceEvaluationError error;
+};
+
+struct PhysicalDeviceSelectionReport final
+{
+    std::optional<PhysicalDeviceSelection> selected;
+    std::vector<RejectedPhysicalDevice> rejected;
+};
+
 [[nodiscard]]
-std::optional<PhysicalDeviceSelection> select_physical_device(
-    std::span<PhysicalDeviceCapabilities const> devices,
-    PhysicalDeviceRequests const &requests,
-    std::uint32_t instance_api_version,
-    bool require_presentation = false);
+PhysicalDeviceSelectionReport
+select_physical_device(std::span<PhysicalDeviceCapabilities const> devices,
+                       PhysicalDeviceRequests const &requests,
+                       std::uint32_t instance_api_version,
+                       bool require_presentation = false);
+
+[[nodiscard]]
+std::string format_physical_device_rejections(std::span<RejectedPhysicalDevice const> rejected);
 
 } // namespace cb::vulkan
 

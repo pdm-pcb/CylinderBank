@@ -39,7 +39,6 @@ Milestones are roughly ordered by dependency, and everything is aspirational.
 - [x] Swapchains, semaphores, and presentation
 - [x] `Hello, Triangle`
 - [x] Frames in flight, deferred resource lifetimes, and swapchain recreation
-- [x] Clean build and execution instructions
   
 **Exit:** Render a triangle in a resizable window on both primary platforms, with passing tests and no validation issues.
 
@@ -56,7 +55,6 @@ Milestones are roughly ordered by dependency, and everything is aspirational.
 - [ ] Run `Hello, Triangle` on Android 17 phone
 - [ ] Verify Android pause, resume, surface recreation and exit
 - [ ] Platform-appropriate startup diagnostics reporting the selected physical device, negotiated Vulkan API version, and enabled validation state
-- [ ] Document platform requirements and reproducible deployment procedures
 - [ ] Automated engine version management and build identification
 - [ ] CMake installation rules and CPack application packaging
 - [ ] GitHub Actions release workflow and artifact publication
