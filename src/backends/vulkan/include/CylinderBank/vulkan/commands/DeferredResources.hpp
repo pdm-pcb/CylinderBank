@@ -23,6 +23,8 @@ class DeferredResources final
     DeferredResources &operator=(DeferredResources const &) = delete;
     DeferredResources &operator=(DeferredResources &&) = delete;
 
+    // Ownership must be retained before submitting GPU work that references
+    // the resource, as retention may allocate and throw
     template <typename Resource>
         requires std::is_nothrow_move_constructible_v<Resource>
               && std::is_nothrow_destructible_v<Resource>
@@ -31,7 +33,7 @@ class DeferredResources final
         _release_fns.emplace_back([owner = std::optional<Resource> {
                                        std::in_place,
                                        std::move(resource),
-                                   }]() mutable { owner.reset(); });
+                                   }]() mutable noexcept { owner.reset(); });
     }
 
     // Caller must establish that stored resources are no longer in use by

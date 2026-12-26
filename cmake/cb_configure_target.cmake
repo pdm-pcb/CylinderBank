@@ -50,6 +50,10 @@ function(cb_configure_target target)
                     /w44545  # Expression before comma has no effect
                     /w44555  # Expression has no side effects
             )
+
+            if(CMAKE_GENERATOR MATCHES "^Visual Studio")
+                target_compile_options(${target} PRIVATE /MP)
+            endif()
         elseif(CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
             target_compile_options(
                 ${target} PRIVATE

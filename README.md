@@ -28,8 +28,11 @@ CylinderBank is for learning, but I also want to be able to share it. From that,
 | CPU Architecture| ARM64: Raspberry Pi 4/5 specific demos, mobile demos|
 | OS| Android, x86 and ARM SteamOS, and maybe MacOS|
 
-### Automated testing
-Run `cmake -P scripts/test_all.cmake` from the repository root for clean local validation of all supported development presets (six on Linux, five on Windows). Individual configurations can also be run with CMake workflow presets.
+## Building
+I'm aiming for self-contained CMake for ease of building. `CMakePresets.json` contains the presets I use during development. If you've got RTSS/Afterburner running, there's a good chance you'll get validation warnings messages.
+
+## Automated testing
+Run `cmake -P scripts/test_all.cmake` from the repository root for local validation of all supported development presets. Individual configurations can also be run with CMake workflow presets. This assumes you've got Ninja for builds, GCC and LLVM on Linux, and MSVC and Clang-CL on Windows. If you are on Windows, `test_all.cmake` will bootstrap a developer terminal's environment for you.
 
 ## Docs
 - [Roadmap](docs/ROADMAP.md)
@@ -38,5 +41,3 @@ Run `cmake -P scripts/test_all.cmake` from the repository root for clean local v
 - [Research backlog](docs/RESEARCH.md)
 - [Architectural decision records](docs/ADR/README.md)
 
-## Building
-I'm aiming for self-contained CMake for ease of building. `CMakePresets.json` contains the presets I use during development. If you've got RTSS/Afterburner running, there's a good chance you'll get validation warnings messages. 
