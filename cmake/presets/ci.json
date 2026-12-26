@@ -11,6 +11,7 @@
       "inherits": "isa-generic",
       "cacheVariables": {
         "CB_CXX_STANDARD": "23",
+        "CB_WARNINGS_AS_ERRORS": "ON",
         "CB_ENABLE_VULKAN": "ON",
         "CB_ENABLE_SANDBOX": "OFF",
         "CB_ENABLE_VULKAN_INTEGRATION_TESTS": "OFF",
@@ -29,6 +30,30 @@
         "CMAKE_C_COMPILER": "gcc-14",
         "CMAKE_CXX_COMPILER": "g++-14",
         "CB_ENABLE_VULKAN_INTEGRATION_TESTS": "ON"
+      }
+    },
+    {
+      "name": "ci-linux-x86-64-gcc14-v3",
+      "displayName": "CI Linux x86-64 GCC 14 (v3, Zen 2 tuning)",
+      "inherits": [
+        "isa-x86-64-v3",
+        "ci-linux-x86-64-gcc14"
+      ],
+      "cacheVariables": {
+        "CB_CPU_TUNE": "znver2",
+        "CB_ENABLE_VULKAN_INTEGRATION_TESTS": "OFF"
+      }
+    },
+    {
+      "name": "ci-linux-x86-64-clang19",
+      "displayName": "CI Linux x86-64 Clang 19",
+      "inherits": [
+        "ci-base",
+        "linux-x86-64-llvm-debug"
+      ],
+      "cacheVariables": {
+        "CMAKE_C_COMPILER": "clang-19",
+        "CMAKE_CXX_COMPILER": "clang++-19"
       }
     },
     {
@@ -95,6 +120,14 @@
       "configurePreset": "ci-linux-x86-64-gcc14"
     },
     {
+      "name": "ci-linux-x86-64-gcc14-v3-build",
+      "configurePreset": "ci-linux-x86-64-gcc14-v3"
+    },
+    {
+      "name": "ci-linux-x86-64-clang19-build",
+      "configurePreset": "ci-linux-x86-64-clang19"
+    },
+    {
       "name": "ci-linux-x86-64-gcc-modern-build",
       "configurePreset": "ci-linux-x86-64-gcc-modern"
     },
@@ -134,6 +167,16 @@
       "name": "ci-linux-x86-64-gcc14-test",
       "inherits": "ci-test-base",
       "configurePreset": "ci-linux-x86-64-gcc14"
+    },
+    {
+      "name": "ci-linux-x86-64-gcc14-v3-test",
+      "inherits": "ci-test-base",
+      "configurePreset": "ci-linux-x86-64-gcc14-v3"
+    },
+    {
+      "name": "ci-linux-x86-64-clang19-test",
+      "inherits": "ci-test-base",
+      "configurePreset": "ci-linux-x86-64-clang19"
     },
     {
       "name": "ci-linux-x86-64-gcc-modern-test",

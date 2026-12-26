@@ -8,6 +8,21 @@ cmake_host_system_information(
 )
 cb_normalize_architecture("${raw_host_arch}" host_arch)
 
+# Device profiles are explicit; host architecture alone cannot identify a Pi.
+if(NOT DEFINED CB_DEVICE_PROFILE)
+    set(CB_DEVICE_PROFILE "generic")
+endif()
+
+if(NOT CB_DEVICE_PROFILE MATCHES "^(generic|pi4)$")
+    message(FATAL_ERROR "Unknown device profile: '${CB_DEVICE_PROFILE}' (expected generic or pi4).")
+endif()
+
+if(CB_DEVICE_PROFILE STREQUAL "pi4")
+    if(NOT CMAKE_HOST_SYSTEM_NAME STREQUAL "Linux" OR NOT host_arch STREQUAL "arm64")
+        message(FATAL_ERROR "The pi4 device profile requires an ARM64 Linux host.")
+    endif()
+endif()
+
 # Normalize CB_CLEAN for consumption by bootstrap below
 if(CB_CLEAN)
     set(CB_CLEAN ON)
@@ -54,7 +69,7 @@ if(CMAKE_HOST_WIN32 AND NOT CB_VS_ENV_READY)
     file(WRITE "${bootstrap}"
         "@echo off\r\n"
         "call \"${vcvars}\" || exit /b 1\r\n"
-        "\"${CMAKE_COMMAND}\" -DCB_VS_ENV_READY=ON -DCB_CLEAN=${CB_CLEAN} -P \"${CMAKE_CURRENT_LIST_FILE}\"\r\n"
+        "\"${CMAKE_COMMAND}\" -DCB_VS_ENV_READY=ON -DCB_CLEAN=${CB_CLEAN} -DCB_DEVICE_PROFILE=${CB_DEVICE_PROFILE} -P \"${CMAKE_CURRENT_LIST_FILE}\"\r\n"
         "exit /b %errorlevel%\r\n"
     )
 
@@ -77,10 +92,17 @@ if(CMAKE_HOST_SYSTEM_NAME STREQUAL "Linux")
                 linux-x86-64-llvm-sanitized
         )
     elseif(host_arch STREQUAL "arm64")
-        set(presets
+        if(CB_DEVICE_PROFILE STREQUAL "pi4")
+            set(presets
+                linux-arm64-gcc-pi4-debug
+                linux-arm64-gcc-pi4-release
+            )
+        else()
+            set(presets
                 linux-arm64-gcc-debug
                 linux-arm64-gcc-release
-        )
+            )
+        endif()
     else()
         message(FATAL_ERROR
             "Unsupported Linux host architecture: ${raw_host_arch}"
@@ -98,12 +120,16 @@ else()
     message(FATAL_ERROR "Unsupported host platform")
 endif()
 
+message(STATUS "CylinderBank: Validating ${CMAKE_HOST_SYSTEM_NAME} / ${host_arch} / ${CB_DEVICE_PROFILE}")
+
 set(root_dir "${CMAKE_CURRENT_LIST_DIR}/..")
 
 # Equivalent to CTest's normal automatic parallelism on a standalone run.
 include(ProcessorCount)
 ProcessorCount(test_jobs)
-if(test_jobs LESS 2)
+if(CB_DEVICE_PROFILE STREQUAL "pi4")
+    set(test_jobs 1)
+elseif(test_jobs LESS 2)
     set(test_jobs 2)
 endif()
 

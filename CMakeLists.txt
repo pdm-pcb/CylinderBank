@@ -27,18 +27,8 @@ set_property(
     PROPERTY STRINGS 23 26
 )
 
-set(CB_CPU_TARGET "generic" CACHE STRING "CPU instruction set target")
-set_property(
-    CACHE CB_CPU_TARGET
-    PROPERTY STRINGS generic x86-64-v3 x86-64-avx2 armv8-a
-)
-
-set(CB_CPU_TUNE "generic" CACHE STRING "CPU microarchitecture tuning")
-
-set_property(
-    CACHE CB_CPU_TUNE
-    PROPERTY STRINGS generic cortex-a72
-)
+set(CB_CPU_TARGET "generic" CACHE STRING "CPU ISA policy (generic or compiler-supported ISA)")
+set(CB_CPU_TUNE "generic" CACHE STRING "CPU tuning policy (generic or compiler-supported CPU)")
 
 list(APPEND CMAKE_MODULE_PATH "${PROJECT_SOURCE_DIR}/cmake/")
 
@@ -54,6 +44,8 @@ find_package(Threads REQUIRED)
 
 # We don't currently use modules, and LLVM and MSVC seem to want to fight over them, so.
 set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
+
+option(CB_WARNINGS_AS_ERRORS "Treat CylinderBank target compiler warnings as errors" OFF)
 
 option(CB_ENABLE_VULKAN "Build CylinderBank Vulkan backend" ON)
 option(CB_ENABLE_SANDBOX "Build CylinderBank sandbox application" OFF)

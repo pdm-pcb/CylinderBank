@@ -43,6 +43,16 @@
       "cleanFirst": true
     },
     {
+      "name": "linux-arm64-gcc-pi4-debug-validation-build",
+      "inherits": "linux-arm64-gcc-pi4-debug-build",
+      "cleanFirst": true
+    },
+    {
+      "name": "linux-arm64-gcc-pi4-release-validation-build",
+      "inherits": "linux-arm64-gcc-pi4-release-build",
+      "cleanFirst": true
+    },
+    {
       "name": "windows-x86-64-msvc-debug-validation-build",
       "inherits": "windows-x86-64-msvc-debug-build",
       "cleanFirst": true
@@ -76,6 +86,22 @@
         {"type": "build", "name": "ci-linux-x86-64-gcc14-build"},
         {"type": "test", "name": "ci-linux-x86-64-gcc14-test"},
         {"type": "test", "name": "ci-linux-x86-64-gcc14-integration-test"}
+      ]
+    },
+    {
+      "name": "ci-linux-x86-64-gcc14-v3-workflow",
+      "steps": [
+        {"type": "configure", "name": "ci-linux-x86-64-gcc14-v3"},
+        {"type": "build", "name": "ci-linux-x86-64-gcc14-v3-build"},
+        {"type": "test", "name": "ci-linux-x86-64-gcc14-v3-test"}
+      ]
+    },
+    {
+      "name": "ci-linux-x86-64-clang19-workflow",
+      "steps": [
+        {"type": "configure", "name": "ci-linux-x86-64-clang19"},
+        {"type": "build", "name": "ci-linux-x86-64-clang19-build"},
+        {"type": "test", "name": "ci-linux-x86-64-clang19-test"}
       ]
     },
     {
@@ -189,6 +215,22 @@
         {"type": "configure", "name": "linux-arm64-gcc-release"},
         {"type": "build", "name": "linux-arm64-gcc-release-validation-build"},
         {"type": "test", "name": "linux-arm64-gcc-release-test"}
+      ]
+    },
+    {
+      "name": "linux-arm64-gcc-pi4-debug-workflow",
+      "steps": [
+        {"type": "configure", "name": "linux-arm64-gcc-pi4-debug"},
+        {"type": "build", "name": "linux-arm64-gcc-pi4-debug-validation-build"},
+        {"type": "test", "name": "linux-arm64-gcc-pi4-debug-test"}
+      ]
+    },
+    {
+      "name": "linux-arm64-gcc-pi4-release-workflow",
+      "steps": [
+        {"type": "configure", "name": "linux-arm64-gcc-pi4-release"},
+        {"type": "build", "name": "linux-arm64-gcc-pi4-release-validation-build"},
+        {"type": "test", "name": "linux-arm64-gcc-pi4-release-test"}
       ]
     },
     {

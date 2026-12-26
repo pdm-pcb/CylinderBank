@@ -113,10 +113,7 @@
         "linux-gcc",
         "development",
         "isa-armv8-a"
-      ],
-      "cacheVariables": {
-        "CB_ENABLE_VULKAN_WSI_TESTS": "OFF"
-      }
+      ]
     },
     {
       "name": "linux-arm64-gcc-debug",
@@ -131,6 +128,33 @@
       "displayName": "Linux ARM64 GCC Release",
       "inherits": [
         "linux-arm64-gcc",
+        "release"
+      ]
+    },
+    {
+      "name": "linux-arm64-gcc-pi4",
+      "hidden": true,
+      "inherits": [
+        "tune-cortex-a72",
+        "linux-arm64-gcc"
+      ],
+      "cacheVariables": {
+        "CB_ENABLE_VULKAN_WSI_TESTS": "OFF"
+      }
+    },
+    {
+      "name": "linux-arm64-gcc-pi4-debug",
+      "displayName": "Linux ARM64 GCC Raspberry Pi 4 Debug",
+      "inherits": [
+        "linux-arm64-gcc-pi4",
+        "debug"
+      ]
+    },
+    {
+      "name": "linux-arm64-gcc-pi4-release",
+      "displayName": "Linux ARM64 GCC Raspberry Pi 4 Release",
+      "inherits": [
+        "linux-arm64-gcc-pi4",
         "release"
       ]
     }
@@ -162,12 +186,20 @@
     },
     {
       "name": "linux-arm64-gcc-debug-build",
-      "configurePreset": "linux-arm64-gcc-debug",
-      "jobs": 2
+      "configurePreset": "linux-arm64-gcc-debug"
     },
     {
       "name": "linux-arm64-gcc-release-build",
-      "configurePreset": "linux-arm64-gcc-release",
+      "configurePreset": "linux-arm64-gcc-release"
+    },
+    {
+      "name": "linux-arm64-gcc-pi4-debug-build",
+      "configurePreset": "linux-arm64-gcc-pi4-debug",
+      "jobs": 2
+    },
+    {
+      "name": "linux-arm64-gcc-pi4-release-build",
+      "configurePreset": "linux-arm64-gcc-pi4-release",
       "jobs": 2
     }
   ],
@@ -205,15 +237,25 @@
     {
       "name": "linux-arm64-gcc-debug-test",
       "inherits": "test-base",
-      "configurePreset": "linux-arm64-gcc-debug",
+      "configurePreset": "linux-arm64-gcc-debug"
+    },
+    {
+      "name": "linux-arm64-gcc-release-test",
+      "inherits": "test-base",
+      "configurePreset": "linux-arm64-gcc-release"
+    },
+    {
+      "name": "linux-arm64-gcc-pi4-debug-test",
+      "inherits": "test-base",
+      "configurePreset": "linux-arm64-gcc-pi4-debug",
       "execution": {
         "jobs": 1
       }
     },
     {
-      "name": "linux-arm64-gcc-release-test",
+      "name": "linux-arm64-gcc-pi4-release-test",
       "inherits": "test-base",
-      "configurePreset": "linux-arm64-gcc-release",
+      "configurePreset": "linux-arm64-gcc-pi4-release",
       "execution": {
         "jobs": 1
       }

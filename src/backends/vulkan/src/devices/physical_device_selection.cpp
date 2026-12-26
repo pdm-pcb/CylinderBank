@@ -29,10 +29,9 @@ constexpr std::uint32_t rank_device_type(vk::PhysicalDeviceType const type) noex
         return 2U;
     case vk::PhysicalDeviceType::eCpu:
         return 1U;
-
-    default:
-        return 0U;
     }
+
+    return 0U;
 }
 
 [[nodiscard]]
@@ -72,6 +71,8 @@ std::string describe(ApiVersionError const error)
     case ApiVersionError::UnsupportedVariant:
         return "Unsupported Vulkan API variant";
     }
+
+    return "Unknown ApiVersionError";
 }
 
 [[nodiscard]]
@@ -90,6 +91,8 @@ std::string describe(PhysicalDeviceRejection const error)
     case PhysicalDeviceRejection::MissingPresentModes:
         return "Physical device does not support compatible present modes";
     }
+
+    return "Unknown PhysicalDeviceRejection";
 }
 
 } // namespace

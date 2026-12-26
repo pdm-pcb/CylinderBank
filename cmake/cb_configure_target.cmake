@@ -24,24 +24,15 @@ function(cb_configure_target target)
                 -Wpedantic
         )
 
-#        if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
-#            target_compile_options(
-#                ${target} PRIVATE
-#                    -Wno-missing-field-initializers
-#            )
-#        elseif(CMAKE_CXX_COMPILER_ID MATCHES "^(Apple)?Clang$")
-#            target_compile_options(
-#                ${target} PRIVATE
-#                    -Wno-missing-designated-field-initializers
-#            )
-#        endif()
-
     elseif(CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC")
         if(CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
             target_compile_options(
                 ${target} PRIVATE
                     /W4
                     /permissive-
+                    /utf-8
+                    /Zc:__cplusplus
+                    /Zc:preprocessor
                     /external:W0
 
                     /w45267  # Deprecated implicit copy operations
@@ -61,6 +52,10 @@ function(cb_configure_target target)
                     /clang:-Wpedantic
             )
         endif()
+    endif()
+
+    if(CB_WARNINGS_AS_ERRORS)
+        set_property(TARGET ${target} PROPERTY COMPILE_WARNING_AS_ERROR ON)
     endif()
 
     cb_configure_target_arch(${target})

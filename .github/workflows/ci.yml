@@ -24,6 +24,24 @@ jobs:
             integration: true
             integration_jobs: 4
 
+          - name: Linux GCC 14.2 (x86-64-v3, Zen 2 tuning)
+            runner: ubuntu-24.04
+            preset: ci-linux-x86-64-gcc14-v3
+            toolchain: gcc
+            profile: minimum
+            sanitized: false
+            integration: false
+            integration_jobs: 1
+
+          - name: Linux Clang 19
+            runner: ubuntu-24.04
+            preset: ci-linux-x86-64-clang19
+            toolchain: clang
+            profile: minimum
+            sanitized: false
+            integration: false
+            integration_jobs: 1
+
           - name: Linux GCC 14.2 Sanitized
             runner: ubuntu-24.04
             preset: ci-linux-x86-64-gcc14-sanitized
@@ -37,7 +55,7 @@ jobs:
             runner: ubuntu-26.04
             preset: ci-linux-x86-64-clang-sanitized
             toolchain: clang
-            profile: ''
+            profile: modern
             sanitized: true
             integration: false
             integration_jobs: 1
@@ -47,6 +65,24 @@ jobs:
         uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
         with:
           persist-credentials: false
+      - name: Install Clang 19 and GCC 14 standard library
+        if: matrix.toolchain == 'clang' && matrix.profile == 'minimum'
+        shell: bash
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends clang-19 g++-14
+      - name: Verify x86-64-v3 execution support
+        if: matrix.preset == 'ci-linux-x86-64-gcc14-v3'
+        shell: bash
+        run: |
+          # Compile the probe for baseline x86-64 so it can run even if
+          # the runner lacks v3. GoogleTest discovery also executes binaries.
+          printf '%s\n' 'int main() { return __builtin_cpu_supports("x86-64-v3") ? 0 : 1; }' \
+              | g++-14 -march=x86-64 -x c++ - -o "${RUNNER_TEMP}/cpu-probe"
+          if ! "${RUNNER_TEMP}/cpu-probe"; then
+            echo "::error::This runner cannot execute x86-64-v3 binaries."
+            exit 1
+          fi
       - name: Validate
         uses: ./.github/actions/validate-linux
         with:

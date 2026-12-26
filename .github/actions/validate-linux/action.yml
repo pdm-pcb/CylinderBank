@@ -8,8 +8,8 @@ inputs:
     description: gcc or clang.
     required: true
   profile:
-    description: GCC minimum or modern; empty for Clang.
-    default: ''
+    description: Minimum or modern compiler profile.
+    required: true
   sanitized:
     description: Verify sanitizer runtimes.
     default: 'false'
@@ -33,7 +33,8 @@ runs:
         case "${CB_TOOLCHAIN}:${CB_PROFILE}" in
             gcc:minimum) gcc-14 --version; g++-14 --version ;;
             gcc:modern) gcc --version; g++ --version ;;
-            clang:) clang-22 --version; clang++-22 --version ;;
+            clang:minimum) clang-19 --version; clang++-19 --version ;;
+            clang:modern) clang-22 --version; clang++-22 --version ;;
             *) echo "Unexpected toolchain/profile: ${CB_TOOLCHAIN}:${CB_PROFILE}" >&2; exit 1 ;;
         esac
         cmake --version
@@ -53,16 +54,24 @@ runs:
     - name: Verify Clang sanitizer runtime
       if: inputs.sanitized == 'true' && inputs.toolchain == 'clang'
       shell: bash
+      env:
+        CB_PROFILE: ${{ inputs.profile }}
       run: |
-        clang++-22 -print-resource-dir
+        case "${CB_PROFILE}" in
+            minimum) clang_version=19 ;;
+            modern) clang_version=22 ;;
+            *) echo "Unexpected Clang profile: ${CB_PROFILE}" >&2; exit 1 ;;
+        esac
 
-        symbolizer="$(command -v llvm-symbolizer-22)"
+        "clang++-${clang_version}" -print-resource-dir
+
+        symbolizer="$(command -v "llvm-symbolizer-${clang_version}")"
 
         echo "ASAN_SYMBOLIZER_PATH=${symbolizer}" \
             >> "${GITHUB_ENV}"
 
         printf 'int main() { return 0; }\n' \
-            | clang++-22 \
+            | "clang++-${clang_version}" \
                 -x c++ \
                 -std=c++23 \
                 -fsanitize=address,undefined \
