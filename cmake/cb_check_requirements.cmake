@@ -1,3 +1,42 @@
+function(cb_check_cpu_target)
+    if(CB_CPU_TARGET STREQUAL "generic")
+        return()
+    endif()
+
+    if(CMAKE_CXX_COMPILER_ARCHITECTURE_ID AND WIN32)
+        string(TOLOWER "${CMAKE_CXX_COMPILER_ARCHITECTURE_ID}" target_arch)
+    else()
+        string(TOLOWER "${CMAKE_SYSTEM_PROCESSOR}" target_arch)
+    endif()
+
+    if(CB_CPU_TARGET STREQUAL "x86-64-v3" AND target_arch MATCHES "^(x86_64|amd64|x64)$")
+        return()
+    endif()
+
+    if(CB_CPU_TARGET STREQUAL "arm64" AND target_arch MATCHES "^(aarch64|arm64)$")
+        return()
+    endif()
+
+    message(FATAL_ERROR
+        "CylinderBank: CPU target '${CB_CPU_TARGET}' is unsupported or incompatible with '${target_arch}'."
+    )
+endfunction()
+
+function(cb_check_cpu_tune)
+    if(CB_CPU_TUNE STREQUAL "generic")
+        return()
+    endif()
+
+    if(CB_CPU_TARGET STREQUAL "arm64"
+       AND CB_CPU_TUNE STREQUAL "cortex-a72")
+        return()
+    endif()
+
+    message(FATAL_ERROR
+        "CylinderBank: CPU tuning '${CB_CPU_TUNE}' is incompatible with target '${CB_CPU_TARGET}'."
+    )
+endfunction()
+
 function(cb_check_target_width)
     if(NOT CMAKE_SIZEOF_VOID_P EQUAL 8)
         message(FATAL_ERROR

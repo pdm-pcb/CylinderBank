@@ -3,13 +3,35 @@ function(cb_configure_target_arch target)
         return()
     endif()
 
-    if(NOT CB_CPU_TARGET STREQUAL "x86-64-v3")
-        message(FATAL_ERROR "CylinderBank: Unsupported CPU target '${CB_CPU_TARGET}'.")
+    if(CB_CPU_TARGET STREQUAL "arm64")
+        if(NOT CMAKE_SYSTEM_NAME STREQUAL "Linux"
+           OR NOT CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "GNU"
+           OR NOT CMAKE_CXX_COMPILER_ID MATCHES "^(GNU|Clang)$")
+            message(FATAL_ERROR
+                "Explicit ARM64 targeting is not implemented for this platform and compiler."
+            )
+        endif()
+
+        set(cpu_flags "-march=armv8-a")
+
+        if(NOT CB_CPU_TUNE STREQUAL "generic")
+            list(APPEND cpu_flags "-mtune=${CB_CPU_TUNE}")
+        endif()
+
+        target_compile_options(
+            ${target}
+            PRIVATE
+                ${cpu_flags}
+        )
+
+        message(STATUS "CylinderBank: ${target}: Targeting ARM64 with ${cpu_flags}")
+
+        return()
     endif()
 
     set(cpu_arch_flag "")
 
-    if(WIN32 AND CMAKE_CXX_COMPILER_ARCHITECTURE_ID)
+    if(CMAKE_CXX_COMPILER_ARCHITECTURE_ID AND WIN32)
         string(TOLOWER "${CMAKE_CXX_COMPILER_ARCHITECTURE_ID}" cpu_target)
     else()
         string(TOLOWER "${CMAKE_SYSTEM_PROCESSOR}" cpu_target)
@@ -17,8 +39,7 @@ function(cb_configure_target_arch target)
 
     if(NOT cpu_target MATCHES "^(x86_64|amd64|x64)$")
         message(FATAL_ERROR
-            "CylinderBank: CPU target ${CB_CPU_TARGET} "
-            "is incompatible with ${cpu_target}."
+            "CylinderBank: CPU target ${CB_CPU_TARGET}  is incompatible with ${cpu_target}."
         )
     endif()
 
@@ -40,8 +61,7 @@ function(cb_configure_target_arch target)
         target_compile_options(${target} PRIVATE "${cpu_arch_flag}")
     else()
         message(FATAL_ERROR
-            "CylinderBank: CPU targeting is not implemented "
-            "for ${CMAKE_CXX_COMPILER_ID}."
+            "CylinderBank: CPU targeting is not implemented for ${CMAKE_CXX_COMPILER_ID}."
         )
     endif()
 endfunction()

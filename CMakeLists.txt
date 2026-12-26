@@ -32,12 +32,21 @@ set_property(
 set(CB_CPU_TARGET "generic" CACHE STRING "CPU instruction set target")
 set_property(
     CACHE CB_CPU_TARGET
-    PROPERTY STRINGS generic x86-64-v3
+    PROPERTY STRINGS generic x86-64-v3 arm64
+)
+
+set(CB_CPU_TUNE "genric" CACHE STRING "CPU microarchitecture tuning")
+
+set_property(
+    CACHE CB_CPU_TUNE
+    PROPERTY STRINGS generic cortex-a72
 )
 
 list(APPEND CMAKE_MODULE_PATH "${PROJECT_SOURCE_DIR}/cmake/")
 
 include(cb_check_requirements)
+cb_check_cpu_target()
+cb_check_cpu_tune()
 cb_check_target_width()
 cb_check_cxx_standard()
 cb_check_compiler_version()

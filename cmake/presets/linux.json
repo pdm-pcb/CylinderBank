@@ -95,76 +95,110 @@
         "development",
         "x86-64-v3"
       ]
+    },
+    {
+      "name": "linux-arm64-gcc",
+      "hidden": true,
+      "inherits": [
+        "linux-gcc",
+        "development",
+        "arm64"
+      ],
+      "cacheVariables": {
+        "CB_ENABLE_VULKAN_WSI_TESTS": "OFF"
+      }
+    },
+    {
+      "name": "linux-arm64-gcc-debug",
+      "displayName": "Linux ARM64 GCC Debug",
+      "inherits": [
+        "linux-arm64-gcc",
+        "debug"
+      ]
+    },
+    {
+      "name": "linux-arm64-gcc-release",
+      "displayName": "Linux ARM64 GCC Release",
+      "inherits": [
+        "linux-arm64-gcc",
+        "release"
+      ]
     }
   ],
   "buildPresets": [
     {
       "name": "linux-gcc-debug-build",
-      "displayName": "Linux GCC Debug Build",
       "configurePreset": "linux-gcc-debug"
     },
     {
       "name": "linux-llvm-debug-build",
-      "displayName": "Linux LLVM Debug Build",
       "configurePreset": "linux-llvm-debug"
     },
     {
       "name": "linux-gcc-release-build",
-      "displayName": "Linux GCC Release Build",
       "configurePreset": "linux-gcc-release"
     },
     {
       "name": "linux-llvm-release-build",
-      "displayName": "Linux LLVM Release Build",
       "configurePreset": "linux-llvm-release"
     },
     {
       "name": "linux-gcc-sanitized-build",
-      "displayName": "Linux GCC ASan + UBSan Build",
       "configurePreset": "linux-gcc-sanitized"
     },
     {
       "name": "linux-llvm-sanitized-build",
-      "displayName": "Linux LLVM ASan + UBSan Build",
       "configurePreset": "linux-llvm-sanitized"
+    },
+    {
+      "name": "linux-arm64-gcc-debug-build",
+      "configurePreset": "linux-arm64-gcc-debug"
+    },
+    {
+      "name": "linux-arm64-gcc-debug-release",
+      "configurePreset": "linux-arm64-gcc-release"
     }
   ],
   "testPresets": [
     {
       "name": "linux-gcc-debug-test",
-      "displayName": "Linux GCC Debug Test",
       "inherits": "test-base",
       "configurePreset": "linux-gcc-debug"
     },
     {
       "name": "linux-llvm-debug-test",
-      "displayName": "Linux LLVM Debug Test",
       "inherits": "test-base",
       "configurePreset": "linux-llvm-debug"
     },
     {
       "name": "linux-gcc-release-test",
-      "displayName": "Linux GCC Release Test",
       "inherits": "test-base",
       "configurePreset": "linux-gcc-release"
     },
     {
       "name": "linux-llvm-release-test",
-      "displayName": "Linux LLVM Release Test",
       "inherits": "test-base",
       "configurePreset": "linux-llvm-release"
     },
     {
       "name": "linux-gcc-sanitized-test",
-      "displayName": "Linux GCC ASan + UBSan Test",
       "inherits": "linux-sanitized-test-base",
       "configurePreset": "linux-gcc-sanitized"
     },
     {
       "name": "linux-llvm-sanitized-test",
-      "displayName": "Linux LLVM ASan + UBSan Test",
       "inherits": "linux-sanitized-test-base",
       "configurePreset": "linux-llvm-sanitized"
+    },
+    {
+      "name": "linux-arm64-gcc-debug-test",
+      "inherits": "test-base",
+      "configurePreset": "linux-arm64-gcc-debug"
+    },
+    {
+      "name": "linux-arm64-gcc-release-test",
+      "inherits": "test-base",
+      "configurePreset": "linux-arm64-gcc-release"
     }
   ]
 }

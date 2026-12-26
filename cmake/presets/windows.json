@@ -101,58 +101,48 @@
   "buildPresets": [
     {
       "name": "windows-msvc-debug-build",
-      "displayName": "Windows MSVC Debug Build",
       "configurePreset": "windows-msvc-debug"
     },
     {
       "name": "windows-clangcl-debug-build",
-      "displayName": "Windows ClangCL Debug Build",
       "configurePreset": "windows-clangcl-debug"
     },
     {
       "name": "windows-msvc-release-build",
-      "displayName": "Windows MSVC Release Build",
       "configurePreset": "windows-msvc-release"
     },
     {
       "name": "windows-clangcl-release-build",
-      "displayName": "Windows ClangCL Release Build",
       "configurePreset": "windows-clangcl-release"
     },
     {
       "name": "windows-msvc-sanitized-build",
-      "displayName": "Windows MSVC ASan Build",
       "configurePreset": "windows-msvc-sanitized"
     }
   ],
   "testPresets": [
     {
       "name": "windows-msvc-debug-test",
-      "displayName": "Windows MSVC Debug Test",
       "inherits": "test-base",
       "configurePreset": "windows-msvc-debug"
     },
     {
       "name": "windows-clangcl-debug-test",
-      "displayName": "Windows ClangCL Debug Test",
       "inherits": "test-base",
       "configurePreset": "windows-clangcl-debug"
     },
     {
       "name": "windows-msvc-release-test",
-      "displayName": "Windows MSVC Release Test",
       "inherits": "test-base",
       "configurePreset": "windows-msvc-release"
     },
     {
       "name": "windows-clangcl-release-test",
-      "displayName": "Windows ClangCL Release Test",
       "inherits": "test-base",
       "configurePreset": "windows-clangcl-release"
     },
     {
       "name": "windows-msvc-sanitized-test",
-      "displayName": "Windows MSVC ASan Test",
       "inherits": "windows-sanitized-test-base",
       "configurePreset": "windows-msvc-sanitized"
     }

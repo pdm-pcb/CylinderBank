@@ -18,7 +18,24 @@
       "name": "x86-64-v3",
       "hidden": true,
       "cacheVariables": {
-        "CB_CPU_TARGET": "x86-64-v3"
+        "CB_CPU_TARGET": "x86-64-v3",
+        "CB_CPU_TUNE": "generic"
+      }
+    },
+    {
+      "name": "arm64",
+      "hidden": true,
+      "cacheVariables": {
+        "CB_CPU_TARGET": "arm64",
+        "CB_CPU_TUNE": "generic"
+      }
+    },
+    {
+      "name": "arm64-cortex-a72",
+      "hidden": true,
+      "inherits": "arm64",
+      "cacheVariables": {
+        "CB_CPU_TUNE": "cortex-a72"
       }
     },
     {

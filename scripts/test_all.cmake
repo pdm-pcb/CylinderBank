@@ -55,14 +55,30 @@ if(CMAKE_HOST_WIN32 AND NOT CB_VS_ENV_READY)
 endif()
 
 if(CMAKE_HOST_SYSTEM_NAME STREQUAL "Linux")
-    set(presets
-            linux-gcc-debug
-            linux-gcc-release
-            linux-gcc-sanitized
-            linux-llvm-debug
-            linux-llvm-release
-            linux-llvm-sanitized
+    cmake_host_system_information(
+        RESULT host_arch
+        QUERY OS_PLATFORM
     )
+
+    if(host_arch STREQUAL "x86_64")
+        set(presets
+                linux-gcc-debug
+                linux-gcc-release
+                linux-gcc-sanitized
+                linux-llvm-debug
+                linux-llvm-release
+                linux-llvm-sanitized
+        )
+    elseif(host_arch STREQUAL "aarch64")
+        set(presets
+                linux-arm64-gcc-debug
+                linux-arm64-gcc-release
+        )
+    else()
+        message(FATAL_ERROR
+            "Unsupported Linux host architecture: ${host_arch}"
+        )
+    endif()
 elseif(CMAKE_HOST_SYSTEM_NAME STREQUAL "Windows")
     set(presets
             windows-msvc-debug
