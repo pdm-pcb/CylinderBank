@@ -43,10 +43,10 @@ Milestones are roughly ordered by dependency, and everything is aspirational.
 **Exit:** Render a triangle in a resizable window on both primary platforms, with passing tests and no validation issues.
 
 ### M1.5 — Initial portability work
-- [ ] Preserve and report detailed physical-device rejection reasons
-- [ ] Establish ARM64 build presets
-- [ ] Build and run CylinderBank on Raspberry Pi 4
-- [ ] Verify offscreen rendering on its hardware Vulkan driver
+- [x] Preserve and report detailed physical-device rejection reasons
+- [x] Establish ARM64 build presets
+- [x] Build and run CylinderBank on Raspberry Pi 4
+- [x] Verify offscreen rendering on its hardware Vulkan driver
 - [ ] Establish SteamOS devkit client for Steam Deck
 - [ ] Deploy native Linux `Hello, Triangle` to Steam Deck
 - [ ] Deploy Windows `Hello, Triangle` through Proton on Steam Deck
