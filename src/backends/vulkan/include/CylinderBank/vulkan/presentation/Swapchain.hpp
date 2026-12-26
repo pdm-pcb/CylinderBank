@@ -3,9 +3,11 @@
 
 #include "CylinderBank/vulkan/presentation/swapchain_config.hpp"
 
+#include <vulkan/vulkan_raii.hpp>
+
 #include <cstddef>
 #include <vector>
-#include <vulkan/vulkan_raii.hpp>
+#include <stdexcept>
 
 namespace cb::vulkan
 {
@@ -39,8 +41,6 @@ class Swapchain final
 
     Swapchain &operator=(Swapchain const &) = delete;
     Swapchain &operator=(Swapchain &&) = delete;
-
-    // Exercise: reject temporary parent objects.
 
     [[nodiscard]] auto const &native() const noexcept
     {

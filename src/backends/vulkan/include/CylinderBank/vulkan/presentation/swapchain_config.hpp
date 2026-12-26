@@ -5,6 +5,7 @@
 
 #include <cstdint>
 #include <span>
+#include <expected>
 
 namespace cb::vulkan
 {

@@ -82,6 +82,7 @@ if(CB_ENABLE_VULKAN)
         target_sources(
             cylinderbank_integration_tests
             PRIVATE
+                "integration/instance_tests.cpp"
                 "integration/devices/physical_device_tests.cpp"
                 "integration/devices/logical_device_tests.cpp"
                 "integration/commands/command_pool_tests.cpp"

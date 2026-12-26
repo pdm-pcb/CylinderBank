@@ -1,11 +1,14 @@
 #ifndef CYLINDERBANK_VULKAN_DEVICES_PHYSICAL_DEVICE_QUEUES_HPP
 #define CYLINDERBANK_VULKAN_DEVICES_PHYSICAL_DEVICE_QUEUES_HPP
 
+#include <vulkan/vulkan_raii.hpp>
+
 #include <cstddef>
 #include <cstdint>
 #include <optional>
 #include <span>
-#include <vulkan/vulkan_raii.hpp>
+#include <vector>
+#include <stdexcept>
 
 namespace cb::vulkan
 {

@@ -16,6 +16,17 @@ target_link_libraries(
 
 cb_configure_target(cylinderbank_sandbox)
 
+add_dependencies(
+    cylinderbank_sandbox
+    cylinderbank_triangle_shaders
+)
+
+target_compile_definitions(
+    cylinderbank_sandbox
+    PRIVATE
+        "CB_TRIANGLE_SHADER_DIR=\"${CB_TRIANGLE_SHADER_DIR}\""
+)
+
 if(BUILD_TESTING AND CB_ENABLE_VULKAN_WSI_TESTS)
     add_test(
         NAME CylinderBank.WsiSmokeTest
@@ -28,17 +39,6 @@ if(BUILD_TESTING AND CB_ENABLE_VULKAN_WSI_TESTS)
             LABELS "wsi"
             TIMEOUT 30
             ENVIRONMENT "VK_VALIDATION_VALIDATE_SYNC=1;DISABLE_RTSS_LAYER=1"
-    )
-
-    add_dependencies(
-        cylinderbank_sandbox
-        cylinderbank_triangle_shaders
-    )
-
-    target_compile_definitions(
-        cylinderbank_sandbox
-        PRIVATE
-            "CB_TRIANGLE_SHADER_DIR=\"${CB_TRIANGLE_SHADER_DIR}\""
     )
 
     # Linux Vulkan drivers are so, so leaky. ASan is still good for

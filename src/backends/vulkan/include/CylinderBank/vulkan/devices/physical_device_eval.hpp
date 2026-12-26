@@ -5,10 +5,12 @@
 #include "CylinderBank/vulkan/devices/physical_device_features.hpp"
 
 #include <vulkan/vulkan_raii.hpp>
+
 #include <cstdint>
 #include <expected>
 #include <string>
 #include <vector>
+#include <optional>
 
 namespace cb::vulkan
 {

@@ -19,21 +19,6 @@ GraphicsPipeline::GraphicsPipeline(LogicalDevice const &device, Config const &co
         throw std::invalid_argument { "Graphics pipeline requires a pipeline layout." };
     }
 
-    if(!config.vertex_shader || !config.fragment_shader)
-    {
-        throw std::invalid_argument { "Graphics pipeline requires vertex and fragment shaders." };
-    }
-
-    if(config.color_format == vk::Format::eUndefined)
-    {
-        throw std::invalid_argument { "Graphics pipeline requires a color attachment format." };
-    }
-
-    if(!config.layout)
-    {
-        throw std::invalid_argument { "Graphics pipeline requires a pipeline layout." };
-    }
-
     if(!config.vertex_shader)
     {
         throw std::invalid_argument { "Graphics pipeline requires a vertex shader." };

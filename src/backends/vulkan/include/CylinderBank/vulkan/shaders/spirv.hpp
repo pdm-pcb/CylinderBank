@@ -5,6 +5,7 @@
 #include <filesystem>
 #include <span>
 #include <vector>
+#include <stdexcept>
 
 namespace cb::vulkan
 {

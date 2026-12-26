@@ -31,7 +31,7 @@ class DeferredResources final
         _release_fns.emplace_back([owner = std::optional<Resource> {
                                        std::in_place,
                                        std::move(resource),
-                                   }]() mutable noexcept { owner.reset(); });
+                                   }]() mutable { owner.reset(); });
     }
 
     // Caller must establish that stored resources are no longer in use by

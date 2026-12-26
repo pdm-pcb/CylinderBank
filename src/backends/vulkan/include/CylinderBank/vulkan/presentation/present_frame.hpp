@@ -9,6 +9,7 @@
 #include <cstdint>
 #include <concepts>
 #include <utility>
+#include <stdexcept>
 
 namespace cb::vulkan
 {
