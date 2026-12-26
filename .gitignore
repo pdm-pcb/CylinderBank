@@ -8,3 +8,5 @@ build/
 
 *.patch
 *.log
+
+.bash_history
