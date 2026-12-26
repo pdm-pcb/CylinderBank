@@ -21,11 +21,20 @@ add_dependencies(
     cylinderbank_triangle_shaders
 )
 
-target_compile_definitions(
-    cylinderbank_sandbox
-    PRIVATE
-        "CB_TRIANGLE_SHADER_DIR=\"${CB_TRIANGLE_SHADER_DIR}\""
+set(sandbox_shader_dir "$<TARGET_FILE_DIR:cylinderbank_sandbox>/shaders/triangle")
+
+add_custom_target(
+    cylinderbank_sandbox_assets
+    COMMAND "${CMAKE_COMMAND}" -E make_directory "${sandbox_shader_dir}"
+    COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+        "${CB_TRIANGLE_SHADER_DIR}/01triangle.vert.spv"
+        "${CB_TRIANGLE_SHADER_DIR}/01triangle.frag.spv"
+        "${sandbox_shader_dir}"
+    VERBATIM
 )
+
+add_dependencies(cylinderbank_sandbox_assets cylinderbank_triangle_shaders)
+add_dependencies(cylinderbank_sandbox cylinderbank_sandbox_assets)
 
 if(BUILD_TESTING AND CB_ENABLE_VULKAN_WSI_TESTS)
     add_test(

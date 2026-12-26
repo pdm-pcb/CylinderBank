@@ -8,8 +8,9 @@
 #include "CylinderBank/vulkan/shaders/spirv.hpp"
 #include "SDLVideo.hpp"
 
-#include <SDL3/SDL_events.h>
 #include <SDL3/SDL_main.h>
+#include <SDL3/SDL_events.h>
+#include <SDL3/SDL_filesystem.h>
 
 #include <algorithm>
 #include <filesystem>
@@ -25,6 +26,28 @@ namespace
 constexpr std::size_t frames_in_flight = 2U;
 using FrameSlots = std::array<cb::vulkan::PresentationFrame, frames_in_flight>;
 
+[[nodiscard]]
+std::filesystem::path triangle_shader_directory()
+{
+    auto const *base_path = ::SDL_GetBasePath();
+
+    if(!base_path)
+    {
+        throw std::runtime_error {
+            std::string { "Failed to locate application directory: " }
+            + ::SDL_GetError()
+        };
+    }
+
+    std::string_view const path_utf8 { base_path };
+
+    std::filesystem::path const path_str {
+        std::u8string(path_utf8.begin(), path_utf8.end())
+    };
+
+    return path_str / "shaders" / "triangle";
+}
+
 // ================================================================================================
 void finish_presentable_generation(cb::vulkan::LogicalDevice const &logical_device,
                                    FrameSlots &frames)
@@ -34,35 +57,6 @@ void finish_presentable_generation(cb::vulkan::LogicalDevice const &logical_devi
     {
         cb::vulkan::recycle_frame(logical_device, frame);
     }
-}
-
-// ================================================================================================
-[[maybe_unused]]
-void record_clear(vk::CommandBuffer const cmd, vk::ImageView const view, vk::Extent2D const extent)
-{
-    vk::RenderingAttachmentInfo const color_attachment {
-        .imageView = view,
-        .imageLayout = vk::ImageLayout::eColorAttachmentOptimal,
-        .loadOp = vk::AttachmentLoadOp::eClear,
-        .storeOp = vk::AttachmentStoreOp::eStore,
-        .clearValue =
-            vk::ClearValue {
-            vk::ClearColorValue { std::array { 0.1f, 0.75f, 0.1f, 1.0f } },
-        },
-};
-
-    vk::RenderingInfo const rendering_info {
-        .renderArea = {
-            .offset = { .x = 0, .y = 0 },
-            .extent = extent,
-        },
-        .layerCount = 1U,
-        .colorAttachmentCount = 1U,
-        .pColorAttachments = &color_attachment,
-    };
-
-    cmd.beginRendering(rendering_info);
-    cmd.endRendering();
 }
 
 // ================================================================================================
@@ -411,7 +405,7 @@ make_triangle_pipeline(cb::vulkan::LogicalDevice const &logical_device,
 {
     using namespace cb::vulkan;
 
-    auto const shader_dir = std::filesystem::path { CB_TRIANGLE_SHADER_DIR };
+    auto const shader_dir = ::triangle_shader_directory();
 
     auto const vertex_code   = load_spirv(shader_dir / "01triangle.vert.spv");
     auto const fragment_code = load_spirv(shader_dir / "01triangle.frag.spv");

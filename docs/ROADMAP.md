@@ -47,7 +47,7 @@ Milestones are roughly ordered by dependency, and everything is aspirational.
 - [x] Establish ARM64 build presets
 - [x] Build and run CylinderBank on Raspberry Pi 4
 - [x] Verify offscreen rendering on its hardware Vulkan driver
-- [ ] Establish SteamOS devkit client for Steam Deck
+- [x] Establish SteamOS devkit client for Steam Deck
 - [ ] Deploy native Linux `Hello, Triangle` to Steam Deck
 - [ ] Deploy Windows `Hello, Triangle` through Proton on Steam Deck
 - [ ] Establish an Android NDK/Gradle build

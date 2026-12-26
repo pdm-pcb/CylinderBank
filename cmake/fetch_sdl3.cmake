@@ -5,6 +5,10 @@ function(fetch_sdl3)
         return()
     endif()
 
+    # Static linkage
+    set(SDL_SHARED OFF CACHE BOOL "Build SDL as a shared library")
+    set(SDL_STATIC ON  CACHE BOOL "Build SDL as a static library")
+
     # Good defaults
     set(SDL_TESTS        OFF CACHE BOOL "Build SDL tests")
     set(SDL_EXAMPLES     OFF CACHE BOOL "Build SDL examples")
