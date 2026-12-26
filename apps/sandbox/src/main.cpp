@@ -115,6 +115,27 @@ void record_triangle(vk::CommandBuffer const cmd,
 }
 
 // ================================================================================================
+[[nodiscard]]
+bool poll_quit_requested(::SDL_Window &window)
+{
+    auto const window_id = ::SDL_GetWindowID(&window);
+
+    ::SDL_Event event { };
+
+    while(::SDL_PollEvent(&event))
+    {
+        if(event.type == ::SDL_EVENT_QUIT
+           || (event.type == ::SDL_EVENT_WINDOW_CLOSE_REQUESTED
+               && event.window.windowID == window_id))
+        {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+// ================================================================================================
 template <typename Recorder>
 void run_smoke_test(::SDL_Window *window,
                     cb::vulkan::RequestedExtensions const &required_extensions,
@@ -249,6 +270,8 @@ void run_smoke_test(::SDL_Window *window,
                                               frames[frame_index],
                                               recorder_fn);
 
+            require(!::poll_quit_requested(*window),
+                    "Window closed before smoke test completed");
             if(result == cb::vulkan::FrameResult::Presented)
             {
                 ++presented_count;
@@ -280,27 +303,6 @@ void run_smoke_test(::SDL_Window *window,
     require(presented_count == frame_count, "Failed to present all smoke test frames");
     require(presented_per_slot[0] == frame_count/2, "Failed to utilize frame slot zero");
     require(presented_per_slot[1] == frame_count/2, "Failed to utilize frame slot one");
-}
-
-// ================================================================================================
-[[nodiscard]]
-bool poll_quit_requested(::SDL_Window &window)
-{
-    auto const window_id = ::SDL_GetWindowID(&window);
-
-    ::SDL_Event event { };
-
-    while(::SDL_PollEvent(&event))
-    {
-        if(event.type == ::SDL_EVENT_QUIT
-           || (event.type == ::SDL_EVENT_WINDOW_CLOSE_REQUESTED
-               && event.window.windowID == window_id))
-        {
-            return true;
-        }
-    }
-
-    return false;
 }
 
 // ================================================================================================
@@ -344,8 +346,6 @@ EventLoopResult run_event_loop(::SDL_Window &window,
 
     try
     {
-        auto const window_id = ::SDL_GetWindowID(&window);
-
         std::size_t frame_index = 0U;
 
         while(true)
@@ -466,20 +466,23 @@ int main(int argc, char *argv[])
         cb::vulkan::PhysicalDevice const physical_device { instance, { }, &surface };
         cb::vulkan::LogicalDevice  const logical_device  { physical_device };
         cb::vulkan::PipelineLayout const pipeline_layout { logical_device };
+        std::optional<cb::vulkan::GraphicsPipeline> pipeline;
+        vk::SurfaceFormatKHR pipeline_format;
 
         FrameSlots frames {
             cb::vulkan::PresentationFrame { logical_device },
             cb::vulkan::PresentationFrame { logical_device },
         };
 
+        std::uint32_t completed_generations = 0U;
+        std::uint32_t constexpr required_generations = 2U;
+
         while(auto const requested_extent = ::wait_drawable_extent(*window))
         {
             std::optional<cb::vulkan::Swapchain> swapchain;
             try
             {
-                swapchain.emplace(logical_device,
-                                  surface,
-                                  *requested_extent);
+                swapchain.emplace(logical_device, surface, *requested_extent);
             }
             catch(cb::vulkan::SwapchainExtentUnavailable const &)
             {
@@ -487,16 +490,20 @@ int main(int argc, char *argv[])
                 continue;
             }
 
-            auto const pipeline =
-                ::make_triangle_pipeline(logical_device,
-                                         pipeline_layout,
-                                         swapchain->config().surface_format.format);
+            auto const surface_format = swapchain->config().surface_format;
+            if(!pipeline || pipeline_format != surface_format)
+            {
+                pipeline_format = surface_format;
+                pipeline = ::make_triangle_pipeline(logical_device,
+                                                    pipeline_layout,
+                                                    pipeline_format.format);
+            }
 
             auto const recorder_fn = [&pipeline](vk::CommandBuffer const cmd,
                                                  vk::ImageView const view,
                                                  vk::Extent2D const extent)
             {
-                ::record_triangle(cmd, view, extent, pipeline.handle());
+                ::record_triangle(cmd, view, extent, pipeline->handle());
             };
 
             if(smoke_test)
@@ -510,23 +517,34 @@ int main(int argc, char *argv[])
                                  *swapchain,
                                  frames,
                                  recorder_fn);
-                break;
+
+                ++completed_generations;
+                if(completed_generations == required_generations)
+                {
+                    break;
+                }
             }
             else
             {
-                auto const loop_result =
-                    ::run_event_loop(*window,
-                                     logical_device,
-                                     *swapchain,
-                                     *requested_extent,
-                                     frames,
-                                     recorder_fn);
+                auto const loop_result = ::run_event_loop(*window,
+                                                          logical_device,
+                                                          *swapchain,
+                                                          *requested_extent,
+                                                          frames,
+                                                          recorder_fn);
 
                 if(loop_result == ::EventLoopResult::Quit)
                 {
                     break;
                 }
             }
+        }
+
+        if(smoke_test && completed_generations != required_generations)
+        {
+            throw std::runtime_error {
+                "Smoke test failed to complete all swapchain generations."
+            };
         }
     }
     catch(std::exception const &ex)

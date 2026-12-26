@@ -23,6 +23,11 @@ Distinguish between two categories:
 - Transferable resource owners are non-copyable and
   nothrow-movable. Moving transfers ownership without
   recreating the underlying native resource.
+- Frame slots and swapchain images have independent lifetimes.
+- Graphics submission completion governs the reuse of frame-local resources.
+- Swapchain generation boundaries govern the recreation of presentation resources.
+- Deferred ownership does not implicitly establish GPU completion.
+- Application-wide idle waits are not part of normal frame scheduling.
 
 Represent non-owning dependencies explicitly using
 references or pointers as appropriate. Prevent borrowing
