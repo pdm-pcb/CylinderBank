@@ -37,8 +37,10 @@ SDLWindowPtr create_window()
         ::SDL_CreateWindow("CylinderBank Sandbox",
                            1024,
                            768,
-                           SDL_WINDOW_VULKAN | SDL_WINDOW_RESIZABLE
-                               | SDL_WINDOW_HIGH_PIXEL_DENSITY),
+                           SDL_WINDOW_VULKAN
+                           | SDL_WINDOW_RESIZABLE
+                           | SDL_WINDOW_HIGH_PIXEL_DENSITY
+                           | SDL_WINDOW_HIDDEN),
         &::SDL_DestroyWindow,
     };
 

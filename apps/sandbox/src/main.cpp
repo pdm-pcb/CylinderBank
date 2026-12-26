@@ -489,6 +489,8 @@ int main(int argc, char *argv[])
         std::uint32_t completed_generations = 0U;
         std::uint32_t constexpr required_generations = 2U;
 
+        ::SDL_ShowWindow(&(*window));
+
         while(auto const requested_extent = ::wait_drawable_extent(*window))
         {
             std::optional<cb::vulkan::Swapchain> swapchain;
