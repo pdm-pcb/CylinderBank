@@ -1,5 +1,13 @@
 cmake_minimum_required(VERSION 3.31)
 
+include("${CMAKE_CURRENT_LIST_DIR}/../cmake/cb_normalize_architecture.cmake")
+
+cmake_host_system_information(
+    RESULT raw_host_arch
+    QUERY OS_PLATFORM
+)
+cb_normalize_architecture("${raw_host_arch}" host_arch)
+
 # Normalize CB_CLEAN for consumption by bootstrap below
 if(CB_CLEAN)
     set(CB_CLEAN ON)
@@ -7,7 +15,11 @@ else()
     set(CB_CLEAN OFF)
 endif()
 
-# Go
+# The Windows validation matrix currently uses the native x64 toolchain.
+if(CMAKE_HOST_WIN32 AND NOT host_arch STREQUAL "x86-64")
+    message(FATAL_ERROR "Unsupported Windows host architecture: ${raw_host_arch}")
+endif()
+
 if(CMAKE_HOST_WIN32 AND NOT CB_VS_ENV_READY)
     find_program(
         VSWHERE
@@ -55,37 +67,32 @@ if(CMAKE_HOST_WIN32 AND NOT CB_VS_ENV_READY)
 endif()
 
 if(CMAKE_HOST_SYSTEM_NAME STREQUAL "Linux")
-    cmake_host_system_information(
-        RESULT host_arch
-        QUERY OS_PLATFORM
-    )
-
-    if(host_arch STREQUAL "x86_64")
+    if(host_arch STREQUAL "x86-64")
         set(presets
-                linux-gcc-debug
-                linux-gcc-release
-                linux-gcc-sanitized
-                linux-llvm-debug
-                linux-llvm-release
-                linux-llvm-sanitized
+                linux-x86-64-gcc-debug
+                linux-x86-64-gcc-release
+                linux-x86-64-gcc-sanitized
+                linux-x86-64-llvm-debug
+                linux-x86-64-llvm-release
+                linux-x86-64-llvm-sanitized
         )
-    elseif(host_arch STREQUAL "aarch64")
+    elseif(host_arch STREQUAL "arm64")
         set(presets
                 linux-arm64-gcc-debug
                 linux-arm64-gcc-release
         )
     else()
         message(FATAL_ERROR
-            "Unsupported Linux host architecture: ${host_arch}"
+            "Unsupported Linux host architecture: ${raw_host_arch}"
         )
     endif()
 elseif(CMAKE_HOST_SYSTEM_NAME STREQUAL "Windows")
     set(presets
-            windows-msvc-debug
-            windows-msvc-release
-            windows-msvc-sanitized
-            windows-clangcl-debug
-            windows-clangcl-release
+            windows-x86-64-msvc-debug
+            windows-x86-64-msvc-release
+            windows-x86-64-msvc-sanitized
+            windows-x86-64-clangcl-debug
+            windows-x86-64-clangcl-release
     )
 else()
     message(FATAL_ERROR "Unsupported host platform")

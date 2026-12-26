@@ -3,206 +3,232 @@
   "include": ["ci.json"],
   "buildPresets": [
     {
-      "name": "linux-gcc-debug-validation-build",
-      "inherits": "linux-gcc-debug-build",
+      "name": "linux-x86-64-gcc-debug-validation-build",
+      "inherits": "linux-x86-64-gcc-debug-build",
       "cleanFirst": true
     },
     {
-      "name": "linux-llvm-debug-validation-build",
-      "inherits": "linux-llvm-debug-build",
+      "name": "linux-x86-64-llvm-debug-validation-build",
+      "inherits": "linux-x86-64-llvm-debug-build",
       "cleanFirst": true
     },
     {
-      "name": "linux-gcc-release-validation-build",
-      "inherits": "linux-gcc-release-build",
+      "name": "linux-x86-64-gcc-release-validation-build",
+      "inherits": "linux-x86-64-gcc-release-build",
       "cleanFirst": true
     },
     {
-      "name": "linux-llvm-release-validation-build",
-      "inherits": "linux-llvm-release-build",
+      "name": "linux-x86-64-llvm-release-validation-build",
+      "inherits": "linux-x86-64-llvm-release-build",
       "cleanFirst": true
     },
     {
-      "name": "linux-gcc-sanitized-validation-build",
-      "inherits": "linux-gcc-sanitized-build",
+      "name": "linux-x86-64-gcc-sanitized-validation-build",
+      "inherits": "linux-x86-64-gcc-sanitized-build",
       "cleanFirst": true
     },
     {
-      "name": "linux-llvm-sanitized-validation-build",
-      "inherits": "linux-llvm-sanitized-build",
+      "name": "linux-x86-64-llvm-sanitized-validation-build",
+      "inherits": "linux-x86-64-llvm-sanitized-build",
       "cleanFirst": true
     },
     {
-      "name": "windows-msvc-debug-validation-build",
-      "inherits": "windows-msvc-debug-build",
+      "name": "linux-arm64-gcc-debug-validation-build",
+      "inherits": "linux-arm64-gcc-debug-build",
       "cleanFirst": true
     },
     {
-      "name": "windows-clangcl-debug-validation-build",
-      "inherits": "windows-clangcl-debug-build",
+      "name": "linux-arm64-gcc-release-validation-build",
+      "inherits": "linux-arm64-gcc-release-build",
       "cleanFirst": true
     },
     {
-      "name": "windows-msvc-release-validation-build",
-      "inherits": "windows-msvc-release-build",
+      "name": "windows-x86-64-msvc-debug-validation-build",
+      "inherits": "windows-x86-64-msvc-debug-build",
       "cleanFirst": true
     },
     {
-      "name": "windows-clangcl-release-validation-build",
-      "inherits": "windows-clangcl-release-build",
+      "name": "windows-x86-64-clangcl-debug-validation-build",
+      "inherits": "windows-x86-64-clangcl-debug-build",
       "cleanFirst": true
     },
     {
-      "name": "windows-msvc-sanitized-validation-build",
-      "inherits": "windows-msvc-sanitized-build",
+      "name": "windows-x86-64-msvc-release-validation-build",
+      "inherits": "windows-x86-64-msvc-release-build",
+      "cleanFirst": true
+    },
+    {
+      "name": "windows-x86-64-clangcl-release-validation-build",
+      "inherits": "windows-x86-64-clangcl-release-build",
+      "cleanFirst": true
+    },
+    {
+      "name": "windows-x86-64-msvc-sanitized-validation-build",
+      "inherits": "windows-x86-64-msvc-sanitized-build",
       "cleanFirst": true
     }
   ],
   "workflowPresets": [
     {
-      "name": "ci-linux-gcc14-workflow",
+      "name": "ci-linux-x86-64-gcc14-workflow",
       "steps": [
-        {"type": "configure", "name": "ci-linux-gcc14"},
-        {"type": "build", "name": "ci-linux-gcc14-build"},
-        {"type": "test", "name": "ci-linux-gcc14-test"},
-        {"type": "test", "name": "ci-linux-gcc14-integration-test"}
+        {"type": "configure", "name": "ci-linux-x86-64-gcc14"},
+        {"type": "build", "name": "ci-linux-x86-64-gcc14-build"},
+        {"type": "test", "name": "ci-linux-x86-64-gcc14-test"},
+        {"type": "test", "name": "ci-linux-x86-64-gcc14-integration-test"}
       ]
     },
     {
-      "name": "ci-linux-gcc-modern-workflow",
+      "name": "ci-linux-x86-64-gcc-modern-workflow",
       "steps": [
-        {"type": "configure", "name": "ci-linux-gcc-modern"},
-        {"type": "build", "name": "ci-linux-gcc-modern-build"},
-        {"type": "test", "name": "ci-linux-gcc-modern-test"}
+        {"type": "configure", "name": "ci-linux-x86-64-gcc-modern"},
+        {"type": "build", "name": "ci-linux-x86-64-gcc-modern-build"},
+        {"type": "test", "name": "ci-linux-x86-64-gcc-modern-test"}
       ]
     },
     {
-      "name": "ci-linux-gcc14-sanitized-workflow",
+      "name": "ci-linux-x86-64-gcc14-sanitized-workflow",
       "steps": [
-        {"type": "configure", "name": "ci-linux-gcc14-sanitized"},
-        {"type": "build", "name": "ci-linux-gcc14-sanitized-build"},
-        {"type": "test", "name": "ci-linux-gcc14-sanitized-test"},
-        {"type": "test", "name": "ci-linux-gcc14-sanitized-integration-test"}
+        {"type": "configure", "name": "ci-linux-x86-64-gcc14-sanitized"},
+        {"type": "build", "name": "ci-linux-x86-64-gcc14-sanitized-build"},
+        {"type": "test", "name": "ci-linux-x86-64-gcc14-sanitized-test"},
+        {"type": "test", "name": "ci-linux-x86-64-gcc14-sanitized-integration-test"}
       ]
     },
     {
-      "name": "ci-linux-clang-sanitized-workflow",
+      "name": "ci-linux-x86-64-clang-sanitized-workflow",
       "steps": [
-        {"type": "configure", "name": "ci-linux-clang-sanitized"},
-        {"type": "build", "name": "ci-linux-clang-sanitized-build"},
-        {"type": "test", "name": "ci-linux-clang-sanitized-test"}
+        {"type": "configure", "name": "ci-linux-x86-64-clang-sanitized"},
+        {"type": "build", "name": "ci-linux-x86-64-clang-sanitized-build"},
+        {"type": "test", "name": "ci-linux-x86-64-clang-sanitized-test"}
       ]
     },
     {
-      "name": "ci-windows-msvc-sanitized-workflow",
+      "name": "ci-windows-x86-64-msvc-sanitized-workflow",
       "steps": [
-        {"type": "configure", "name": "ci-windows-msvc-sanitized"},
-        {"type": "build", "name": "ci-windows-msvc-sanitized-build"},
-        {"type": "test", "name": "ci-windows-msvc-sanitized-test"}
+        {"type": "configure", "name": "ci-windows-x86-64-msvc-sanitized"},
+        {"type": "build", "name": "ci-windows-x86-64-msvc-sanitized-build"},
+        {"type": "test", "name": "ci-windows-x86-64-msvc-sanitized-test"}
       ]
     },
     {
-      "name": "ci-windows-msvc-1944-workflow",
+      "name": "ci-windows-x86-64-msvc-1944-workflow",
       "steps": [
-        {"type": "configure", "name": "ci-windows-msvc-1944"},
-        {"type": "build", "name": "ci-windows-msvc-1944-build"},
-        {"type": "test", "name": "ci-windows-msvc-1944-test"}
+        {"type": "configure", "name": "ci-windows-x86-64-msvc-1944"},
+        {"type": "build", "name": "ci-windows-x86-64-msvc-1944-build"},
+        {"type": "test", "name": "ci-windows-x86-64-msvc-1944-test"}
       ]
     },
     {
-      "name": "ci-windows-msvc-modern-workflow",
+      "name": "ci-windows-x86-64-msvc-modern-workflow",
       "steps": [
-        {"type": "configure", "name": "ci-windows-msvc-modern"},
-        {"type": "build", "name": "ci-windows-msvc-modern-build"},
-        {"type": "test", "name": "ci-windows-msvc-modern-test"}
+        {"type": "configure", "name": "ci-windows-x86-64-msvc-modern"},
+        {"type": "build", "name": "ci-windows-x86-64-msvc-modern-build"},
+        {"type": "test", "name": "ci-windows-x86-64-msvc-modern-test"}
       ]
     },
     {
-      "name": "linux-gcc-debug-workflow",
+      "name": "linux-x86-64-gcc-debug-workflow",
       "steps": [
-        {"type": "configure", "name": "linux-gcc-debug"},
-        {"type": "build", "name": "linux-gcc-debug-validation-build"},
-        {"type": "test", "name": "linux-gcc-debug-test"}
+        {"type": "configure", "name": "linux-x86-64-gcc-debug"},
+        {"type": "build", "name": "linux-x86-64-gcc-debug-validation-build"},
+        {"type": "test", "name": "linux-x86-64-gcc-debug-test"}
       ]
     },
     {
-      "name": "linux-llvm-debug-workflow",
+      "name": "linux-x86-64-llvm-debug-workflow",
       "steps": [
-        {"type": "configure", "name": "linux-llvm-debug"},
-        {"type": "build", "name": "linux-llvm-debug-validation-build"},
-        {"type": "test", "name": "linux-llvm-debug-test"}
+        {"type": "configure", "name": "linux-x86-64-llvm-debug"},
+        {"type": "build", "name": "linux-x86-64-llvm-debug-validation-build"},
+        {"type": "test", "name": "linux-x86-64-llvm-debug-test"}
       ]
     },
     {
-      "name": "linux-gcc-release-workflow",
+      "name": "linux-x86-64-gcc-release-workflow",
       "steps": [
-        {"type": "configure", "name": "linux-gcc-release"},
-        {"type": "build", "name": "linux-gcc-release-validation-build"},
-        {"type": "test", "name": "linux-gcc-release-test"}
+        {"type": "configure", "name": "linux-x86-64-gcc-release"},
+        {"type": "build", "name": "linux-x86-64-gcc-release-validation-build"},
+        {"type": "test", "name": "linux-x86-64-gcc-release-test"}
       ]
     },
     {
-      "name": "linux-llvm-release-workflow",
+      "name": "linux-x86-64-llvm-release-workflow",
       "steps": [
-        {"type": "configure", "name": "linux-llvm-release"},
-        {"type": "build", "name": "linux-llvm-release-validation-build"},
-        {"type": "test", "name": "linux-llvm-release-test"}
+        {"type": "configure", "name": "linux-x86-64-llvm-release"},
+        {"type": "build", "name": "linux-x86-64-llvm-release-validation-build"},
+        {"type": "test", "name": "linux-x86-64-llvm-release-test"}
       ]
     },
     {
-      "name": "linux-gcc-sanitized-workflow",
+      "name": "linux-x86-64-gcc-sanitized-workflow",
       "steps": [
-        {"type": "configure", "name": "linux-gcc-sanitized"},
-        {"type": "build", "name": "linux-gcc-sanitized-validation-build"},
-        {"type": "test", "name": "linux-gcc-sanitized-test"}
+        {"type": "configure", "name": "linux-x86-64-gcc-sanitized"},
+        {"type": "build", "name": "linux-x86-64-gcc-sanitized-validation-build"},
+        {"type": "test", "name": "linux-x86-64-gcc-sanitized-test"}
       ]
     },
     {
-      "name": "linux-llvm-sanitized-workflow",
+      "name": "linux-x86-64-llvm-sanitized-workflow",
       "steps": [
-        {"type": "configure", "name": "linux-llvm-sanitized"},
-        {"type": "build", "name": "linux-llvm-sanitized-validation-build"},
-        {"type": "test", "name": "linux-llvm-sanitized-test"}
+        {"type": "configure", "name": "linux-x86-64-llvm-sanitized"},
+        {"type": "build", "name": "linux-x86-64-llvm-sanitized-validation-build"},
+        {"type": "test", "name": "linux-x86-64-llvm-sanitized-test"}
       ]
     },
     {
-      "name": "windows-msvc-debug-workflow",
+      "name": "linux-arm64-gcc-debug-workflow",
       "steps": [
-        {"type": "configure", "name": "windows-msvc-debug"},
-        {"type": "build", "name": "windows-msvc-debug-validation-build"},
-        {"type": "test", "name": "windows-msvc-debug-test"}
+        {"type": "configure", "name": "linux-arm64-gcc-debug"},
+        {"type": "build", "name": "linux-arm64-gcc-debug-validation-build"},
+        {"type": "test", "name": "linux-arm64-gcc-debug-test"}
       ]
     },
     {
-      "name": "windows-clangcl-debug-workflow",
+      "name": "linux-arm64-gcc-release-workflow",
       "steps": [
-        {"type": "configure", "name": "windows-clangcl-debug"},
-        {"type": "build", "name": "windows-clangcl-debug-validation-build"},
-        {"type": "test", "name": "windows-clangcl-debug-test"}
+        {"type": "configure", "name": "linux-arm64-gcc-release"},
+        {"type": "build", "name": "linux-arm64-gcc-release-validation-build"},
+        {"type": "test", "name": "linux-arm64-gcc-release-test"}
       ]
     },
     {
-      "name": "windows-msvc-release-workflow",
+      "name": "windows-x86-64-msvc-debug-workflow",
       "steps": [
-        {"type": "configure", "name": "windows-msvc-release"},
-        {"type": "build", "name": "windows-msvc-release-validation-build"},
-        {"type": "test", "name": "windows-msvc-release-test"}
+        {"type": "configure", "name": "windows-x86-64-msvc-debug"},
+        {"type": "build", "name": "windows-x86-64-msvc-debug-validation-build"},
+        {"type": "test", "name": "windows-x86-64-msvc-debug-test"}
       ]
     },
     {
-      "name": "windows-clangcl-release-workflow",
+      "name": "windows-x86-64-clangcl-debug-workflow",
       "steps": [
-        {"type": "configure", "name": "windows-clangcl-release"},
-        {"type": "build", "name": "windows-clangcl-release-validation-build"},
-        {"type": "test", "name": "windows-clangcl-release-test"}
+        {"type": "configure", "name": "windows-x86-64-clangcl-debug"},
+        {"type": "build", "name": "windows-x86-64-clangcl-debug-validation-build"},
+        {"type": "test", "name": "windows-x86-64-clangcl-debug-test"}
       ]
     },
     {
-      "name": "windows-msvc-sanitized-workflow",
+      "name": "windows-x86-64-msvc-release-workflow",
       "steps": [
-        {"type": "configure", "name": "windows-msvc-sanitized"},
-        {"type": "build", "name": "windows-msvc-sanitized-validation-build"},
-        {"type": "test", "name": "windows-msvc-sanitized-test"}
+        {"type": "configure", "name": "windows-x86-64-msvc-release"},
+        {"type": "build", "name": "windows-x86-64-msvc-release-validation-build"},
+        {"type": "test", "name": "windows-x86-64-msvc-release-test"}
+      ]
+    },
+    {
+      "name": "windows-x86-64-clangcl-release-workflow",
+      "steps": [
+        {"type": "configure", "name": "windows-x86-64-clangcl-release"},
+        {"type": "build", "name": "windows-x86-64-clangcl-release-validation-build"},
+        {"type": "test", "name": "windows-x86-64-clangcl-release-test"}
+      ]
+    },
+    {
+      "name": "windows-x86-64-msvc-sanitized-workflow",
+      "steps": [
+        {"type": "configure", "name": "windows-x86-64-msvc-sanitized"},
+        {"type": "build", "name": "windows-x86-64-msvc-sanitized-validation-build"},
+        {"type": "test", "name": "windows-x86-64-msvc-sanitized-test"}
       ]
     }
   ]

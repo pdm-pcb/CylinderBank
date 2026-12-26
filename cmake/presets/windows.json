@@ -5,10 +5,6 @@
     {
       "name": "windows-msvc",
       "hidden": true,
-      "architecture": {
-        "value": "x64",
-        "strategy": "external"
-      },
       "condition": {
         "type": "equals",
         "lhs": "${hostSystemName}",
@@ -27,10 +23,6 @@
     {
       "name": "windows-clangcl",
       "hidden": true,
-      "architecture": {
-        "value": "x64",
-        "strategy": "external"
-      },
       "condition": {
         "type": "equals",
         "lhs": "${hostSystemName}",
@@ -47,104 +39,122 @@
       }
     },
     {
-      "name": "windows-msvc-debug",
-      "displayName": "Windows MSVC Debug",
+      "name": "windows-x86-64",
+      "hidden": true,
+      "architecture": {
+        "value": "x64",
+        "strategy": "external"
+      }
+    },
+    {
+      "name": "windows-x86-64-msvc",
+      "hidden": true,
       "inherits": [
         "windows-msvc",
-        "debug",
+        "windows-x86-64",
         "development",
-        "x86-64-v3"
+        "isa-x86-64-avx2"
       ]
     },
     {
-      "name": "windows-clangcl-debug",
-      "displayName": "Windows ClangCL Debug",
+      "name": "windows-x86-64-clangcl",
+      "hidden": true,
       "inherits": [
         "windows-clangcl",
-        "debug",
+        "windows-x86-64",
         "development",
-        "x86-64-v3"
+        "isa-x86-64-v3"
       ]
     },
     {
-      "name": "windows-msvc-release",
-      "displayName": "Windows MSVC Release",
+      "name": "windows-x86-64-msvc-debug",
+      "displayName": "Windows x86-64 MSVC Debug",
       "inherits": [
-        "windows-msvc",
-        "release",
-        "development",
-        "x86-64-v3"
+        "windows-x86-64-msvc",
+        "debug"
       ]
     },
     {
-      "name": "windows-clangcl-release",
-      "displayName": "Windows ClangCL Release",
+      "name": "windows-x86-64-clangcl-debug",
+      "displayName": "Windows x86-64 ClangCL Debug",
       "inherits": [
-        "windows-clangcl",
-        "release",
-        "development",
-        "x86-64-v3"
+        "windows-x86-64-clangcl",
+        "debug"
       ]
     },
     {
-      "name": "windows-msvc-sanitized",
-      "displayName": "Windows MSVC ASan",
+      "name": "windows-x86-64-msvc-release",
+      "displayName": "Windows x86-64 MSVC Release",
       "inherits": [
-        "windows-msvc",
+        "windows-x86-64-msvc",
+        "release"
+      ]
+    },
+    {
+      "name": "windows-x86-64-clangcl-release",
+      "displayName": "Windows x86-64 ClangCL Release",
+      "inherits": [
+        "windows-x86-64-clangcl",
+        "release"
+      ]
+    },
+    {
+      "name": "windows-x86-64-msvc-sanitized",
+      "displayName": "Windows x86-64 MSVC ASan",
+      "inherits": [
+        "windows-x86-64-msvc",
         "relwithdebinfo",
-        "asan",
-        "development",
-        "x86-64-v3"
+        "asan"
       ]
     }
   ],
   "buildPresets": [
     {
-      "name": "windows-msvc-debug-build",
-      "configurePreset": "windows-msvc-debug"
+      "name": "windows-x86-64-msvc-debug-build",
+      "configurePreset": "windows-x86-64-msvc-debug"
     },
     {
-      "name": "windows-clangcl-debug-build",
-      "configurePreset": "windows-clangcl-debug"
+      "name": "windows-x86-64-clangcl-debug-build",
+      "configurePreset": "windows-x86-64-clangcl-debug"
     },
     {
-      "name": "windows-msvc-release-build",
-      "configurePreset": "windows-msvc-release"
+      "name": "windows-x86-64-msvc-release-build",
+      "configurePreset": "windows-x86-64-msvc-release"
     },
     {
-      "name": "windows-clangcl-release-build",
-      "configurePreset": "windows-clangcl-release"
+      "name": "windows-x86-64-clangcl-release-build",
+      "configurePreset": "windows-x86-64-clangcl-release"
     },
     {
-      "name": "windows-msvc-sanitized-build",
-      "configurePreset": "windows-msvc-sanitized"
+      "name": "windows-x86-64-msvc-sanitized-build",
+      "configurePreset": "windows-x86-64-msvc-sanitized"
     }
   ],
   "testPresets": [
     {
-      "name": "windows-msvc-debug-test",
+      "name": "windows-x86-64-msvc-debug-test",
       "inherits": "test-base",
-      "configurePreset": "windows-msvc-debug"
+      "configurePreset": "windows-x86-64-msvc-debug"
     },
     {
-      "name": "windows-clangcl-debug-test",
+      "name": "windows-x86-64-clangcl-debug-test",
       "inherits": "test-base",
-      "configurePreset": "windows-clangcl-debug"
+      "configurePreset": "windows-x86-64-clangcl-debug"
     },
     {
-      "name": "windows-msvc-release-test",
+      "name": "windows-x86-64-msvc-release-test",
       "inherits": "test-base",
-      "configurePreset": "windows-msvc-release"
+      "configurePreset": "windows-x86-64-msvc-release"
     },
     {
-      "name": "windows-clangcl-release-test",
+      "name": "windows-x86-64-clangcl-release-test",
       "inherits": "test-base",
-      "configurePreset": "windows-clangcl-release"
+      "configurePreset": "windows-x86-64-clangcl-release"
     },
     {
-      "name": "windows-msvc-sanitized-test",
+      "name": "windows-x86-64-msvc-sanitized-test",
       "inherits": "windows-sanitized-test-base",
-      "configurePreset": "windows-msvc-sanitized"
+      "configurePreset": "windows-x86-64-msvc-sanitized"
     }
   ]
 }

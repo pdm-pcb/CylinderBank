@@ -15,7 +15,15 @@
       }
     },
     {
-      "name": "x86-64-v3",
+      "name": "isa-generic",
+      "hidden": true,
+      "cacheVariables": {
+        "CB_CPU_TARGET": "generic",
+        "CB_CPU_TUNE": "generic"
+      }
+    },
+    {
+      "name": "isa-x86-64-v3",
       "hidden": true,
       "cacheVariables": {
         "CB_CPU_TARGET": "x86-64-v3",
@@ -23,17 +31,24 @@
       }
     },
     {
-      "name": "arm64",
+      "name": "isa-x86-64-avx2",
       "hidden": true,
       "cacheVariables": {
-        "CB_CPU_TARGET": "arm64",
+        "CB_CPU_TARGET": "x86-64-avx2",
         "CB_CPU_TUNE": "generic"
       }
     },
     {
-      "name": "arm64-cortex-a72",
+      "name": "isa-armv8-a",
       "hidden": true,
-      "inherits": "arm64",
+      "cacheVariables": {
+        "CB_CPU_TARGET": "armv8-a",
+        "CB_CPU_TUNE": "generic"
+      }
+    },
+    {
+      "name": "tune-cortex-a72",
+      "hidden": true,
       "cacheVariables": {
         "CB_CPU_TUNE": "cortex-a72"
       }

@@ -21,8 +21,6 @@ configure_file(
     @ONLY
 )
 
-find_package(Threads REQUIRED)
-
 set(CB_CXX_STANDARD 23 CACHE STRING "C++ standard")
 set_property(
     CACHE CB_CXX_STANDARD
@@ -32,7 +30,7 @@ set_property(
 set(CB_CPU_TARGET "generic" CACHE STRING "CPU instruction set target")
 set_property(
     CACHE CB_CPU_TARGET
-    PROPERTY STRINGS generic x86-64-v3 arm64
+    PROPERTY STRINGS generic x86-64-v3 x86-64-avx2 armv8-a
 )
 
 set(CB_CPU_TUNE "generic" CACHE STRING "CPU microarchitecture tuning")
@@ -45,11 +43,14 @@ set_property(
 list(APPEND CMAKE_MODULE_PATH "${PROJECT_SOURCE_DIR}/cmake/")
 
 include(cb_check_requirements)
-cb_check_cpu_target()
-cb_check_cpu_tune()
 cb_check_target_width()
 cb_check_cxx_standard()
 cb_check_compiler_version()
+
+include(cb_configure_target)
+cb_resolve_cpu_compile_options(CB_CPU_COMPILE_OPTIONS)
+
+find_package(Threads REQUIRED)
 
 # We don't currently use modules, and LLVM and MSVC seem to want to fight over them, so.
 set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
@@ -63,7 +64,6 @@ option(CB_ENABLE_VULKAN_WSI_TESTS "Enable Vulkan window system integration tests
 
 include(CTest)
 
-include(cb_configure_target)
 cb_initialize_sanitizers()
 
 if(CB_ENABLE_VULKAN AND

@@ -1,67 +1,101 @@
-function(cb_configure_target_arch target)
-    if(CB_CPU_TARGET STREQUAL "generic")
-        return()
-    endif()
+include(cb_normalize_architecture)
 
-    if(CB_CPU_TARGET STREQUAL "arm64")
-        if(NOT CMAKE_SYSTEM_NAME STREQUAL "Linux"
-           OR NOT CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "GNU"
-           OR NOT CMAKE_CXX_COMPILER_ID MATCHES "^(GNU|Clang)$")
+# Resolve the instruction-set and tuning policy once, after toolchain detection.
+function(cb_resolve_cpu_compile_options output)
+    set(cpu_flags "")
+
+    if(CB_CPU_TARGET STREQUAL "generic")
+        if(NOT CB_CPU_TUNE STREQUAL "generic")
             message(FATAL_ERROR
-                "Explicit ARM64 targeting is not implemented for this platform and compiler."
+                "CylinderBank: CPU tuning '${CB_CPU_TUNE}' requires an explicit ISA target."
             )
         endif()
 
-        set(cpu_flags "-march=armv8-a")
-
-        if(NOT CB_CPU_TUNE STREQUAL "generic")
-            list(APPEND cpu_flags "-mtune=${CB_CPU_TUNE}")
-        endif()
-
-        target_compile_options(
-            ${target}
-            PRIVATE
-                ${cpu_flags}
-        )
-
-        message(STATUS "CylinderBank: ${target}: Targeting ARM64 with ${cpu_flags}")
-
+        set(${output} "" PARENT_SCOPE)
+        message(STATUS "CylinderBank: Using toolchain-default CPU instruction set and tuning.")
         return()
     endif()
 
-    set(cpu_arch_flag "")
-
     if(CMAKE_CXX_COMPILER_ARCHITECTURE_ID AND WIN32)
-        string(TOLOWER "${CMAKE_CXX_COMPILER_ARCHITECTURE_ID}" cpu_target)
+        set(raw_target_arch "${CMAKE_CXX_COMPILER_ARCHITECTURE_ID}")
     else()
-        string(TOLOWER "${CMAKE_SYSTEM_PROCESSOR}" cpu_target)
+        set(raw_target_arch "${CMAKE_SYSTEM_PROCESSOR}")
     endif()
 
-    if(NOT cpu_target MATCHES "^(x86_64|amd64|x64)$")
+    cb_normalize_architecture("${raw_target_arch}" target_arch)
+
+    if(CB_CPU_TARGET MATCHES "^(x86-64-v3|x86-64-avx2)$")
+        set(required_arch "x86-64")
+    elseif(CB_CPU_TARGET STREQUAL "armv8-a")
+        set(required_arch "arm64")
+    else()
         message(FATAL_ERROR
-            "CylinderBank: CPU target ${CB_CPU_TARGET}  is incompatible with ${cpu_target}."
+            "CylinderBank: Unsupported CPU instruction set target '${CB_CPU_TARGET}'."
         )
     endif()
 
-    if(CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "GNU")
-        if(CMAKE_CXX_COMPILER_ID MATCHES "^(GNU|Clang|AppleClang)$")
-            set(cpu_arch_flag "-march=x86-64-v3")
-        endif()
+    if(NOT target_arch STREQUAL required_arch)
+        message(FATAL_ERROR
+            "CylinderBank: CPU target '${CB_CPU_TARGET}' requires '${required_arch}', "
+            "but the toolchain targets '${raw_target_arch}'."
+        )
+    endif()
 
-    elseif(CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC")
-        if(CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
-            set(cpu_arch_flag "/clang:-march=x86-64-v3")
-        elseif(CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
-            set(cpu_arch_flag "/arch:AVX2")
+    if(NOT CB_CPU_TUNE STREQUAL "generic")
+        if(NOT (CB_CPU_TARGET STREQUAL "armv8-a" AND CB_CPU_TUNE STREQUAL "cortex-a72"))
+            message(FATAL_ERROR
+                "CylinderBank: CPU tuning '${CB_CPU_TUNE}' is incompatible with target '${CB_CPU_TARGET}'."
+            )
         endif()
     endif()
 
-    if(cpu_arch_flag)
-        message(STATUS "CylinderBank: ${target}: " "Targeting ${CB_CPU_TARGET} with ${cpu_arch_flag}")
-        target_compile_options(${target} PRIVATE "${cpu_arch_flag}")
-    else()
+    if(CB_CPU_TARGET STREQUAL "armv8-a")
+        if(CMAKE_SYSTEM_NAME STREQUAL "Linux"
+           AND CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "GNU"
+           AND CMAKE_CXX_COMPILER_ID MATCHES "^(GNU|Clang)$")
+            list(APPEND cpu_flags "-march=armv8-a")
+
+            if(NOT CB_CPU_TUNE STREQUAL "generic")
+                list(APPEND cpu_flags "-mtune=${CB_CPU_TUNE}")
+            endif()
+        endif()
+
+    elseif(CB_CPU_TARGET STREQUAL "x86-64-v3")
+        if(CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "GNU"
+           AND CMAKE_CXX_COMPILER_ID MATCHES "^(GNU|Clang|AppleClang)$")
+            list(APPEND cpu_flags "-march=x86-64-v3")
+        elseif(CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC"
+               AND CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
+            list(APPEND cpu_flags "/clang:-march=x86-64-v3")
+        endif()
+
+    elseif(CB_CPU_TARGET STREQUAL "x86-64-avx2")
+        # MSVC's AVX2 policy is not an exact x86-64-v3 ISA contract.
+        if(CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC"
+           AND CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
+            list(APPEND cpu_flags "/arch:AVX2")
+        endif()
+    endif()
+
+    if(NOT cpu_flags)
         message(FATAL_ERROR
-            "CylinderBank: CPU targeting is not implemented for ${CMAKE_CXX_COMPILER_ID}."
+            "CylinderBank: CPU target '${CB_CPU_TARGET}' is not supported for "
+            "${CMAKE_SYSTEM_NAME} / ${CMAKE_CXX_COMPILER_ID} / "
+            "${CMAKE_CXX_COMPILER_FRONTEND_VARIANT}."
         )
+    endif()
+
+    list(JOIN cpu_flags " " cpu_flags_description)
+    message(STATUS
+        "CylinderBank: ${target_arch}, ISA=${CB_CPU_TARGET}, tune=${CB_CPU_TUNE}: "
+        "${cpu_flags_description}"
+    )
+
+    set(${output} "${cpu_flags}" PARENT_SCOPE)
+endfunction()
+
+function(cb_configure_target_arch target)
+    if(CB_CPU_COMPILE_OPTIONS)
+        target_compile_options(${target} PRIVATE ${CB_CPU_COMPILE_OPTIONS})
     endif()
 endfunction()

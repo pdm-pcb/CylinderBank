@@ -17,7 +17,7 @@ jobs:
         include:
           - name: Linux GCC 14.2
             runner: ubuntu-24.04
-            preset: ci-linux-gcc14
+            preset: ci-linux-x86-64-gcc14
             toolchain: gcc
             profile: minimum
             sanitized: false
@@ -26,7 +26,7 @@ jobs:
 
           - name: Linux GCC 14.2 Sanitized
             runner: ubuntu-24.04
-            preset: ci-linux-gcc14-sanitized
+            preset: ci-linux-x86-64-gcc14-sanitized
             toolchain: gcc
             profile: minimum
             sanitized: true
@@ -35,7 +35,7 @@ jobs:
 
           - name: Linux Clang 22 Sanitized
             runner: ubuntu-26.04
-            preset: ci-linux-clang-sanitized
+            preset: ci-linux-x86-64-clang-sanitized
             toolchain: clang
             profile: ''
             sanitized: true
@@ -77,7 +77,7 @@ jobs:
       - name: Validate
         uses: ./.github/actions/validate-linux
         with:
-          preset: ci-linux-gcc-modern
+          preset: ci-linux-x86-64-gcc-modern
           toolchain: gcc
           profile: modern
 
@@ -92,19 +92,19 @@ jobs:
           - name: '19.44'
             runner: windows-2022
             profile: minimum
-            preset: ci-windows-msvc-1944
+            preset: ci-windows-x86-64-msvc-1944
             sanitized: false
 
           - name: Modern
             runner: windows-2025
             profile: modern
-            preset: ci-windows-msvc-modern
+            preset: ci-windows-x86-64-msvc-modern
             sanitized: false
 
           - name: Sanitized
             runner: windows-2025
             profile: modern
-            preset: ci-windows-msvc-sanitized
+            preset: ci-windows-x86-64-msvc-sanitized
             sanitized: true
 
     steps:

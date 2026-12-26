@@ -16,9 +16,9 @@ Milestones are roughly ordered by dependency, and everything is aspirational.
 
 | Tier | Platforms | Architecture |
 | --- | --- | --- |
-| Primary | Windows, Linux | x86_64 |
+| Primary | Windows, Linux | x86-64 |
 | Secondary | Raspbian (Pi 4/5) | ARM64 |
-| Secondary | Steam Deck | x86_64 |
+| Secondary | Steam Deck | x86-64 |
 | Secondary| Android (tablet/phone) | ARM64 |
 | Future | MacOS | Apple M-series |
 | Future| Steam Frame | ARM64 |

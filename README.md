@@ -17,7 +17,7 @@ CylinderBank is for learning, but I also want to be able to share it. From that,
 | Vulkan SDK (for building) | 1.4 |
 | Vulkan runtime | 1.3 |
 | Target register / pointer size | 64 bits  |
-| CPU architecture | x86-64 (development presets target x86-64-v3) |
+| CPU architecture | x86-64 (x86-64-v3 and up) |
 | OS | Linux or Windows | 
 
 ### Experimental / Planned Development
@@ -32,7 +32,7 @@ CylinderBank is for learning, but I also want to be able to share it. From that,
 I'm aiming for self-contained CMake for ease of building. `CMakePresets.json` contains the presets I use during development. If you've got RTSS/Afterburner running, there's a good chance you'll get validation warnings messages.
 
 ## Automated testing
-Run `cmake -P scripts/test_all.cmake` from the repository root for local validation of all supported development presets. Individual configurations can also be run with CMake workflow presets. This assumes you've got Ninja for builds, GCC and LLVM on Linux, and MSVC and Clang-CL on Windows. If you are on Windows, `test_all.cmake` will bootstrap a developer terminal's environment for you.
+Run `cmake -P scripts/test_all.cmake` from the repository root for local validation of all supported development presets. Individual configurations can also be run with CMake workflow presets. This assumes you've got Ninja for builds, GCC and LLVM on x86-64 Linux, GCC on experimental ARM64 Linux, and MSVC and Clang-CL on x86-64 Windows. If you are on Windows, `test_all.cmake` will bootstrap a developer terminal's environment for you.
 
 ## Docs
 - [Roadmap](docs/ROADMAP.md)
