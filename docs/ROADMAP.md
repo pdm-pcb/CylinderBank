@@ -48,8 +48,8 @@ Milestones are roughly ordered by dependency, and everything is aspirational.
 - [x] Build and run CylinderBank on Raspberry Pi 4
 - [x] Verify offscreen rendering on its hardware Vulkan driver
 - [x] Establish SteamOS devkit client for Steam Deck
-- [ ] Deploy native Linux `Hello, Triangle` to Steam Deck
-- [ ] Deploy Windows `Hello, Triangle` through Proton on Steam Deck
+- [x] Deploy native Linux `Hello, Triangle` to Steam Deck
+- [x] Deploy Windows `Hello, Triangle` through Proton on Steam Deck
 - [ ] Establish an Android NDK/Gradle build
 - [ ] Run `Hello, Triangle` on Android 17 tablet
 - [ ] Run `Hello, Triangle` on Android 17 phone
