@@ -2,6 +2,7 @@
 #define CYLINDERBANK_VULKAN_PRESENTATION_PRESENTATION_FRAME_HPP
 
 #include "CylinderBank/vulkan/commands/CommandPool.hpp"
+#include "CylinderBank/vulkan/commands/DeferredResources.hpp"
 #include "vulkan/vulkan_raii.hpp"
 
 namespace cb::vulkan
@@ -25,10 +26,14 @@ struct PresentationFrame final
     vk::raii::CommandBuffers buffers;
     vk::raii::Semaphore image_available;
     vk::raii::Fence submission_complete;
+
+    DeferredResources retired_resources;
 };
 
 void begin_recording_presentable_image(vk::CommandBuffer cmd, vk::Image image);
 void end_recording_presentable_image(vk::CommandBuffer cmd, vk::Image image);
+
+void recycle_frame(LogicalDevice const &logical_device, PresentationFrame &frame);
 
 } // namespace cb::vulkan
 

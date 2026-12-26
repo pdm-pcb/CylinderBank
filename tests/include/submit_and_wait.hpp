@@ -30,19 +30,17 @@ vk::Result submit_and_wait(LogicalDevice const &logical_device,
 
     vk::raii::Fence const fence {
         device,
-        vk::FenceCreateInfo { }
+        vk::FenceCreateInfo { },
     };
 
     queue.submit2(submit_info, *fence);
 
     using namespace std::chrono_literals;
-    auto constexpr timeout = std::chrono::nanoseconds(5s);
+    auto constexpr timeout = static_cast<uint64_t>(std::chrono::nanoseconds{ 5s }.count());
 
-    auto const result = device.waitForFences(
-        *fence,
-        vk::True,
-        timeout.count()
-    );
+    auto const result = device.waitForFences(*fence,
+                                             vk::True,
+                                             timeout);
 
     if (result == vk::Result::eTimeout)
     {
@@ -88,13 +86,11 @@ vk::Result one_time_submit_and_wait(LogicalDevice const &logical_device,
     queue.submit2(submit_info, *fence);
 
     using namespace std::chrono_literals;
-    auto constexpr timeout = std::chrono::nanoseconds(5s);
+    auto constexpr timeout = static_cast<uint64_t>(std::chrono::nanoseconds{ 5s }.count());
 
-    auto const result = device.waitForFences(
-        *fence,
-        vk::True,
-        timeout.count()
-    );
+    auto const result = device.waitForFences(*fence,
+                                             vk::True,
+                                             timeout);
 
     if (result == vk::Result::eTimeout)
     {

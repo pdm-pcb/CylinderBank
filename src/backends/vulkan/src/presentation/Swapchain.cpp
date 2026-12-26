@@ -29,6 +29,11 @@ Swapchain::Swapchain(LogicalDevice const &device,
     auto const config =
         choose_swapchain_config(capabilities, formats, modes, requested_extent);
 
+    if(!config && config.error() == SwapchainRejection::UnavailableExtent)
+    {
+        throw SwapchainExtentUnavailable();
+    }
+
     if(!config)
     {
         throw std::runtime_error { "Could not negotiate a swapchain configuration." };

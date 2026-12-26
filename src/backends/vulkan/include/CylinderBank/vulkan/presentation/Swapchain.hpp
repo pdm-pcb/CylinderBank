@@ -68,6 +68,13 @@ class Swapchain final
     std::vector<SwapchainImage> _images;
 };
 
+class SwapchainExtentUnavailable final : public std::runtime_error
+{
+public:
+    SwapchainExtentUnavailable() : std::runtime_error("Swapchain extent unavailable.")
+    { }
+};
+
 } // namespace cb::vulkan
 
 #endif // CYLINDERBANK_VULKAN_PRESENTATION_SWAPCHAIN_HPP

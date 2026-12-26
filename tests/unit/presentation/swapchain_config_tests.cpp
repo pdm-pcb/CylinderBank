@@ -288,7 +288,8 @@ TEST(SwapchainConfigTests, RejectsZeroRequestedExtent)
                                  << extent.width << " x " << extent.height
         );
 
-        auto const config = choose_swapchain_config(capabilities, formats, modes, extent);
+        auto const config =
+            choose_swapchain_config(capabilities, formats, modes, extent);
 
         ASSERT_FALSE(config.has_value());
         EXPECT_EQ(config.error(), SwapchainRejection::UnavailableExtent);

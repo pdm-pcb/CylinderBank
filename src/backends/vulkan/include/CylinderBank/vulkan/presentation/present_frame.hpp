@@ -35,32 +35,21 @@ concept FrameRecorder = requires(Recorder &&recorder_fn,
 };
 
 template <FrameRecorder Recorder>
-[[nodiscard]] FrameResult present_frame(LogicalDevice const &device,
+[[nodiscard]] FrameResult present_frame(LogicalDevice const &logical_device,
                                         Swapchain const &swapchain,
                                         PresentationFrame &frame,
                                         Recorder &&record_fn)
 {
-    using namespace std::chrono_literals;
-    auto constexpr submission_timeout =
-        std::chrono::duration_cast<std::chrono::nanoseconds>(5s);
-
-    auto const wait_result = device.native().waitForFences(*frame.submission_complete,
-                                                           vk::True,
-                                                           submission_timeout.count());
-
-    if(wait_result != vk::Result::eSuccess)
-    {
-        throw std::runtime_error { "Frame submission complete fence wait failed: "
-                                   + vk::to_string(wait_result) };
-    }
+    recycle_frame(logical_device, frame);
 
     try
     {
+        using namespace std::chrono_literals;
         auto constexpr acquire_timeout =
-            std::chrono::duration_cast<std::chrono::nanoseconds>(100ms);
+            static_cast<uint64_t>(std::chrono::nanoseconds{ 100ms }.count());
 
         auto const [acquire_result, image_index] =
-            swapchain.native().acquireNextImage(acquire_timeout.count(),
+            swapchain.native().acquireNextImage(acquire_timeout,
                                                 *frame.image_available,
                                                 vk::Fence { });
 
@@ -70,8 +59,6 @@ template <FrameRecorder Recorder>
         }
 
         // Record commands
-        frame.pool.reset();
-
         auto const &cmd = frame.buffers.front();
         cmd.begin(vk::CommandBufferBeginInfo {
             .flags = vk::CommandBufferUsageFlagBits::eOneTimeSubmit,
@@ -112,9 +99,9 @@ template <FrameRecorder Recorder>
             .pSignalSemaphoreInfos = &render_finished_info,
         };
 
-        device.native().resetFences(*frame.submission_complete);
+        logical_device.native().resetFences(*frame.submission_complete);
 
-        device.graphics_queue().submit2(submit_info, *frame.submission_complete);
+        logical_device.graphics_queue().submit2(submit_info, *frame.submission_complete);
 
         // Present image
         auto const swapchain_handle = *swapchain.native();
@@ -129,7 +116,7 @@ template <FrameRecorder Recorder>
             .pImageIndices = &image_index,
         };
 
-        auto const present_result = device.present_queue()->presentKHR(present_info);
+        auto const present_result = logical_device.present_queue()->presentKHR(present_info);
 
         if(acquire_result == vk::Result::eSuboptimalKHR
            || present_result == vk::Result::eSuboptimalKHR)

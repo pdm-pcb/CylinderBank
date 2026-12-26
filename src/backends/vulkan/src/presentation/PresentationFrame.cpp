@@ -3,6 +3,8 @@
 #include "CylinderBank/vulkan/devices/LogicalDevice.hpp"
 #include "CylinderBank/vulkan/images/image_barriers.hpp"
 
+#include <chrono>
+
 namespace cb::vulkan
 {
 
@@ -72,6 +74,26 @@ void end_recording_presentable_image(vk::CommandBuffer const cmd, vk::Image cons
                            });
 
     record_image_barrier(cmd, barrier);
+}
+
+// ===============================================================================================
+void recycle_frame(LogicalDevice const &logical_device, PresentationFrame &frame)
+{
+    using namespace std::chrono_literals;
+    auto constexpr timeout = static_cast<uint64_t>(std::chrono::nanoseconds{ 5s }.count());
+
+    auto const result = logical_device.native().waitForFences(*frame.submission_complete,
+                                                              vk::True,
+                                                              timeout);
+
+    if(result != vk::Result::eSuccess)
+    {
+        throw std::runtime_error("Frame submission complete fence wait failed: " +
+                                 vk::to_string(result));
+    }
+
+    frame.pool.reset();
+    frame.retired_resources.release_resources();
 }
 
 } // namespace cb::vulkan

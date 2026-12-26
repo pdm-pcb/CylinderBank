@@ -17,12 +17,24 @@
 #include <stdexcept>
 #include <string>
 #include <string_view>
+#include <array>
+#include <optional>
 
 namespace
 {
-
 constexpr std::size_t frames_in_flight = 2U;
 using FrameSlots = std::array<cb::vulkan::PresentationFrame, frames_in_flight>;
+
+// ================================================================================================
+void finish_presentable_generation(cb::vulkan::LogicalDevice const &logical_device,
+                                   FrameSlots &frames)
+{
+    logical_device.native().waitIdle();
+    for(auto &frame : frames)
+    {
+        cb::vulkan::recycle_frame(logical_device, frame);
+    }
+}
 
 // ================================================================================================
 [[maybe_unused]]
@@ -111,6 +123,7 @@ void run_smoke_test(::SDL_Window *window,
                     cb::vulkan::PhysicalDevice const &physical_device,
                     cb::vulkan::LogicalDevice const &logical_device,
                     cb::vulkan::Swapchain const &swapchain,
+                    FrameSlots &frames,
                     Recorder const &recorder_fn)
 {
     auto const require = [](bool const condition, std::string_view const message)
@@ -219,11 +232,6 @@ void run_smoke_test(::SDL_Window *window,
     require(swapchain.config().surface_format.format != vk::Format::eUndefined,
             "Invalid swapchain format");
 
-    FrameSlots frames {
-        cb::vulkan::PresentationFrame { logical_device },
-        cb::vulkan::PresentationFrame { logical_device },
-    };
-
     std::array<std::size_t, frames_in_flight> presented_per_slot { };
 
     auto constexpr frame_count = 32U;
@@ -267,11 +275,53 @@ void run_smoke_test(::SDL_Window *window,
         throw;
     }
 
-    logical_device.native().waitIdle();
+    ::finish_presentable_generation(logical_device, frames);
 
     require(presented_count == frame_count, "Failed to present all smoke test frames");
     require(presented_per_slot[0] == frame_count/2, "Failed to utilize frame slot zero");
     require(presented_per_slot[1] == frame_count/2, "Failed to utilize frame slot one");
+}
+
+// ================================================================================================
+[[nodiscard]]
+bool poll_quit_requested(::SDL_Window &window)
+{
+    auto const window_id = ::SDL_GetWindowID(&window);
+
+    ::SDL_Event event { };
+
+    while(::SDL_PollEvent(&event))
+    {
+        if(event.type == ::SDL_EVENT_QUIT
+           || (event.type == ::SDL_EVENT_WINDOW_CLOSE_REQUESTED
+               && event.window.windowID == window_id))
+        {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+// ================================================================================================
+[[nodiscard]]
+std::optional<vk::Extent2D> wait_drawable_extent(::SDL_Window &window)
+{
+    while(!poll_quit_requested(window))
+    {
+        auto const extent = cb::sandbox::get_window_pixel_extent(window);
+
+        bool const minimized = (::SDL_GetWindowFlags(&window) & SDL_WINDOW_MINIMIZED) != 0U;
+
+        if(!minimized && extent.width > 0U && extent.height > 0U)
+        {
+            return extent;
+        }
+
+        ::SDL_WaitEventTimeout(nullptr, 50);
+    }
+
+    return std::nullopt;
 }
 
 // ================================================================================================
@@ -287,14 +337,10 @@ EventLoopResult run_event_loop(::SDL_Window &window,
                                cb::vulkan::LogicalDevice const &logical_device,
                                cb::vulkan::Swapchain const &swapchain,
                                vk::Extent2D const &requested_extent,
+                               FrameSlots &frames,
                                Recorder const &recorder_fn)
 {
     auto loop_result = EventLoopResult::Quit;
-
-    FrameSlots frames {
-        cb::vulkan::PresentationFrame { logical_device },
-        cb::vulkan::PresentationFrame { logical_device },
-    };
 
     try
     {
@@ -304,21 +350,7 @@ EventLoopResult run_event_loop(::SDL_Window &window,
 
         while(true)
         {
-            ::SDL_Event event { };
-            bool quit_requested = false;
-
-            while(::SDL_PollEvent(&event))
-            {
-                if(event.type == ::SDL_EVENT_QUIT
-                   || (event.type == ::SDL_EVENT_WINDOW_CLOSE_REQUESTED
-                       && event.window.windowID == window_id))
-                {
-                    quit_requested = true;
-                    break;
-                }
-            }
-
-            if(quit_requested)
+            if(::poll_quit_requested(window))
             {
                 break;
             }
@@ -365,7 +397,7 @@ EventLoopResult run_event_loop(::SDL_Window &window,
         throw;
     }
 
-    logical_device.native().waitIdle();
+    ::finish_presentable_generation(logical_device, frames);
 
     return loop_result;
 }
@@ -403,7 +435,7 @@ make_triangle_pipeline(cb::vulkan::LogicalDevice const &logical_device,
 // ================================================================================================
 int main(int argc, char *argv[])
 {
-    bool const smoke_test = argc == 2 && std::string_view { argv[1] } == "--smoke-test";
+    bool const smoke_test = (argc == 2) && (std::string_view { argv[1] } == "--smoke-test");
 
     if(argc > 1 && !smoke_test)
     {
@@ -411,14 +443,14 @@ int main(int argc, char *argv[])
         return EXIT_FAILURE;
     }
 
-    auto const diagnostics = std::make_shared<cb::vulkan::DiagCollector>();
     auto exit_code = EXIT_SUCCESS;
+    auto const diagnostics = std::make_shared<cb::vulkan::DiagCollector>();
 
     try
     {
         cb::sandbox::SDLVideo const video;
-        auto const window = cb::sandbox::create_window();
 
+        auto const window  = cb::sandbox::create_window();
         auto const required_extensions = cb::sandbox::get_window_instance_extensions();
 
         cb::vulkan::Instance const instance {
@@ -429,49 +461,71 @@ int main(int argc, char *argv[])
             },
         };
 
-        auto const requested_extent = cb::sandbox::get_window_pixel_extent(*window);
         auto const surface = cb::sandbox::create_surface(instance, *window);
 
         cb::vulkan::PhysicalDevice const physical_device { instance, { }, &surface };
-        cb::vulkan::LogicalDevice const logical_device { physical_device };
-
-        cb::vulkan::Swapchain const swapchain {
-            logical_device,
-            surface,
-            requested_extent,
-        };
-
+        cb::vulkan::LogicalDevice  const logical_device  { physical_device };
         cb::vulkan::PipelineLayout const pipeline_layout { logical_device };
-        auto const pipeline = make_triangle_pipeline(logical_device,
-                                                     pipeline_layout,
-                                                     swapchain.config().surface_format.format);
 
-        auto const recorder_fn = [&pipeline](vk::CommandBuffer const cmd,
-                                             vk::ImageView const view,
-                                             vk::Extent2D const extent)
-        {
-            record_triangle(cmd, view, extent, pipeline.handle());
+        FrameSlots frames {
+            cb::vulkan::PresentationFrame { logical_device },
+            cb::vulkan::PresentationFrame { logical_device },
         };
 
-        if(smoke_test)
+        while(auto const requested_extent = ::wait_drawable_extent(*window))
         {
-            ::run_smoke_test(window.get(),
-                             required_extensions,
-                             instance,
-                             surface,
-                             physical_device,
-                             logical_device,
-                             swapchain,
-                             recorder_fn);
-        }
-        else
-        {
-            auto const loop_result =
-                ::run_event_loop(*window, logical_device, swapchain, requested_extent, recorder_fn);
-
-            if(loop_result == ::EventLoopResult::RecreateSwapchain)
+            std::optional<cb::vulkan::Swapchain> swapchain;
+            try
             {
-                std::cout << "Swapchain recreation required.\n";
+                swapchain.emplace(logical_device,
+                                  surface,
+                                  *requested_extent);
+            }
+            catch(cb::vulkan::SwapchainExtentUnavailable const &)
+            {
+                ::SDL_WaitEventTimeout(nullptr, 50);
+                continue;
+            }
+
+            auto const pipeline =
+                ::make_triangle_pipeline(logical_device,
+                                         pipeline_layout,
+                                         swapchain->config().surface_format.format);
+
+            auto const recorder_fn = [&pipeline](vk::CommandBuffer const cmd,
+                                                 vk::ImageView const view,
+                                                 vk::Extent2D const extent)
+            {
+                ::record_triangle(cmd, view, extent, pipeline.handle());
+            };
+
+            if(smoke_test)
+            {
+                ::run_smoke_test(window.get(),
+                                 required_extensions,
+                                 instance,
+                                 surface,
+                                 physical_device,
+                                 logical_device,
+                                 *swapchain,
+                                 frames,
+                                 recorder_fn);
+                break;
+            }
+            else
+            {
+                auto const loop_result =
+                    ::run_event_loop(*window,
+                                     logical_device,
+                                     *swapchain,
+                                     *requested_extent,
+                                     frames,
+                                     recorder_fn);
+
+                if(loop_result == ::EventLoopResult::Quit)
+                {
+                    break;
+                }
             }
         }
     }

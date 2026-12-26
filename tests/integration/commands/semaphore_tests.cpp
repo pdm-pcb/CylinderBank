@@ -42,14 +42,12 @@ TEST_F(ValidatedVulkanDevice, SynchronizesSubmissionsWithBinarySemaphore)
     queue.submit2(consumer, *fence);
 
     using namespace std::chrono_literals;
-
-    auto const timeout =
-        std::chrono::duration_cast<std::chrono::nanoseconds>(5s);
+    auto constexpr timeout = static_cast<uint64_t>(std::chrono::nanoseconds{ 5s }.count());
 
     auto const result = device.waitForFences(
         *fence,
         vk::True,
-        timeout.count()
+        timeout
     );
 
     if(result == vk::Result::eTimeout)
@@ -96,15 +94,11 @@ TEST_F(ValidatedVulkanDevice, ReusesBinarySemaphoreAfterWait)
     queue.submit2(consumer, *fence);
 
     using namespace std::chrono_literals;
+    auto constexpr timeout = static_cast<uint64_t>(std::chrono::nanoseconds{ 5s }.count());
 
-    auto const timeout =
-        std::chrono::duration_cast<std::chrono::nanoseconds>(5s);
-
-    auto result = device.waitForFences(
-        *fence,
-        vk::True,
-        timeout.count()
-    );
+    auto result = device.waitForFences(*fence,
+                                       vk::True,
+                                       timeout);
 
     if(result == vk::Result::eTimeout)
     {
@@ -113,11 +107,9 @@ TEST_F(ValidatedVulkanDevice, ReusesBinarySemaphoreAfterWait)
 
     EXPECT_EQ(result, vk::Result::eSuccess);
 
-    result = device.waitForFences(
-        *fence,
-        vk::True,
-        timeout.count()
-    );
+    result = device.waitForFences(*fence,
+                                  vk::True,
+                                  timeout);
 
     if(result == vk::Result::eTimeout)
     {

@@ -87,13 +87,11 @@ TEST_F(ValidatedVulkanDevice, SubmitsEmptyBatch)
     queue.submit2(submit_info, *fence);
 
     using namespace std::chrono_literals;
-    auto constexpr timeout = std::chrono::nanoseconds(5s);
+    auto constexpr timeout = static_cast<uint64_t>(std::chrono::nanoseconds{ 5s }.count());
 
-    result = device.waitForFences(
-        *fence,
-        vk::True,
-        timeout.count()
-        );
+    result = device.waitForFences(*fence,
+                                  vk::True,
+                                   timeout);
 
     if (result == vk::Result::eTimeout)
     {
