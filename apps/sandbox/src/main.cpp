@@ -370,14 +370,14 @@ EventLoopResult run_event_loop(::SDL_Window &window,
                                                       frames[frame_index],
                                                       recorder_fn);
 
-            if(present_result == cb::vulkan::FrameResult::PresentedSuboptimal
-               || present_result == cb::vulkan::FrameResult::OutOfDate)
+            if(present_result == cb::vulkan::FrameResult::OutOfDate)
             {
                 loop_result = EventLoopResult::RecreateSwapchain;
                 break;
             }
 
-            if(present_result == cb::vulkan::FrameResult::Presented)
+            if(present_result == cb::vulkan::FrameResult::Presented
+               || present_result == cb::vulkan::FrameResult::PresentedSuboptimal)
             {
                 frame_index = (frame_index + 1U) % frames.size();
             }
@@ -456,10 +456,16 @@ int main(int argc, char *argv[])
         cb::vulkan::Instance const instance {
             {
                 .extensions = required_extensions,
-                .validation = cb::vulkan::ValidationMode::Required,
+                .validation = smoke_test ? cb::vulkan::ValidationMode::Required
+                                         : cb::vulkan::ValidationMode::Preferred,
                 .diagnostics = diagnostics,
             },
         };
+
+        if(!instance.validation_enabled())
+        {
+            std::cout << "Vulkan validation is unavailable; continuing without it.\n";
+        }
 
         auto const surface = cb::sandbox::create_surface(instance, *window);
 

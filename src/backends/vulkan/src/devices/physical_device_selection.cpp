@@ -29,9 +29,11 @@ constexpr std::uint32_t rank_device_type(vk::PhysicalDeviceType const type) noex
         return 2U;
     case vk::PhysicalDeviceType::eCpu:
         return 1U;
+    case vk::PhysicalDeviceType::eOther:
+        return 0U;
     }
 
-    return 0U;
+    return std::numeric_limits<std::uint32_t>::max();
 }
 
 [[nodiscard]]

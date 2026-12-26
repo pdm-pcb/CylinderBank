@@ -8,8 +8,8 @@
       "cleanFirst": true
     },
     {
-      "name": "linux-x86-64-llvm-debug-validation-build",
-      "inherits": "linux-x86-64-llvm-debug-build",
+      "name": "linux-x86-64-clang-debug-validation-build",
+      "inherits": "linux-x86-64-clang-debug-build",
       "cleanFirst": true
     },
     {
@@ -18,8 +18,8 @@
       "cleanFirst": true
     },
     {
-      "name": "linux-x86-64-llvm-release-validation-build",
-      "inherits": "linux-x86-64-llvm-release-build",
+      "name": "linux-x86-64-clang-release-validation-build",
+      "inherits": "linux-x86-64-clang-release-build",
       "cleanFirst": true
     },
     {
@@ -28,8 +28,8 @@
       "cleanFirst": true
     },
     {
-      "name": "linux-x86-64-llvm-sanitized-validation-build",
-      "inherits": "linux-x86-64-llvm-sanitized-build",
+      "name": "linux-x86-64-clang-sanitized-validation-build",
+      "inherits": "linux-x86-64-clang-sanitized-build",
       "cleanFirst": true
     },
     {
@@ -162,11 +162,11 @@
       ]
     },
     {
-      "name": "linux-x86-64-llvm-debug-workflow",
+      "name": "linux-x86-64-clang-debug-workflow",
       "steps": [
-        {"type": "configure", "name": "linux-x86-64-llvm-debug"},
-        {"type": "build", "name": "linux-x86-64-llvm-debug-validation-build"},
-        {"type": "test", "name": "linux-x86-64-llvm-debug-test"}
+        {"type": "configure", "name": "linux-x86-64-clang-debug"},
+        {"type": "build", "name": "linux-x86-64-clang-debug-validation-build"},
+        {"type": "test", "name": "linux-x86-64-clang-debug-test"}
       ]
     },
     {
@@ -178,11 +178,11 @@
       ]
     },
     {
-      "name": "linux-x86-64-llvm-release-workflow",
+      "name": "linux-x86-64-clang-release-workflow",
       "steps": [
-        {"type": "configure", "name": "linux-x86-64-llvm-release"},
-        {"type": "build", "name": "linux-x86-64-llvm-release-validation-build"},
-        {"type": "test", "name": "linux-x86-64-llvm-release-test"}
+        {"type": "configure", "name": "linux-x86-64-clang-release"},
+        {"type": "build", "name": "linux-x86-64-clang-release-validation-build"},
+        {"type": "test", "name": "linux-x86-64-clang-release-test"}
       ]
     },
     {
@@ -194,11 +194,11 @@
       ]
     },
     {
-      "name": "linux-x86-64-llvm-sanitized-workflow",
+      "name": "linux-x86-64-clang-sanitized-workflow",
       "steps": [
-        {"type": "configure", "name": "linux-x86-64-llvm-sanitized"},
-        {"type": "build", "name": "linux-x86-64-llvm-sanitized-validation-build"},
-        {"type": "test", "name": "linux-x86-64-llvm-sanitized-test"}
+        {"type": "configure", "name": "linux-x86-64-clang-sanitized"},
+        {"type": "build", "name": "linux-x86-64-clang-sanitized-validation-build"},
+        {"type": "test", "name": "linux-x86-64-clang-sanitized-test"}
       ]
     },
     {

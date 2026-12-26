@@ -145,8 +145,11 @@ choose_swapchain_config(vk::SurfaceCapabilitiesKHR const &capabilities,
     config.composite_alpha = *selected_mode;
 
     // --------------------------------------------------------------------------------------------
-    // Preserve whatever transform is going on already
-    config.pre_transform = capabilities.currentTransform;
+    // Ask the compositor to do the rotation if it can
+    config.pre_transform =
+        (capabilities.supportedTransforms & vk::SurfaceTransformFlagBitsKHR::eIdentity)
+            ? vk::SurfaceTransformFlagBitsKHR::eIdentity
+            : capabilities.currentTransform;
 
     // --------------------------------------------------------------------------------------------
     // Gotta be able to write to the swapchain image

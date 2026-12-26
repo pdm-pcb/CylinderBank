@@ -573,7 +573,7 @@ TEST(SwapchainConfigTests, RejectsMissingCompositeAlphaMode)
 // Surface transformation
 // ===============================================================================================
 
-TEST(SwapchainConfigTests, PreservesCurrentTransform)
+TEST(SwapchainConfigTests, PrefersIdentityTransform)
 {
     auto capabilities = mock_surface_capabilities();
     auto const formats = mock_surface_formats();
@@ -581,6 +581,26 @@ TEST(SwapchainConfigTests, PreservesCurrentTransform)
 
     capabilities.supportedTransforms = vk::SurfaceTransformFlagBitsKHR::eIdentity
                                        | vk::SurfaceTransformFlagBitsKHR::eRotate90;
+    capabilities.currentTransform = vk::SurfaceTransformFlagBitsKHR::eRotate90;
+
+    auto const config = choose_swapchain_config(
+        capabilities,
+        formats,
+        modes,
+        { .width = 1280U, .height = 720U }
+    );
+
+    ASSERT_TRUE(config.has_value());
+    EXPECT_EQ(config->pre_transform, vk::SurfaceTransformFlagBitsKHR::eIdentity);
+}
+
+TEST(SwapchainConfigTests, KeepsCurrentTransformWhenIdentityIsUnsupported)
+{
+    auto capabilities = mock_surface_capabilities();
+    auto const formats = mock_surface_formats();
+    auto const modes = mock_present_modes();
+
+    capabilities.supportedTransforms = vk::SurfaceTransformFlagBitsKHR::eRotate90;
     capabilities.currentTransform = vk::SurfaceTransformFlagBitsKHR::eRotate90;
 
     auto const config = choose_swapchain_config(

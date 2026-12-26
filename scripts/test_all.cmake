@@ -87,9 +87,9 @@ if(CMAKE_HOST_SYSTEM_NAME STREQUAL "Linux")
                 linux-x86-64-gcc-debug
                 linux-x86-64-gcc-release
                 linux-x86-64-gcc-sanitized
-                linux-x86-64-llvm-debug
-                linux-x86-64-llvm-release
-                linux-x86-64-llvm-sanitized
+                linux-x86-64-clang-debug
+                linux-x86-64-clang-release
+                linux-x86-64-clang-sanitized
         )
     elseif(host_arch STREQUAL "arm64")
         if(CB_DEVICE_PROFILE STREQUAL "pi4")

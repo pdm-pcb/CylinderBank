@@ -49,7 +49,7 @@
       "displayName": "CI Linux x86-64 Clang 19",
       "inherits": [
         "ci-base",
-        "linux-x86-64-llvm-debug"
+        "linux-x86-64-clang-debug"
       ],
       "cacheVariables": {
         "CMAKE_C_COMPILER": "clang-19",
@@ -82,7 +82,7 @@
       "displayName": "CI Linux x86-64 Clang ASan + UBSan",
       "inherits": [
         "ci-base",
-        "linux-x86-64-llvm-sanitized"
+        "linux-x86-64-clang-sanitized"
       ],
       "cacheVariables": {
         "CMAKE_C_COMPILER": "clang-22",

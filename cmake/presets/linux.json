@@ -21,7 +21,7 @@
       }
     },
     {
-      "name": "linux-llvm",
+      "name": "linux-clang",
       "hidden": true,
       "condition": {
         "type": "equals",
@@ -48,10 +48,10 @@
       ]
     },
     {
-      "name": "linux-x86-64-llvm",
+      "name": "linux-x86-64-clang",
       "hidden": true,
       "inherits": [
-        "linux-llvm",
+        "linux-clang",
         "development",
         "isa-x86-64-v3"
       ]
@@ -65,10 +65,10 @@
       ]
     },
     {
-      "name": "linux-x86-64-llvm-debug",
-      "displayName": "Linux x86-64 LLVM Debug",
+      "name": "linux-x86-64-clang-debug",
+      "displayName": "Linux x86-64 Clang Debug",
       "inherits": [
-        "linux-x86-64-llvm",
+        "linux-x86-64-clang",
         "debug"
       ]
     },
@@ -81,10 +81,10 @@
       ]
     },
     {
-      "name": "linux-x86-64-llvm-release",
-      "displayName": "Linux x86-64 LLVM Release",
+      "name": "linux-x86-64-clang-release",
+      "displayName": "Linux x86-64 Clang Release",
       "inherits": [
-        "linux-x86-64-llvm",
+        "linux-x86-64-clang",
         "release"
       ]
     },
@@ -98,10 +98,10 @@
       ]
     },
     {
-      "name": "linux-x86-64-llvm-sanitized",
-      "displayName": "Linux x86-64 LLVM ASan + UBSan",
+      "name": "linux-x86-64-clang-sanitized",
+      "displayName": "Linux x86-64 Clang ASan + UBSan",
       "inherits": [
-        "linux-x86-64-llvm",
+        "linux-x86-64-clang",
         "relwithdebinfo",
         "asan-ubsan"
       ]
@@ -165,24 +165,24 @@
       "configurePreset": "linux-x86-64-gcc-debug"
     },
     {
-      "name": "linux-x86-64-llvm-debug-build",
-      "configurePreset": "linux-x86-64-llvm-debug"
+      "name": "linux-x86-64-clang-debug-build",
+      "configurePreset": "linux-x86-64-clang-debug"
     },
     {
       "name": "linux-x86-64-gcc-release-build",
       "configurePreset": "linux-x86-64-gcc-release"
     },
     {
-      "name": "linux-x86-64-llvm-release-build",
-      "configurePreset": "linux-x86-64-llvm-release"
+      "name": "linux-x86-64-clang-release-build",
+      "configurePreset": "linux-x86-64-clang-release"
     },
     {
       "name": "linux-x86-64-gcc-sanitized-build",
       "configurePreset": "linux-x86-64-gcc-sanitized"
     },
     {
-      "name": "linux-x86-64-llvm-sanitized-build",
-      "configurePreset": "linux-x86-64-llvm-sanitized"
+      "name": "linux-x86-64-clang-sanitized-build",
+      "configurePreset": "linux-x86-64-clang-sanitized"
     },
     {
       "name": "linux-arm64-gcc-debug-build",
@@ -210,9 +210,9 @@
       "configurePreset": "linux-x86-64-gcc-debug"
     },
     {
-      "name": "linux-x86-64-llvm-debug-test",
+      "name": "linux-x86-64-clang-debug-test",
       "inherits": "test-base",
-      "configurePreset": "linux-x86-64-llvm-debug"
+      "configurePreset": "linux-x86-64-clang-debug"
     },
     {
       "name": "linux-x86-64-gcc-release-test",
@@ -220,9 +220,9 @@
       "configurePreset": "linux-x86-64-gcc-release"
     },
     {
-      "name": "linux-x86-64-llvm-release-test",
+      "name": "linux-x86-64-clang-release-test",
       "inherits": "test-base",
-      "configurePreset": "linux-x86-64-llvm-release"
+      "configurePreset": "linux-x86-64-clang-release"
     },
     {
       "name": "linux-x86-64-gcc-sanitized-test",
@@ -230,9 +230,9 @@
       "configurePreset": "linux-x86-64-gcc-sanitized"
     },
     {
-      "name": "linux-x86-64-llvm-sanitized-test",
+      "name": "linux-x86-64-clang-sanitized-test",
       "inherits": "linux-sanitized-test-base",
-      "configurePreset": "linux-x86-64-llvm-sanitized"
+      "configurePreset": "linux-x86-64-clang-sanitized"
     },
     {
       "name": "linux-arm64-gcc-debug-test",
