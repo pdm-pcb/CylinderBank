@@ -25,6 +25,7 @@ public:
         RequestedExtensions extensions { };
 
         ValidationMode validation { ValidationMode::Disabled };
+        bool synchronization_validation { false };
 
         std::shared_ptr<DiagCollector> diagnostics { nullptr };
     };

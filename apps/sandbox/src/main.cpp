@@ -11,6 +11,7 @@
 #include <SDL3/SDL_main.h>
 #include <SDL3/SDL_events.h>
 #include <SDL3/SDL_filesystem.h>
+#include <SDL3/SDL_log.h>
 
 #include <algorithm>
 #include <filesystem>
@@ -492,18 +493,50 @@ int main(int argc, char *argv[])
         auto const window  = cb::sandbox::create_window();
         auto const required_extensions = cb::sandbox::get_window_instance_extensions();
 
+#if defined(CB_ANDROID_REQUIRE_VALIDATION)
+        constexpr bool require_packaged_validation = true;
+#else
+        constexpr bool require_packaged_validation = false;
+#endif
+
+        auto const require_validation = smoke_test || require_packaged_validation;
+
         cb::vulkan::Instance const instance {
             {
                 .extensions = required_extensions,
-                .validation = smoke_test ? cb::vulkan::ValidationMode::Required
-                                         : cb::vulkan::ValidationMode::Preferred,
+                .validation = require_validation
+                    ? cb::vulkan::ValidationMode::Required
+                    : cb::vulkan::ValidationMode::Preferred,
+                .synchronization_validation = require_packaged_validation,
                 .diagnostics = diagnostics,
             },
         };
 
-        if(!instance.validation_enabled())
+        ::SDL_Log("Vulkan validation: %s",
+                  instance.validation_enabled() ? "enabled" : "disabled");
+
+        for(auto const &message : diagnostics->snapshot())
         {
-            std::cout << "Vulkan validation is unavailable; continuing without it.\n";
+            switch(message.severity)
+            {
+            case vk::DebugUtilsMessageSeverityFlagBitsEXT::eInfo:
+                ::SDL_Log("[Info] %s: %s", message.id.c_str(), message.text.c_str());
+                break;
+            case vk::DebugUtilsMessageSeverityFlagBitsEXT::eWarning:
+                ::SDL_LogWarn(SDL_LOG_CATEGORY_APPLICATION,
+                              "%s: %s",
+                              message.id.c_str(),
+                              message.text.c_str());
+                break;
+            case vk::DebugUtilsMessageSeverityFlagBitsEXT::eError:
+                ::SDL_LogError(SDL_LOG_CATEGORY_APPLICATION,
+                               "%s: %s",
+                               message.id.c_str(),
+                               message.text.c_str());
+                break;
+            default:
+                break;
+            }
         }
 
         auto const surface = cb::sandbox::create_surface(instance, *window);
@@ -614,20 +647,34 @@ int main(int argc, char *argv[])
 
     for(auto const &message : diagnostics->snapshot())
     {
-        if(message.severity == vk::DebugUtilsMessageSeverityFlagBitsEXT::eError)
+        switch(message.severity)
         {
-            std::cerr << "[Error] " << message.id << ": " << message.text << '\n';
-        }
-        else if(message.severity == vk::DebugUtilsMessageSeverityFlagBitsEXT::eWarning)
-        {
-            std::cerr << "[Warning] " << message.id << ": " << message.text << '\n';
+        case vk::DebugUtilsMessageSeverityFlagBitsEXT::eInfo:
+            ::SDL_Log("[Info] %s: %s", message.id.c_str(), message.text.c_str());
+            break;
+        case vk::DebugUtilsMessageSeverityFlagBitsEXT::eWarning:
+            ::SDL_LogWarn(SDL_LOG_CATEGORY_APPLICATION,
+                          "%s: %s",
+                          message.id.c_str(),
+                          message.text.c_str());
+            break;
+        case vk::DebugUtilsMessageSeverityFlagBitsEXT::eError:
+            ::SDL_LogError(SDL_LOG_CATEGORY_APPLICATION,
+                           "%s: %s",
+                           message.id.c_str(),
+                           message.text.c_str());
+            break;
+        default:
+            break;
         }
     }
 
     auto const dropped_count = diagnostics->dropped_messages_count();
     if(dropped_count != 0U)
     {
-        std::cerr << "Diagnostics dropped " << dropped_count << " messages.\n";
+        ::SDL_LogError(SDL_LOG_CATEGORY_APPLICATION,
+                       "Diagnostics dropped %zu messages.",
+                       dropped_count);
     }
 
     if(smoke_test && (diagnostics->has_errors()

@@ -4,7 +4,6 @@ fetch_sdl3()
 set(sandbox_sources "src/main.cpp" "src/SDLVideo.cpp")
 
 if(ANDROID)
-    include(cb_android_apk)
     add_library(cylinderbank_sandbox SHARED ${sandbox_sources})
     set_target_properties(
         cylinderbank_sandbox
@@ -28,7 +27,9 @@ add_dependencies(
     cylinderbank_triangle_shaders
 )
 
-if(NOT ANDROID)
+if(ANDROID)
+    include(cb_android_apk)
+else()
     set(sandbox_shader_dir "$<TARGET_FILE_DIR:cylinderbank_sandbox>/shaders/triangle")
 
     add_custom_target(

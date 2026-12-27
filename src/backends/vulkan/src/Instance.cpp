@@ -103,6 +103,16 @@ Instance::Instance(Config const &config) :
         requirements.required.emplace_back(VK_EXT_DEBUG_UTILS_EXTENSION_NAME);
     }
 
+    if(config.synchronization_validation)
+    {
+        if(!_validation_enabled)
+        {
+            throw std::runtime_error("Sync validation requires base validation.");
+        }
+
+        requirements.required.emplace_back(VK_EXT_LAYER_SETTINGS_EXTENSION_NAME);
+    }
+
     auto const extensions = negotiate_extensions(
         instance_extensions,
         requirements
@@ -141,8 +151,35 @@ Instance::Instance(Config const &config) :
 
     auto const messenger_info = make_debug_messenger_info(*_diagnostics);
 
+    vk::Bool32 const enable_sync_layer = vk::True;
+
+    vk::LayerSettingEXT const sync_layer_settings
+    {
+        .pLayerName = "VK_LAYER_KHRONOS_validation",
+        .pSettingName = "validate_sync",
+        .type = vk::LayerSettingTypeEXT::eBool32,
+        .valueCount = 1U,
+        .pValues = &enable_sync_layer,
+    };
+
+    vk::LayerSettingsCreateInfoEXT const sync_layer_create_info
+    {
+        .pNext = &messenger_info,
+        .settingCount = 1U,
+        .pSettings = &sync_layer_settings
+    };
+
+    void const *instance_pnext = _validation_enabled
+        ? &messenger_info
+        : nullptr;
+
+    if(config.synchronization_validation)
+    {
+        instance_pnext = &sync_layer_create_info;
+    }
+
     vk::InstanceCreateInfo const instance_create_info {
-        .pNext = _validation_enabled ? &messenger_info : nullptr,
+        .pNext = instance_pnext,
         .pApplicationInfo = &app_info,
         .enabledLayerCount = static_cast<uint32_t>(layer_names.size()),
         .ppEnabledLayerNames = layer_names.data(),

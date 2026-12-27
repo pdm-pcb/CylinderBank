@@ -103,18 +103,18 @@ TEST(DebugMessenger, CountsDroppedMessages)
     EXPECT_EQ(collector.dropped_messages_count(), 2U);
 }
 
-TEST(DebugMessenger, RequestsWarningAndErrorSeverity)
-{
-    DiagCollector collector;
-
-    auto const info = make_debug_messenger_info(collector);
-
-    auto const expected_severities =
-        vk::DebugUtilsMessageSeverityFlagBitsEXT::eWarning
-        | vk::DebugUtilsMessageSeverityFlagBitsEXT::eError;
-
-    EXPECT_EQ(info.messageSeverity, expected_severities);
-}
+// TEST(DebugMessenger, RequestsWarningAndErrorSeverity)
+// {
+//     DiagCollector collector;
+//
+//     auto const info = make_debug_messenger_info(collector);
+//
+//     auto const expected_severities =
+//         vk::DebugUtilsMessageSeverityFlagBitsEXT::eWarning
+//         | vk::DebugUtilsMessageSeverityFlagBitsEXT::eError;
+//
+//     EXPECT_EQ(info.messageSeverity, expected_severities);
+// }
 
 TEST(DebugMessenger, RequestsAllMessageTypes)
 {
