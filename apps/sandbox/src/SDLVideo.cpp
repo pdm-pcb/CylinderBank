@@ -33,14 +33,17 @@ SDLVideo::~SDLVideo() noexcept
 [[nodiscard]]
 SDLWindowPtr create_window()
 {
+    SDL_WindowFlags flags =
+        SDL_WINDOW_VULKAN | SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY;
+#if !defined(__ANDROID__)
+    flags |= SDL_WINDOW_HIDDEN;
+#endif
+
     SDLWindowPtr window {
         ::SDL_CreateWindow("CylinderBank Sandbox",
                            1024,
                            768,
-                           SDL_WINDOW_VULKAN
-                           | SDL_WINDOW_RESIZABLE
-                           | SDL_WINDOW_HIGH_PIXEL_DENSITY
-                           | SDL_WINDOW_HIDDEN),
+                           flags),
         &::SDL_DestroyWindow,
     };
 
@@ -112,9 +115,16 @@ vk::Extent2D get_window_pixel_extent(SDL_Window &window)
         };
     }
 
+    // SDL reports signed dimensions; an unavailable extent must not wrap
+    // to a large unsigned value.
+    if(width <= 0 || height <= 0)
+    {
+        return { };
+    }
+
     return {
-        .width = static_cast<uint32_t>(width),
-        .height = static_cast<uint32_t>(height),
+        .width = static_cast<std::uint32_t>(width),
+        .height = static_cast<std::uint32_t>(height),
     };
 }
 

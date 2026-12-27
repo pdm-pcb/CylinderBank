@@ -28,6 +28,7 @@ if(CB_ENABLE_VULKAN)
             "unit/presentation/swapchain_config_tests.cpp"
             "unit/presentation/swapchain_ownership_tests.cpp"
             "unit/commands/deferred_resources_tests.cpp"
+            "unit/platform/surface_gate_tests.cpp"
     )
 
     set(spirv_fixture_dir "${CMAKE_CURRENT_BINARY_DIR}/spirv-fixtures")
@@ -54,6 +55,7 @@ if(CB_ENABLE_VULKAN)
         cylinderbank_unit_tests
         PRIVATE
             "${CMAKE_CURRENT_SOURCE_DIR}/include"
+            "${PROJECT_SOURCE_DIR}/apps/sandbox/src"
     )
 
     target_precompile_headers(

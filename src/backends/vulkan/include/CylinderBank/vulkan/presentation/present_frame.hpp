@@ -23,6 +23,7 @@ enum class FrameResult : std::uint8_t
     Presented,
     PresentedSuboptimal,
     OutOfDate,
+    SurfaceLost,
     TryAgain,
 };
 
@@ -130,6 +131,10 @@ template <FrameRecorder Recorder>
     catch(vk::OutOfDateKHRError const &)
     {
         return FrameResult::OutOfDate;
+    }
+    catch(vk::SurfaceLostKHRError const &)
+    {
+        return FrameResult::SurfaceLost;
     }
 }
 

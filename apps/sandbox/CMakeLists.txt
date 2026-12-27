@@ -4,7 +4,13 @@ fetch_sdl3()
 set(sandbox_sources "src/main.cpp" "src/SDLVideo.cpp")
 
 if(ANDROID)
-    add_library(cylinderbank_sandbox SHARED ${sandbox_sources})
+    add_library(
+        cylinderbank_sandbox
+        SHARED
+            ${sandbox_sources}
+            src/AndroidSurface.cpp
+    )
+
     set_target_properties(
         cylinderbank_sandbox
         PROPERTIES OUTPUT_NAME main
