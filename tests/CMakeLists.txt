@@ -29,6 +29,7 @@ if(CB_ENABLE_VULKAN)
             "unit/presentation/swapchain_ownership_tests.cpp"
             "unit/commands/deferred_resources_tests.cpp"
             "unit/platform/surface_gate_tests.cpp"
+            "unit/platform/activity_state_tests.cpp"
     )
 
     set(spirv_fixture_dir "${CMAKE_CURRENT_BINARY_DIR}/spirv-fixtures")
