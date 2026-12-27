@@ -2,8 +2,7 @@
 #define CYLINDERBANK_VULKAN_COMMANDS_DEFERREDRESOURCES_HPP
 
 #include <cstddef>
-#include <functional>
-#include <optional>
+#include <memory>
 #include <type_traits>
 #include <utility>
 #include <vector>
@@ -13,7 +12,7 @@ namespace cb::vulkan
 
 class DeferredResources final
 {
-  public:
+public:
     DeferredResources() = default;
     ~DeferredResources() noexcept = default;
 
@@ -24,37 +23,51 @@ class DeferredResources final
     DeferredResources &operator=(DeferredResources &&) = delete;
 
     // Ownership must be retained before submitting GPU work that references
-    // the resource, as retention may allocate and throw
+    // the resource, as retention may allocate and throw.
     template <typename Resource>
         requires std::is_nothrow_move_constructible_v<Resource>
               && std::is_nothrow_destructible_v<Resource>
     void retain(Resource resource)
     {
-        _release_fns.emplace_back([owner = std::optional<Resource> {
-                                       std::in_place,
-                                       std::move(resource),
-                                   }]() mutable noexcept { owner.reset(); });
+        _resources.emplace_back(
+            std::make_unique<RetainedResource<Resource>>(std::move(resource)));
     }
 
     // Caller must establish that stored resources are no longer in use by
-    // the GPU
+    // the GPU.
     void release_resources() noexcept
     {
-        for(auto &release_fn : _release_fns)
+        for(auto &resource : _resources)
         {
-            release_fn();
+            resource.reset();
         }
 
-        _release_fns.clear();
+        _resources.clear();
     }
 
     [[nodiscard]] auto size() const noexcept
     {
-        return _release_fns.size();
+        return _resources.size();
     }
 
-  private:
-    std::vector<std::move_only_function<void() noexcept>> _release_fns;
+private:
+    struct RetainedResourceBase
+    {
+        virtual ~RetainedResourceBase() noexcept = default;
+    };
+
+    template <typename Resource>
+    struct RetainedResource final : RetainedResourceBase
+    {
+        explicit RetainedResource(Resource &&value) noexcept
+            : resource { std::move(value) }
+        {
+        }
+
+        Resource resource;
+    };
+
+    std::vector<std::unique_ptr<RetainedResourceBase>> _resources;
 };
 
 } // namespace cb::vulkan

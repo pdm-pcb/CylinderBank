@@ -5,9 +5,15 @@ function(fetch_sdl3)
         return()
     endif()
 
-    # Static linkage
-    set(SDL_SHARED OFF CACHE BOOL "Build SDL as a shared library")
-    set(SDL_STATIC ON  CACHE BOOL "Build SDL as a static library")
+    if(ANDROID)
+        set(SDL_SHARED ON CACHE BOOL "Build SDL as a shared library")
+        set(SDL_STATIC OFF CACHE BOOL "Build SDL as a static library")
+        set(SDL_ANDROID_JAR OFF CACHE BOOL "Compile Java in CylinderBank")
+        set(FETCHCONTENT_TRY_FIND_PACKAGE_MODE NEVER)
+    else()
+        set(SDL_SHARED OFF CACHE BOOL "Build SDL as a shared library")
+        set(SDL_STATIC ON CACHE BOOL "Build SDL as a static library")
+    endif()
 
     # Good defaults
     set(SDL_TESTS        OFF CACHE BOOL "Build SDL tests")
@@ -43,11 +49,22 @@ function(fetch_sdl3)
     set(SDL_X11_XTEST      OFF CACHE BOOL "SDL X11 XTEST support")
 
     FetchContent_Declare(
-            SDL3 SYSTEM
-            GIT_REPOSITORY https://github.com/libsdl-org/SDL.git
-            GIT_TAG 4efb4a0d95e8187a77f2574d197e6843e483c5bf # 2026-11-30
-            FIND_PACKAGE_ARGS 3.2 CONFIG
+        SDL3 SYSTEM
+        GIT_REPOSITORY https://github.com/libsdl-org/SDL.git
+        GIT_TAG 4efb4a0d95e8187a77f2574d197e6843e483c5bf # 2026-11-30
+        FIND_PACKAGE_ARGS 3.2 CONFIG
     )
 
     FetchContent_MakeAvailable(SDL3)
+
+if(ANDROID)
+    if(NOT TARGET SDL3::SDL3-shared OR TARGET SDL3::SDL3-static)
+        message(FATAL_ERROR "Android requires the pinned shared SDL build.")
+    endif()
+
+    FetchContent_GetProperties(SDL3 SOURCE_DIR sdl_source_dir)
+
+    set(CB_SDL_ANDROID_JAVA_DIR
+        "${sdl_source_dir}/android-project/app/src/main/java" PARENT_SCOPE)
+endif()
 endfunction()

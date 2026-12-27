@@ -9,6 +9,7 @@
         "cmake/presets/linux.json",
         "cmake/presets/windows.json",
         "cmake/presets/ci.json",
-        "cmake/presets/workflows.json"
+        "cmake/presets/workflows.json",
+        "cmake/presets/android.json"
     ]
 }

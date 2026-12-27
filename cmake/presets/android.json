@@ -1,0 +1,42 @@
+{
+  "version": 9,
+  "include": ["common.json"],
+  "configurePresets": [
+    {
+      "name": "android-arm64-debug",
+      "displayName": "Android ARM64 Debug",
+      "inherits": ["debug", "isa-generic"],
+      "toolchainFile": "$env{ANDROID_HOME}/ndk/28.2.13676358/build/cmake/android.toolchain.cmake",
+      "cacheVariables": {
+        "ANDROID_ABI": "arm64-v8a",
+        "ANDROID_PLATFORM": "android-33",
+        "ANDROID_STL": "c++_shared",
+        "CB_CXX_STANDARD": "23",
+        "CB_ENABLE_VULKAN": "ON",
+        "CB_ENABLE_SANDBOX": "ON",
+        "BUILD_TESTING": "OFF",
+        "CB_ENABLE_VULKAN_WSI_TESTS": "OFF",
+        "CB_ENABLE_VULKAN_INTEGRATION_TESTS": "OFF",
+        "CB_ANDROID_BUILD_TOOLS_VERSION": "35.0.0",
+        "CB_ANDROID_COMPILE_SDK": "35",
+        "CB_ANDROID_JAVAC_VERSION": "$env{CB_ANDROID_JAVAC_VERSION}",
+        "CB_ANDROID_DEBUG_KEYSTORE": "$env{CB_ANDROID_DEBUG_KEYSTORE}",
+        "Vulkan_INCLUDE_DIR": "$env{CB_VULKAN_HEADERS}",
+        "Vulkan_LIBRARY": "$env{CB_ANDROID_VULKAN_LIBRARY}",
+        "CB_HOST_GLSLC": "$env{CB_HOST_GLSLC}"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "android-arm64-debug",
+      "configurePreset": "android-arm64-debug",
+      "targets": ["cylinderbank_sandbox"]
+    },
+    {
+      "name": "android-arm64-apk",
+      "configurePreset": "android-arm64-debug",
+      "targets": ["cylinderbank_android_apk"]
+    }
+  ]
+}

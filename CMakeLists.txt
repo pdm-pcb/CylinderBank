@@ -65,6 +65,10 @@ if(CB_ENABLE_VULKAN AND
     include(triangle_shaders)
 endif()
 
+if(ANDROID)
+    set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+endif()
+
 if(CB_ENABLE_VULKAN)
     add_subdirectory(src/backends/vulkan/)
 endif()

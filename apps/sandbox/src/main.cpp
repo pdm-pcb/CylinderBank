@@ -26,6 +26,8 @@ namespace
 constexpr std::size_t frames_in_flight = 2U;
 using FrameSlots = std::array<cb::vulkan::PresentationFrame, frames_in_flight>;
 
+#ifndef __ANDROID__
+// ================================================================================================
 [[nodiscard]]
 std::filesystem::path triangle_shader_directory()
 {
@@ -46,6 +48,51 @@ std::filesystem::path triangle_shader_directory()
     };
 
     return path_str / "shaders" / "triangle";
+}
+#endif // __ANDROID__
+
+// ================================================================================================
+[[nodiscard]]
+std::vector<std::uint32_t> load_triangle_shader(
+    std::string const &filename)
+{
+#if defined(__ANDROID__)
+    auto const asset = std::string { "shaders/triangle/" } + filename;
+
+    std::size_t size = 0U;
+
+    std::unique_ptr<void, decltype(&::SDL_free)> data {
+        ::SDL_LoadFile(asset.c_str(), &size),
+        &::SDL_free
+    };
+
+    if(!data)
+    {
+        throw std::runtime_error {
+            "Failed to load " + asset + ": " + ::SDL_GetError()
+        };
+    }
+
+    if(size < 5U * sizeof(std::uint32_t)
+       || size % sizeof(std::uint32_t) != 0U)
+    {
+        throw std::invalid_argument {
+            "Invalid SPIR-V asset size: " + asset
+        };
+    }
+
+    std::vector<std::uint32_t> words(size / sizeof(std::uint32_t));
+
+    std::memcpy(words.data(), data.get(), size);
+
+    cb::vulkan::validate_spirv_header(words);
+
+    return words;
+#else
+    return cb::vulkan::load_spirv(
+        triangle_shader_directory() / filename
+    );
+#endif
 }
 
 // ================================================================================================
@@ -405,10 +452,8 @@ make_triangle_pipeline(cb::vulkan::LogicalDevice const &logical_device,
 {
     using namespace cb::vulkan;
 
-    auto const shader_dir = ::triangle_shader_directory();
-
-    auto const vertex_code   = load_spirv(shader_dir / "01triangle.vert.spv");
-    auto const fragment_code = load_spirv(shader_dir / "01triangle.frag.spv");
+    auto const vertex_code   = load_triangle_shader( "01triangle.vert.spv");
+    auto const fragment_code = load_triangle_shader("01triangle.frag.spv");
 
     ShaderModule const vertex   { logical_device, vertex_code };
     ShaderModule const fragment { logical_device, fragment_code };

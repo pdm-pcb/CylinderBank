@@ -1,11 +1,18 @@
 include(fetch_sdl3)
 fetch_sdl3()
 
-add_executable(
-    cylinderbank_sandbox
-    "src/main.cpp"
-    "src/SDLVideo.cpp"
-)
+set(sandbox_sources "src/main.cpp" "src/SDLVideo.cpp")
+
+if(ANDROID)
+    include(cb_android_apk)
+    add_library(cylinderbank_sandbox SHARED ${sandbox_sources})
+    set_target_properties(
+        cylinderbank_sandbox
+        PROPERTIES OUTPUT_NAME main
+    )
+else()
+    add_executable(cylinderbank_sandbox ${sandbox_sources})
+endif()
 
 target_link_libraries(
     cylinderbank_sandbox
@@ -21,22 +28,24 @@ add_dependencies(
     cylinderbank_triangle_shaders
 )
 
-set(sandbox_shader_dir "$<TARGET_FILE_DIR:cylinderbank_sandbox>/shaders/triangle")
+if(NOT ANDROID)
+    set(sandbox_shader_dir "$<TARGET_FILE_DIR:cylinderbank_sandbox>/shaders/triangle")
 
-add_custom_target(
-    cylinderbank_sandbox_assets
-    COMMAND "${CMAKE_COMMAND}" -E make_directory "${sandbox_shader_dir}"
-    COMMAND "${CMAKE_COMMAND}" -E copy_if_different
-        "${CB_TRIANGLE_SHADER_DIR}/01triangle.vert.spv"
-        "${CB_TRIANGLE_SHADER_DIR}/01triangle.frag.spv"
-        "${sandbox_shader_dir}"
-    VERBATIM
-)
+    add_custom_target(
+        cylinderbank_sandbox_assets
+        COMMAND "${CMAKE_COMMAND}" -E make_directory "${sandbox_shader_dir}"
+        COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+            "${CB_TRIANGLE_SHADER_DIR}/01triangle.vert.spv"
+            "${CB_TRIANGLE_SHADER_DIR}/01triangle.frag.spv"
+            "${sandbox_shader_dir}"
+        VERBATIM
+    )
 
-add_dependencies(cylinderbank_sandbox_assets cylinderbank_triangle_shaders)
-add_dependencies(cylinderbank_sandbox cylinderbank_sandbox_assets)
+    add_dependencies(cylinderbank_sandbox_assets cylinderbank_triangle_shaders)
+    add_dependencies(cylinderbank_sandbox cylinderbank_sandbox_assets)
+endif()
 
-if(BUILD_TESTING AND CB_ENABLE_VULKAN_WSI_TESTS)
+if(BUILD_TESTING AND CB_ENABLE_VULKAN_WSI_TESTS AND NOT ANDROID)
     add_test(
         NAME CylinderBank.WsiSmokeTest
         COMMAND cylinderbank_sandbox --smoke-test
