@@ -12,8 +12,8 @@ make_debug_messenger_info(DiagCollector &collector) noexcept
 {
     return {
         .messageSeverity =
-            vk::DebugUtilsMessageSeverityFlagBitsEXT::eInfo
-            | vk::DebugUtilsMessageSeverityFlagBitsEXT::eWarning
+            // vk::DebugUtilsMessageSeverityFlagBitsEXT::eInfo
+            vk::DebugUtilsMessageSeverityFlagBitsEXT::eWarning
             | vk::DebugUtilsMessageSeverityFlagBitsEXT::eError,
 
         .messageType =

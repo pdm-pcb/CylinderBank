@@ -13,33 +13,33 @@
 #include "AndroidSurface.hpp"
 #endif
 
-#include <SDL3/SDL_main.h>
+#include <SDL3/SDL_error.h>
 #include <SDL3/SDL_events.h>
 #include <SDL3/SDL_filesystem.h>
-#include <SDL3/SDL_log.h>
 #include <SDL3/SDL_hints.h>
-#include <SDL3/SDL_scancode.h>
-#include <SDL3/SDL_error.h>
 #include <SDL3/SDL_iostream.h>
+#include <SDL3/SDL_log.h>
+#include <SDL3/SDL_main.h>
 #include <SDL3/SDL_properties.h>
+#include <SDL3/SDL_scancode.h>
 #include <SDL3/SDL_stdinc.h>
 #include <SDL3/SDL_timer.h>
 #include <SDL3/SDL_video.h>
 
 #include <algorithm>
-#include <filesystem>
-#include <iostream>
-#include <stdexcept>
-#include <string>
-#include <string_view>
 #include <array>
-#include <optional>
 #include <cstddef>
 #include <cstdint>
 #include <cstdlib>
 #include <cstring>
+#include <filesystem>
+#include <iostream>
 #include <memory>
+#include <optional>
 #include <span>
+#include <stdexcept>
+#include <string>
+#include <string_view>
 #include <vector>
 
 namespace
@@ -74,32 +74,24 @@ std::filesystem::path triangle_shader_directory()
 
 // ================================================================================================
 [[nodiscard]]
-std::vector<std::uint32_t> load_triangle_shader(
-    std::string const &filename)
+std::vector<std::uint32_t> load_triangle_shader(std::string const &filename)
 {
 #if defined(__ANDROID__)
     auto const asset = std::string { "shaders/triangle/" } + filename;
 
     std::size_t size = 0U;
 
-    std::unique_ptr<void, decltype(&::SDL_free)> data {
-        ::SDL_LoadFile(asset.c_str(), &size),
-        &::SDL_free
-    };
+    std::unique_ptr<void, decltype(&::SDL_free)> data { ::SDL_LoadFile(asset.c_str(), &size),
+                                                        &::SDL_free };
 
     if(!data)
     {
-        throw std::runtime_error {
-            "Failed to load " + asset + ": " + ::SDL_GetError()
-        };
+        throw std::runtime_error { "Failed to load " + asset + ": " + ::SDL_GetError() };
     }
 
-    if(size < 5U * sizeof(std::uint32_t)
-       || size % sizeof(std::uint32_t) != 0U)
+    if(size < 5U * sizeof(std::uint32_t) || size % sizeof(std::uint32_t) != 0U)
     {
-        throw std::invalid_argument {
-            "Invalid SPIR-V asset size: " + asset
-        };
+        throw std::invalid_argument { "Invalid SPIR-V asset size: " + asset };
     }
 
     std::vector<std::uint32_t> words(size / sizeof(std::uint32_t));
@@ -110,9 +102,7 @@ std::vector<std::uint32_t> load_triangle_shader(
 
     return words;
 #else
-    return cb::vulkan::load_spirv(
-        triangle_shader_directory() / filename
-    );
+    return cb::vulkan::load_spirv(triangle_shader_directory() / filename);
 #endif
 }
 
@@ -140,8 +130,8 @@ void record_triangle(vk::CommandBuffer const cmd,
         .storeOp = vk::AttachmentStoreOp::eStore,
         .clearValue =
             vk::ClearValue {
-            vk::ClearColorValue { std::array { 0.0f, 0.0f, 0.0f, 1.0f } },
-        },
+                vk::ClearColorValue { std::array { 0.0f, 0.0f, 0.0f, 1.0f } },
+            },
     };
 
     vk::RenderingInfo const rendering_info {
@@ -172,7 +162,7 @@ void record_triangle(vk::CommandBuffer const cmd,
     cmd.bindPipeline(vk::PipelineBindPoint::eGraphics, pipeline);
     cmd.setViewport(0U, viewport);
     cmd.setScissor(0U, scissor);
-    cmd.draw(3U,1U,0U,0U);
+    cmd.draw(3U, 1U, 0U, 0U);
     cmd.endRendering();
 }
 
@@ -184,9 +174,7 @@ struct InteractiveState
     bool retire_surface { false };
 };
 
-void handle_event(InteractiveState &state,
-                  ::SDL_Event const &event,
-                  ::SDL_WindowID const window_id)
+void handle_event(InteractiveState &state, ::SDL_Event const &event, ::SDL_WindowID const window_id)
 {
     switch(event.type)
     {
@@ -260,8 +248,8 @@ void poll_interactive_events(InteractiveState &state,
     ::SDL_Event event { };
 
     // In a surface scope, leave promptly if the UI thread revokes the lease.
-    while((!surface_generation_active || !surface_retirement_requested(state))
-          && !state.quit && ::SDL_PollEvent(&event))
+    while((!surface_generation_active || !surface_retirement_requested(state)) && !state.quit
+          && ::SDL_PollEvent(&event))
     {
         handle_event(state, event, window_id);
     }
@@ -273,10 +261,10 @@ bool native_window_available(::SDL_Window &window)
 {
 #if defined(__ANDROID__)
     // Called only while leased. The pointer check alone is not a lifetime guarantee.
-    return ::SDL_GetPointerProperty(
-        ::SDL_GetWindowProperties(&window),
-        SDL_PROP_WINDOW_ANDROID_WINDOW_POINTER,
-        nullptr) != nullptr;
+    return ::SDL_GetPointerProperty(::SDL_GetWindowProperties(&window),
+                                    SDL_PROP_WINDOW_ANDROID_WINDOW_POINTER,
+                                    nullptr)
+        != nullptr;
 #else
     (void)window;
     return true;
@@ -310,14 +298,6 @@ struct PresentationStats
     std::size_t generation;
     std::size_t presented { 0U };
 };
-
-void note_presented_frame(PresentationStats &stats)
-{
-    if(++stats.presented == 1U)
-    {
-        ::SDL_Log("Swapchain generation %zu: first frame presented", stats.generation);
-    }
-}
 
 // ================================================================================================
 [[nodiscard]]
@@ -450,8 +430,7 @@ void run_smoke_test(::SDL_Window *window,
     {
         require(swapchain.image(i).image != nullptr, "Invalid swapchain image");
         require(swapchain.image(i).view != nullptr, "Invalid swapchain image view");
-        require(swapchain.image(i).render_finished != nullptr,
-                "Invalid swapchain image semaphore");
+        require(swapchain.image(i).render_finished != nullptr, "Invalid swapchain image semaphore");
     }
 
     require(swapchain.image_count() > 0U, "Swapchain contains no images");
@@ -471,17 +450,14 @@ void run_smoke_test(::SDL_Window *window,
 
         for(auto i = 0U; i < max_attempts && presented_count < frame_count; ++i)
         {
-            auto const result = present_frame(logical_device,
-                                              swapchain,
-                                              frames[frame_index],
-                                              recorder_fn);
+            auto const result =
+                present_frame(logical_device, swapchain, frames[frame_index], recorder_fn);
 
-            require(!::poll_quit_requested(*window),
-                    "Window closed before smoke test completed");
+            require(!::poll_quit_requested(*window), "Window closed before smoke test completed");
             if(result == cb::vulkan::FrameResult::Presented)
             {
-                note_presented_frame(stats);
                 ++presented_per_slot[frame_index];
+                ++presented_count;
                 frame_index = (frame_index + 1U) % frames.size();
             }
             else if(result != cb::vulkan::FrameResult::TryAgain)
@@ -498,8 +474,7 @@ void run_smoke_test(::SDL_Window *window,
         }
         catch(std::exception const &ex)
         {
-            ::SDL_LogError(SDL_LOG_CATEGORY_APPLICATION,
-                           "Device wait idle failed: %s", ex.what());
+            ::SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Device wait idle failed: %s", ex.what());
         }
 
         throw;
@@ -508,8 +483,8 @@ void run_smoke_test(::SDL_Window *window,
     ::finish_presentable_generation(logical_device, frames);
 
     require(presented_count == frame_count, "Failed to present all smoke test frames");
-    require(presented_per_slot[0] == frame_count/2, "Failed to utilize frame slot zero");
-    require(presented_per_slot[1] == frame_count/2, "Failed to utilize frame slot one");
+    require(presented_per_slot[0] == frame_count / 2, "Failed to utilize frame slot zero");
+    require(presented_per_slot[1] == frame_count / 2, "Failed to utilize frame slot one");
 }
 
 // ================================================================================================
@@ -533,15 +508,13 @@ std::optional<vk::Extent2D> wait_drawable_extent(::SDL_Window &window)
 // Wait for a drawable extent without losing lifecycle events. A revoked lease
 // must be released before we wait for another native surface.
 [[nodiscard]]
-std::optional<vk::Extent2D> wait_interactive_extent(::SDL_Window &window,
-                                                    InteractiveState &state)
+std::optional<vk::Extent2D> wait_interactive_extent(::SDL_Window &window, InteractiveState &state)
 {
     while(!state.quit && !surface_retirement_requested(state))
     {
         poll_interactive_events(state, window, true);
 
-        if(state.quit || surface_retirement_requested(state)
-           || !native_window_available(window))
+        if(state.quit || surface_retirement_requested(state) || !native_window_available(window))
         {
             return std::nullopt;
         }
@@ -584,7 +557,10 @@ EventLoopOutcome run_event_loop(::SDL_Window &window,
                                 PresentationStats &stats,
                                 Recorder const &recorder_fn)
 {
-    EventLoopOutcome outcome { EventLoopResult::Quit, "quit" };
+    EventLoopOutcome outcome {
+        .result = EventLoopResult::Quit,
+        .reason = "quit",
+    };
 
     try
     {
@@ -594,7 +570,10 @@ EventLoopOutcome run_event_loop(::SDL_Window &window,
         {
             if(surface_retirement_requested(state))
             {
-                outcome = { EventLoopResult::RecreateSurface, "lifecycle or gate revocation" };
+                outcome = {
+                    .result = EventLoopResult::RecreateSurface,
+                    .reason = "lifecycle or gate revocation",
+                };
                 break;
             }
 
@@ -607,14 +586,20 @@ EventLoopOutcome run_event_loop(::SDL_Window &window,
 
             if(surface_retirement_requested(state) || !native_window_available(window))
             {
-                outcome = { EventLoopResult::RecreateSurface, "lifecycle or surface unavailable" };
+                outcome = {
+                    .result = EventLoopResult::RecreateSurface,
+                    .reason = "lifecycle or surface unavailable",
+                };
                 break;
             }
 
             auto const current_extent = drawable_extent(window);
             if(!current_extent || *current_extent != requested_extent)
             {
-                outcome = { EventLoopResult::RecreateSwapchain, "drawable extent changed" };
+                outcome = {
+                    .result = EventLoopResult::RecreateSwapchain,
+                    .reason = "drawable extent changed",
+                };
                 break;
             }
 
@@ -622,31 +607,38 @@ EventLoopOutcome run_event_loop(::SDL_Window &window,
             // outstanding lease. Do not start another frame after observing it.
             if(surface_retirement_requested(state))
             {
-                outcome = { EventLoopResult::RecreateSurface, "lifecycle or gate revocation" };
+                outcome = {
+                    .result = EventLoopResult::RecreateSurface,
+                    .reason = "lifecycle or gate revocation",
+                };
                 break;
             }
 
-            auto const present_result = present_frame(logical_device,
-                                                      swapchain,
-                                                      frames[frame_index],
-                                                      recorder_fn);
+            auto const present_result =
+                present_frame(logical_device, swapchain, frames[frame_index], recorder_fn);
 
             if(present_result == cb::vulkan::FrameResult::SurfaceLost)
             {
-                outcome = { EventLoopResult::SurfaceLost, "VK_ERROR_SURFACE_LOST_KHR" };
+                outcome = {
+                    .result = EventLoopResult::SurfaceLost,
+                    .reason = "VK_ERROR_SURFACE_LOST_KHR",
+                };
                 break;
             }
 
             if(present_result == cb::vulkan::FrameResult::OutOfDate)
             {
-                outcome = { EventLoopResult::RecreateSwapchain, "VK_ERROR_OUT_OF_DATE_KHR" };
+                outcome = {
+                    .result = EventLoopResult::RecreateSwapchain,
+                    .reason = "VK_ERROR_OUT_OF_DATE_KHR",
+                };
                 break;
             }
 
             if(present_result == cb::vulkan::FrameResult::Presented
                || present_result == cb::vulkan::FrameResult::PresentedSuboptimal)
             {
-                note_presented_frame(stats);
+                ++stats.presented;
                 frame_index = (frame_index + 1U) % frames.size();
             }
             else if(present_result == cb::vulkan::FrameResult::TryAgain)
@@ -666,7 +658,8 @@ EventLoopOutcome run_event_loop(::SDL_Window &window,
         catch(std::exception const &ex)
         {
             ::SDL_LogError(SDL_LOG_CATEGORY_APPLICATION,
-                           "Device wait idle failed: %s", ex.what());
+                           "Device wait idle failed: %s",
+                           ex.what());
         }
 
         throw;
@@ -690,45 +683,18 @@ make_triangle_pipeline(cb::vulkan::LogicalDevice const &logical_device,
 {
     using namespace cb::vulkan;
 
-    ShaderModule const vertex   { logical_device, vertex_code };
+    ShaderModule const vertex { logical_device, vertex_code };
     ShaderModule const fragment { logical_device, fragment_code };
 
     return GraphicsPipeline {
         logical_device,
         {
-            .layout          = layout.handle(),
-            .vertex_shader   = vertex.handle(),
+            .layout = layout.handle(),
+            .vertex_shader = vertex.handle(),
             .fragment_shader = fragment.handle(),
-            .color_format    = color_format,
+            .color_format = color_format,
         },
     };
-}
-
-// ================================================================================================
-enum class SurfaceGenerationResult : std::uint8_t
-{
-    Quit,
-    Retired,
-    SurfaceLost,
-    NotReady,
-};
-
-[[nodiscard]]
-char const *surface_generation_reason(SurfaceGenerationResult const result)
-{
-    switch(result)
-    {
-    case SurfaceGenerationResult::Quit:
-        return "quit or smoke test completed";
-    case SurfaceGenerationResult::Retired:
-        return "lifecycle retirement";
-    case SurfaceGenerationResult::SurfaceLost:
-        return "VK_ERROR_SURFACE_LOST_KHR";
-    case SurfaceGenerationResult::NotReady:
-        return "native surface not ready";
-    }
-
-    return "unknown";
 }
 
 // ================================================================================================
@@ -744,17 +710,26 @@ void log_api_version(char const *label, std::uint32_t const version)
 // ================================================================================================
 // Owns all Vulkan objects dependent on the current native surface. On Android
 // the caller owns the lease for this entire invocation, including unwinding.
+
+enum class SurfaceGenerationResult : std::uint8_t
+{
+    Quit,
+    Retired,
+    SurfaceLost,
+    NotReady,
+};
+
 [[nodiscard]]
-SurfaceGenerationResult render_surface_generation(
-    ::SDL_Window &window,
-    cb::vulkan::RequestedExtensions const &required_extensions,
-    cb::vulkan::Instance const &instance,
-    std::span<std::uint32_t const> const vertex_code,
-    std::span<std::uint32_t const> const fragment_code,
-    InteractiveState &state,
-    GenerationCounters &generations,
-    bool const smoke_test,
-    bool &made_progress)
+SurfaceGenerationResult
+render_surface_generation(::SDL_Window &window,
+                          cb::vulkan::RequestedExtensions const &required_extensions,
+                          cb::vulkan::Instance const &instance,
+                          std::span<std::uint32_t const> const vertex_code,
+                          std::span<std::uint32_t const> const fragment_code,
+                          InteractiveState &state,
+                          GenerationCounters &generations,
+                          bool const smoke_test,
+                          bool &made_progress)
 {
     if(!smoke_test && surface_retirement_requested(state))
     {
@@ -772,8 +747,8 @@ SurfaceGenerationResult render_surface_generation(
 
     if(!physical_device.rejections().empty())
     {
-        auto const report = cb::vulkan::format_physical_device_rejections(
-            physical_device.rejections());
+        auto const report =
+            cb::vulkan::format_physical_device_rejections(physical_device.rejections());
         ::SDL_Log("Rejected physical devices:\n%s", report.c_str());
     }
 
@@ -805,7 +780,8 @@ SurfaceGenerationResult render_surface_generation(
         if(!::SDL_ShowWindow(&window))
         {
             throw std::runtime_error {
-                std::string { "Failed to show window: " } + ::SDL_GetError()
+                std::string { "Failed to show window: " }
+                + ::SDL_GetError()
             };
         }
     }
@@ -816,9 +792,8 @@ SurfaceGenerationResult render_surface_generation(
 
     while(true)
     {
-        auto const requested_extent = smoke_test
-            ? wait_drawable_extent(window)
-            : wait_interactive_extent(window, state);
+        auto const requested_extent =
+            smoke_test ? wait_drawable_extent(window) : wait_interactive_extent(window, state);
 
         if(!requested_extent)
         {
@@ -829,9 +804,7 @@ SurfaceGenerationResult render_surface_generation(
                 };
             }
 
-            return state.quit
-                ? SurfaceGenerationResult::Quit
-                : SurfaceGenerationResult::Retired;
+            return state.quit ? SurfaceGenerationResult::Quit : SurfaceGenerationResult::Retired;
         }
 
         if(!smoke_test && surface_retirement_requested(state))
@@ -840,14 +813,9 @@ SurfaceGenerationResult render_surface_generation(
         }
 
         std::optional<cb::vulkan::Swapchain> swapchain;
-        vk::SurfaceTransformFlagBitsKHR observed_transform { };
+
         try
         {
-            // A diagnostic snapshot for rotation; Swapchain still negotiates
-            // its own configuration using fresh capabilities.
-            observed_transform =
-                physical_device.native().getSurfaceCapabilitiesKHR(*surface).currentTransform;
-
             if(!smoke_test && surface_retirement_requested(state))
             {
                 return SurfaceGenerationResult::Retired;
@@ -869,28 +837,18 @@ SurfaceGenerationResult render_surface_generation(
         PresentationStats stats { .generation = ++generations.swapchain };
         auto const &config = swapchain->config();
 
-        ::SDL_Log("Surface %zu, swapchain %zu: begin, %ux%u, format=%s, "
-                  "currentTransform=%s, preTransform=%s, presentMode=%s, images=%zu",
-                  generations.surface,
-                  stats.generation,
-                  config.extent.width,
-                  config.extent.height,
-                  vk::to_string(config.surface_format.format).c_str(),
-                  vk::to_string(observed_transform).c_str(),
-                  vk::to_string(config.pre_transform).c_str(),
-                  vk::to_string(config.present_mode).c_str(),
-                  swapchain->image_count());
-
         // If the gate closed during swapchain construction, don't start a frame.
         if(!smoke_test && surface_retirement_requested(state))
         {
             swapchain.reset();
-            ::SDL_Log("Swapchain generation %zu: retired (gate revoked), 0 frames presented",
-                      stats.generation);
             return SurfaceGenerationResult::Retired;
         }
 
-        EventLoopOutcome outcome { EventLoopResult::RecreateSwapchain, "smoke generation completed" };
+        EventLoopOutcome outcome {
+            .result = EventLoopResult::RecreateSwapchain,
+            .reason = "smoke generation completed",
+        };
+
         try
         {
             auto const surface_format = config.surface_format;
@@ -907,9 +865,7 @@ SurfaceGenerationResult render_surface_generation(
             auto const recorder_fn = [&pipeline](vk::CommandBuffer const cmd,
                                                  vk::ImageView const view,
                                                  vk::Extent2D const extent)
-            {
-                ::record_triangle(cmd, view, extent, pipeline->handle());
-            };
+            { ::record_triangle(cmd, view, extent, pipeline->handle()); };
 
             if(smoke_test)
             {
@@ -945,7 +901,8 @@ SurfaceGenerationResult render_surface_generation(
             swapchain.reset();
             ::SDL_LogError(SDL_LOG_CATEGORY_APPLICATION,
                            "Swapchain generation %zu: failed; %zu frames presented",
-                           stats.generation, stats.presented);
+                           stats.generation,
+                           stats.presented);
             throw;
         }
 
@@ -954,7 +911,9 @@ SurfaceGenerationResult render_surface_generation(
         // The frame loop has drained this generation before its destruction.
         swapchain.reset();
         ::SDL_Log("Swapchain generation %zu: retired (%s), %zu frames presented",
-                  stats.generation, outcome.reason, stats.presented);
+                  stats.generation,
+                  outcome.reason,
+                  stats.presented);
 
         if(smoke_test && completed_generations == required_generations)
         {
@@ -988,16 +947,16 @@ SurfaceGenerationResult render_surface_generation(
 
 // ================================================================================================
 [[nodiscard]]
-SurfaceGenerationResult run_surface_generation(
-    ::SDL_Window &window,
-    cb::vulkan::RequestedExtensions const &required_extensions,
-    cb::vulkan::Instance const &instance,
-    std::span<std::uint32_t const> const vertex_code,
-    std::span<std::uint32_t const> const fragment_code,
-    InteractiveState &state,
-    GenerationCounters &generations,
-    bool const smoke_test,
-    bool &made_progress)
+SurfaceGenerationResult
+run_surface_generation(::SDL_Window &window,
+                       cb::vulkan::RequestedExtensions const &required_extensions,
+                       cb::vulkan::Instance const &instance,
+                       std::span<std::uint32_t const> const vertex_code,
+                       std::span<std::uint32_t const> const fragment_code,
+                       InteractiveState &state,
+                       GenerationCounters &generations,
+                       bool const smoke_test,
+                       bool &made_progress)
 {
 #if defined(__ANDROID__)
     // Declared before the rendering scope. Even exception unwinding destroys
@@ -1027,7 +986,6 @@ SurfaceGenerationResult run_surface_generation(
 #endif
 
     auto const generation = ++generations.surface;
-    ::SDL_Log("Surface generation %zu: begin", generation);
 
     auto result = SurfaceGenerationResult::Retired;
     try
@@ -1048,7 +1006,8 @@ SurfaceGenerationResult run_surface_generation(
         if(smoke_test)
         {
             ::SDL_LogError(SDL_LOG_CATEGORY_APPLICATION,
-                           "Surface generation %zu: lost during smoke test", generation);
+                           "Surface generation %zu: lost during smoke test",
+                           generation);
             throw;
         }
 
@@ -1057,7 +1016,8 @@ SurfaceGenerationResult run_surface_generation(
     catch(...)
     {
         ::SDL_LogError(SDL_LOG_CATEGORY_APPLICATION,
-                       "Surface generation %zu: unwound after fatal failure", generation);
+                       "Surface generation %zu: unwound after fatal failure",
+                       generation);
         throw;
     }
 
@@ -1068,15 +1028,11 @@ SurfaceGenerationResult run_surface_generation(
         result = SurfaceGenerationResult::Retired;
     }
 
-    ::SDL_Log("Surface generation %zu: Vulkan resources retired (%s)",
-              generation, surface_generation_reason(result));
-
     return result;
 }
 
 // ================================================================================================
-void log_new_diagnostics(cb::vulkan::DiagCollector const &diagnostics,
-                         std::size_t &reported_count)
+void log_new_diagnostics(cb::vulkan::DiagCollector const &diagnostics, std::size_t &reported_count)
 {
     auto const messages = diagnostics.snapshot();
 
@@ -1091,11 +1047,15 @@ void log_new_diagnostics(cb::vulkan::DiagCollector const &diagnostics,
             break;
         case vk::DebugUtilsMessageSeverityFlagBitsEXT::eWarning:
             ::SDL_LogWarn(SDL_LOG_CATEGORY_APPLICATION,
-                          "%s: %s", message.id.c_str(), message.text.c_str());
+                          "%s: %s",
+                          message.id.c_str(),
+                          message.text.c_str());
             break;
         case vk::DebugUtilsMessageSeverityFlagBitsEXT::eError:
             ::SDL_LogError(SDL_LOG_CATEGORY_APPLICATION,
-                           "%s: %s", message.id.c_str(), message.text.c_str());
+                           "%s: %s",
+                           message.id.c_str(),
+                           message.text.c_str());
             break;
         default:
             break;
@@ -1143,7 +1103,6 @@ int main(int argc, char *argv[])
 #endif
 
         cb::sandbox::SDLVideo const video;
-        ::SDL_Log("CylinderBank Sandbox started");
 
         auto const window = cb::sandbox::create_window();
         auto const required_extensions = cb::sandbox::get_window_instance_extensions();
@@ -1151,22 +1110,20 @@ int main(int argc, char *argv[])
         cb::vulkan::Instance const instance {
             {
                 .extensions = required_extensions,
-                .validation = require_validation
-                    ? cb::vulkan::ValidationMode::Required
-                    : cb::vulkan::ValidationMode::Preferred,
+                .validation = require_validation ? cb::vulkan::ValidationMode::Required
+                                                 : cb::vulkan::ValidationMode::Preferred,
                 .synchronization_validation = require_packaged_validation,
                 .diagnostics = diagnostics,
             },
         };
 
         log_api_version("Instance", instance.api_version());
-        ::SDL_Log("Vulkan validation: %s",
-                  instance.validation_enabled() ? "enabled" : "disabled");
+        ::SDL_Log("Vulkan validation: %s", instance.validation_enabled() ? "enabled" : "disabled");
         log_new_diagnostics(*diagnostics, reported_diagnostics);
 
         // APK/desktop file access belongs to the application scope, before
         // acquiring any lease. GPU modules are created per pipeline.
-        auto const vertex_code   = load_triangle_shader("01triangle.vert.spv");
+        auto const vertex_code = load_triangle_shader("01triangle.vert.spv");
         auto const fragment_code = load_triangle_shader("01triangle.frag.spv");
 
         InteractiveState state;
@@ -1256,7 +1213,8 @@ int main(int argc, char *argv[])
                     }
 
                     ::SDL_Log("Retrying lost surface (%u/%u)",
-                              consecutive_surface_losses, max_surface_loss_retries);
+                              consecutive_surface_losses,
+                              max_surface_loss_retries);
                     ::SDL_Delay(50U);
                 }
                 else
@@ -1289,7 +1247,8 @@ int main(int argc, char *argv[])
     if(dropped_count != 0U)
     {
         ::SDL_LogError(SDL_LOG_CATEGORY_APPLICATION,
-                       "Diagnostics dropped %zu messages.", dropped_count);
+                       "Diagnostics dropped %zu messages.",
+                       dropped_count);
     }
 
     if(require_validation && (has_errors || has_warnings || dropped_count != 0U))

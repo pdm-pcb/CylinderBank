@@ -53,7 +53,7 @@ Milestones are roughly ordered by dependency, and everything is aspirational.
 - [x] Establish an Android NDK build and APK packaging workflow
 - [x] Run `Hello, Triangle` on Android 17 tablet
 - [x] Run `Hello, Triangle` on Android 17 phone
-- [ ] Verify Android pause, resume, surface recreation and exit
+- [x] Verify Android pause, resume, surface recreation and exit
 - [ ] Platform-appropriate startup diagnostics reporting the selected physical device, negotiated Vulkan API version, and enabled validation state
 - [ ] Automated engine version management and build identification
 - [ ] CMake installation rules and CPack application packaging
