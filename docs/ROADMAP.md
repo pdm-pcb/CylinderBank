@@ -54,11 +54,7 @@ Milestones are roughly ordered by dependency, and everything is aspirational.
 - [x] Run `Hello, Triangle` on Android 17 tablet
 - [x] Run `Hello, Triangle` on Android 17 phone
 - [x] Verify Android pause, resume, surface recreation and exit
-- [ ] Platform-appropriate startup diagnostics reporting the selected physical device, negotiated Vulkan API version, and enabled validation state
-- [ ] Automated engine version management and build identification
-- [ ] CMake installation rules and CPack application packaging
-- [ ] GitHub Actions release workflow and artifact publication
-- [ ] Package checksums and automatically generated release notes
+- [x] Platform-appropriate startup diagnostics reporting the selected physical device, negotiated Vulkan API version, and enabled validation state
 
 **Exit:** The same renderer produces the same triangle across all targeted hardware classes, with no unnecessary platform-specific changes to its core.
 
@@ -145,6 +141,12 @@ Milestones are roughly ordered by dependency, and everything is aspirational.
 **Exit:** Demonstrate measurable improvements in scene scalability, frame times, loading behavior, and memory utilization relative to M4.1.
 
 ## Future ideas
+
+### Infrastructure
+- [ ] Automated engine version management and build identification
+- [ ] CMake installation rules and CPack application packaging
+- [ ] GitHub Actions release workflow and artifact publication
+- [ ] Package checksums and automatically generated release notes
 
 ### Physics laboratory
 - [ ] Geometry queries, collision primitives, broad/narrow phase, and raycasts
