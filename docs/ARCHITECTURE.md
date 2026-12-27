@@ -31,3 +31,32 @@
 | Audio | Playback, mixing, spatial and environmental audio |
 | Persistence | Versioned serialization and save/load |
 | Network | State replication and transport |
+
+## Application Lifecycle Management
+
+```mermaid
+flowchart TB
+    subgraph Application["Application lifetime"]
+        A["SDL, window, Vulkan instance<br/>CPU-side assets, application state"]
+
+        subgraph Surface["Surface generation"]
+            S["Native surface lease<br/>Vulkan surface"]
+
+            subgraph Device["Device lifetime"]
+                D["Logical device, scene resources<br/>Frame slots"]
+
+                subgraph Swapchain["Swapchain generation"]
+                    W["Presentation images and views<br/>Extent-dependent rendering resources"]
+                end
+
+                D ~~~ W
+            end
+
+            S ~~~ D
+        end
+
+        A ~~~ S
+    end
+```
+
+Inner resources are retired before their enclosing lifetime ends. This hierarchy represents Sandbox's current conservative ownership policy, rather than any technical requirement.

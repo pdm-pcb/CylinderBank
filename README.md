@@ -27,6 +27,7 @@ I'm aiming for self-contained CMake for ease of building. `CMakePresets.json` co
 Run `cmake -P scripts/test_all.cmake` from the repository root for local validation of the native architecture matrix. On a Raspberry Pi 4, use `cmake -DCB_DEVICE_PROFILE=pi4 -P scripts/test_all.cmake` to select the tuned and resource-limited device profile. Individual configurations can also be run with CMake workflow presets. This assumes you've got Ninja for builds, GCC and Clang on x86-64 Linux, GCC on experimental ARM64 Linux, and MSVC and Clang-CL on x86-64 Windows. If you are on Windows, `test_all.cmake` will bootstrap a developer terminal's environment for you.
 
 ## Docs
+- [Building and deployment](BUILDING.md)
 - [Roadmap](docs/ROADMAP.md)
 - [CI and local validation](docs/CI.md)
 - [Architecture](docs/ARCHITECTURE.md)
