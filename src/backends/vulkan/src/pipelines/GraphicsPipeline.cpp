@@ -34,6 +34,13 @@ GraphicsPipeline::GraphicsPipeline(LogicalDevice const &device, Config const &co
         throw std::invalid_argument { "Graphics pipeline requires a color attachment format." };
     }
 
+    if(config.depth_test_enabled && config.depth_format == vk::Format::eUndefined)
+    {
+        throw std::invalid_argument {
+            "Graphics pipeline cannot enable depth testing with no depth format."
+        };
+    }
+
     std::array<vk::PipelineShaderStageCreateInfo, 2> const shader_stages {
         vk::PipelineShaderStageCreateInfo {
             .stage = vk::ShaderStageFlagBits::eVertex,
@@ -99,8 +106,16 @@ GraphicsPipeline::GraphicsPipeline(LogicalDevice const &device, Config const &co
     vk::PipelineRenderingCreateInfo const rendering {
         .colorAttachmentCount = 1U,
         .pColorAttachmentFormats = &config.color_format,
-        .depthAttachmentFormat = vk::Format::eUndefined,
+        .depthAttachmentFormat = config.depth_format,
         .stencilAttachmentFormat = vk::Format::eUndefined,
+    };
+
+    vk::PipelineDepthStencilStateCreateInfo const depth_stencil {
+        .depthTestEnable = config.depth_test_enabled,
+        .depthWriteEnable = config.depth_test_enabled,
+        .depthCompareOp = vk::CompareOp::eLess,
+        .depthBoundsTestEnable = false,
+        .stencilTestEnable = false,
     };
 
     vk::GraphicsPipelineCreateInfo const create_info {
@@ -114,6 +129,7 @@ GraphicsPipeline::GraphicsPipeline(LogicalDevice const &device, Config const &co
         .pViewportState = &viewport_state,
         .pRasterizationState = &rasterization,
         .pMultisampleState = &multisampling,
+        .pDepthStencilState = &depth_stencil,
         .pColorBlendState = &color_blending,
         .pDynamicState = &dynamic_state,
 

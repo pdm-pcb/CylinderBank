@@ -30,6 +30,7 @@ if(CB_ENABLE_VULKAN)
             "unit/commands/deferred_resources_tests.cpp"
             "unit/platform/surface_gate_tests.cpp"
             "unit/platform/activity_state_tests.cpp"
+            "unit/images/depth_format_tests.cpp"
     )
 
     set(spirv_fixture_dir "${CMAKE_CURRENT_BINARY_DIR}/spirv-fixtures")
@@ -104,6 +105,7 @@ if(CB_ENABLE_VULKAN)
                 "integration/pipelines/dynamic_rendering_tests.cpp"
                 "integration/commands/semaphore_tests.cpp"
                 "integration/presentation/presentation_frame_tests.cpp"
+                "integration/images/depth_rendering_tests.cpp"
         )
 
         target_link_libraries(

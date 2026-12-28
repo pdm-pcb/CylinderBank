@@ -17,6 +17,9 @@ class GraphicsPipeline final
         vk::ShaderModule   vertex_shader   { };
         vk::ShaderModule   fragment_shader { };
         vk::Format         color_format    { vk::Format::eUndefined };
+
+        bool depth_test_enabled { false };
+        vk::Format depth_format { vk::Format::eUndefined };
     };
 
     GraphicsPipeline(LogicalDevice const &device, Config const &config);

@@ -15,7 +15,19 @@ set(CB_TRIANGLE_SHADER_DIR "${PROJECT_BINARY_DIR}/shaders/triangle")
 
 set(shader_outputs)
 
-foreach(shader IN ITEMS "01triangle.vert" "01triangle.frag")
+set(shader_sources
+    "01triangle.vert"
+    "01triangle.frag"
+)
+
+if(BUILD_TESTING AND CB_ENABLE_VULKAN_INTEGRATION_TESTS)
+    list(APPEND shader_sources
+        "02depth_test.vert"
+        "02depth_test.frag"
+    )
+endif()
+
+foreach(shader IN LISTS shader_sources)
     set(shader_source "${shader_source_dir}/${shader}")
     set(shader_output "${CB_TRIANGLE_SHADER_DIR}/${shader}.spv")
 

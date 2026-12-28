@@ -34,6 +34,8 @@ target_sources(
         "src/presentation/swapchain_config.cpp"
         "src/presentation/Swapchain.cpp"
         "src/presentation/PresentationFrame.cpp"
+        "src/images/depth_format.cpp"
+        "src/images/DepthTarget.cpp"
 )
 
 target_include_directories(

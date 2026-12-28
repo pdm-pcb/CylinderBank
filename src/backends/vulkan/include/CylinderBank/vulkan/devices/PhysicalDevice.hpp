@@ -47,7 +47,7 @@ public:
     }
 
     [[nodiscard]]
-    std::string_view const name() const noexcept
+    std::string_view name() const noexcept
     {
         return _name;
     }
