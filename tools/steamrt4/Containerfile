@@ -1,0 +1,15 @@
+FROM registry.gitlab.steamos.cloud/steamrt/steamrt4/sdk:latest
+
+USER root
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        cmake \
+        ninja-build \
+        git \
+        glslc \
+        libvulkan-dev \
+        vulkan-validationlayers \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /src

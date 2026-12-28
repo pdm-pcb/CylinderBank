@@ -290,9 +290,7 @@ TEST_F(ValidatedVulkanMemory, DrawsTriangle)
 
     ImageView const view { *_logical_device, image, range };
 
-    PipelineLayout const pipeline_layout { *_logical_device };
     auto const pipeline = make_triangle_pipeline(*_logical_device,
-                                                 pipeline_layout,
                                                  vk::Format::eR8G8B8A8Unorm);
 
     record_and_wait([&](vk::CommandBuffer const cmd)
@@ -482,9 +480,7 @@ TEST_F(ValidatedVulkanMemory, ReusesPipelineAcrossRenderTargets)
     };
 
     // Pipeline
-    PipelineLayout const pipeline_layout { *_logical_device };
     auto const pipeline = make_triangle_pipeline(*_logical_device,
-                                                 pipeline_layout,
                                                  vk::Format::eR8G8B8A8Unorm);
 
     // Lambda for recording the draw call while sharing the pipeline

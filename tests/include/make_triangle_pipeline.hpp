@@ -13,20 +13,20 @@ namespace cb::vulkan
 {
 
 [[nodiscard]] inline
-GraphicsPipeline make_triangle_pipeline(LogicalDevice const &device,
-                                        PipelineLayout const &layout,
+GraphicsPipeline make_triangle_pipeline(LogicalDevice const &logical_device,
                                         vk::Format const color_format)
 {
     auto const shader_dir = std::filesystem::path { CB_TRIANGLE_SHADER_DIR };
-
     auto const vertex_code   = load_spirv(shader_dir / "01triangle.vert.spv");
     auto const fragment_code = load_spirv(shader_dir / "01triangle.frag.spv");
 
-    ShaderModule const vertex   { device, vertex_code };
-    ShaderModule const fragment { device, fragment_code };
+    ShaderModule const vertex   { logical_device, vertex_code };
+    ShaderModule const fragment { logical_device, fragment_code };
+
+    PipelineLayout const layout { logical_device };
 
     return GraphicsPipeline {
-        device,
+        logical_device,
         {
             .layout          = layout.handle(),
             .vertex_shader   = vertex.handle(),

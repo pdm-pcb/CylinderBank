@@ -37,20 +37,13 @@ auto const fragment_code = load_spirv(shader_dir / "01triangle.frag.spv");
 
 TEST_F(ValidatedVulkanDevice, CreatesGraphicsPipeline)
 {
-
-    PipelineLayout const layout { *_logical_device };
-
-    auto const pipeline =
-        make_triangle_pipeline(*_logical_device, layout, vk::Format::eR8G8B8A8Unorm);
-
+    auto const pipeline = make_triangle_pipeline(*_logical_device, vk::Format::eR8G8B8A8Unorm);
     EXPECT_TRUE(pipeline.handle());
 }
 
 TEST_F(ValidatedVulkanDevice, MoveConstructsGraphicsPipeline)
 {
-    PipelineLayout const layout { *_logical_device };
-
-    auto pipeline_a = make_triangle_pipeline(*_logical_device, layout, vk::Format::eR8G8B8A8Unorm);
+    auto pipeline_a = make_triangle_pipeline(*_logical_device, vk::Format::eR8G8B8A8Unorm);
 
     ASSERT_TRUE(pipeline_a.handle());
     auto const handle_a = pipeline_a.handle();
@@ -64,14 +57,12 @@ TEST_F(ValidatedVulkanDevice, MoveConstructsGraphicsPipeline)
 
 TEST_F(ValidatedVulkanDevice, MoveAssignsGraphicsPipeline)
 {
-    PipelineLayout const layout { *_logical_device };
-
-    auto pipeline_a = make_triangle_pipeline(*_logical_device, layout, vk::Format::eR8G8B8A8Unorm);
+    auto pipeline_a = make_triangle_pipeline(*_logical_device, vk::Format::eR8G8B8A8Unorm);
     ASSERT_TRUE(pipeline_a.handle());
 
     auto const handle_a = pipeline_a.handle();
 
-    auto pipeline_b = make_triangle_pipeline(*_logical_device, layout, vk::Format::eR8G8B8A8Unorm);
+    auto pipeline_b = make_triangle_pipeline(*_logical_device, vk::Format::eR8G8B8A8Unorm);
     ASSERT_TRUE(pipeline_b.handle());
 
     ASSERT_NE(pipeline_a.handle(), pipeline_b.handle());
@@ -84,9 +75,7 @@ TEST_F(ValidatedVulkanDevice, MoveAssignsGraphicsPipeline)
 
 TEST_F(ValidatedVulkanDevice, SelfMoveAssignsGraphicsPipeline)
 {
-    PipelineLayout const layout { *_logical_device };
-
-    auto pipeline = make_triangle_pipeline(*_logical_device, layout, vk::Format::eR8G8B8A8Unorm);
+    auto pipeline = make_triangle_pipeline(*_logical_device, vk::Format::eR8G8B8A8Unorm);
 
     ASSERT_TRUE(pipeline.handle());
 

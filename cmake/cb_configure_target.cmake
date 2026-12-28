@@ -22,6 +22,7 @@ function(cb_configure_target target)
                 -Wall
                 -Wextra
                 -Wpedantic
+                -Werror
         )
 
     elseif(CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC")
@@ -29,6 +30,7 @@ function(cb_configure_target target)
             target_compile_options(
                 ${target} PRIVATE
                     /W4
+                    /WX
                     /permissive-
                     /utf-8
                     /Zc:__cplusplus
@@ -49,6 +51,7 @@ function(cb_configure_target target)
             target_compile_options(
                 ${target} PRIVATE
                     /W4
+                    /WX
                     /clang:-Wpedantic
             )
         endif()

@@ -8,6 +8,7 @@
 
 #include "fixtures/ValidatedVulkanMemory.hpp"
 #include "render_helpers.hpp"
+#include "make_depth_pipeline.hpp"
 
 #include <gtest/gtest.h>
 
@@ -16,13 +17,12 @@
 namespace cb::vulkan
 {
 
-// Verifies that negotiation actually produces a usable resource.
+// Verifies that negotiation actually produces a usable resource
 TEST_F(ValidatedVulkanMemory, CreatesSupportedDepthImageAndView)
 {
     vk::Extent2D constexpr extent { .width = 64U, .height = 64U };
 
-    auto const expected_format =
-        negotiate_depth_format(_logical_device->physical_device(), extent);
+    auto const expected_format = negotiate_depth_format(_logical_device->physical_device(), extent);
 
     ASSERT_TRUE(expected_format.has_value());
 
@@ -47,16 +47,83 @@ TEST_F(ValidatedVulkanMemory, CreatesSupportedDepthImageAndView)
     EXPECT_EQ(desc.array_layers, 1U);
 }
 
-// Enforces the pipeline configuration contract before Vulkan creation.
+// Enforces the pipeline configuration contract before Vulkan creation
 TEST_F(ValidatedVulkanMemory, RejectsDepthTestWithoutDepthFormat)
-{
-}
-
-// Verifies actual depth-test behavior.
-TEST_F(ValidatedVulkanMemory, NearFragmentOccludesFarFragment)
 {
     vk::Extent2D constexpr extent { .width = 64U, .height = 64U };
 
+    // --------------------------------------------------------------------------------------------
+    // build the color attachment
+
+    Image const color_image {
+        *_allocator,
+        {
+            .extent = extent,
+            .format = vk::Format::eR8G8B8A8Unorm,
+            .usage =
+                vk::ImageUsageFlagBits::eColorAttachment | vk::ImageUsageFlagBits::eTransferSrc,
+        },
+    };
+
+    auto const color_range =
+        full_subresource_range(color_image.description(), vk::ImageAspectFlagBits::eColor);
+
+    ImageView const color_view {
+        *_logical_device,
+        color_image,
+        color_range,
+    };
+
+    // --------------------------------------------------------------------------------------------
+    // skip the depth attachment
+
+    // --------------------------------------------------------------------------------------------
+    // fail to build the pipeline
+    auto const shader_dir = std::filesystem::path { CB_TRIANGLE_SHADER_DIR };
+
+    auto const vertex_code = load_spirv(shader_dir / "02depth_test.vert.spv");
+
+    auto const fragment_code = load_spirv(shader_dir / "02depth_test.frag.spv");
+
+    ShaderModule const vertex { *_logical_device, vertex_code };
+    ShaderModule const fragment { *_logical_device, fragment_code };
+
+    PipelineLayout const pipeline_layout { *_logical_device };
+
+    GraphicsPipeline::Config const config {
+        .layout = pipeline_layout.handle(),
+        .vertex_shader = vertex.handle(),
+        .fragment_shader = fragment.handle(),
+        .color_format = color_image.description().format,
+        .depth_test_enabled = true,
+        .depth_format = { },
+    };
+
+    EXPECT_THROW((GraphicsPipeline { *_logical_device, config }), std::invalid_argument);
+}
+
+// Verifies normal depth testing, while covering for the painter's algorithm
+
+namespace
+{
+enum class DrawOrder : uint8_t
+{
+    NearFirst,
+    FarFirst,
+};
+
+class DepthRenderingTest : public ValidatedVulkanMemory,
+                           public testing::WithParamInterface<DrawOrder>
+{
+};
+}
+
+TEST_P(DepthRenderingTest, OcclusionIsIndependentOfDrawOrder)
+{
+    vk::Extent2D constexpr extent { .width = 64U, .height = 64U };
+
+    // --------------------------------------------------------------------------------------------
+    // readback buffers and bytes
     std::array<Rgba8, extent.width * extent.height> color_bytes { };
     std::array<float, extent.width * extent.height> depth_bytes { };
 
@@ -117,8 +184,8 @@ TEST_F(ValidatedVulkanMemory, NearFragmentOccludesFarFragment)
         *_allocator,
         *_logical_device,
         {
-            extent,
-            true,
+            .extent = extent,
+            .enable_readback = true,
         },
     };
 
@@ -133,28 +200,9 @@ TEST_F(ValidatedVulkanMemory, NearFragmentOccludesFarFragment)
 
     // --------------------------------------------------------------------------------------------
     // build the pipeline
-    auto const shader_dir = std::filesystem::path { CB_TRIANGLE_SHADER_DIR };
-
-    auto const vertex_code = load_spirv(shader_dir / "02depth_test.vert.spv");
-
-    auto const fragment_code = load_spirv(shader_dir / "02depth_test.frag.spv");
-
-    ShaderModule const vertex { *_logical_device, vertex_code };
-    ShaderModule const fragment { *_logical_device, fragment_code };
-
-    PipelineLayout const pipeline_layout { *_logical_device };
-
-    GraphicsPipeline const pipeline {
-        *_logical_device,
-        {
-            .layout = pipeline_layout.handle(),
-            .vertex_shader = vertex.handle(),
-            .fragment_shader = fragment.handle(),
-            .color_format = color_image.description().format,
-            .depth_test_enabled = true,
-            .depth_format = depth_target.format(),
-        },
-    };
+    auto const pipeline = make_depth_pipeline(*_logical_device,
+                                              color_image.description().format,
+                                              depth_target.format());
 
     // --------------------------------------------------------------------------------------------
     // other pipeline-y things
@@ -210,8 +258,13 @@ TEST_F(ValidatedVulkanMemory, NearFragmentOccludesFarFragment)
             cmd.setViewport(0U, viewport);
             cmd.setScissor(0U, scissor);
 
-            cmd.draw(3U, 1U, 3U, 0U); // near triangle
-            cmd.draw(3U, 1U, 0U, 0U); // far triangle
+            auto const draw_offsets =
+                GetParam() == DrawOrder::NearFirst ? std::array { 3U, 0U } : std::array { 0U, 3U };
+
+            for(auto const offset : draw_offsets)
+            {
+                cmd.draw(3U, 1U, offset, 0U);
+            }
 
             cmd.endRendering();
 
@@ -224,8 +277,7 @@ TEST_F(ValidatedVulkanMemory, NearFragmentOccludesFarFragment)
                     .layout = vk::ImageLayout::eColorAttachmentOptimal,
                     .stages = vk::PipelineStageFlagBits2::eColorAttachmentOutput,
                     .access = vk::AccessFlagBits2::eColorAttachmentWrite,
-                }
-            );
+                });
 
             record_image_readback_barriers(
                 cmd,
@@ -237,16 +289,16 @@ TEST_F(ValidatedVulkanMemory, NearFragmentOccludesFarFragment)
                     .stages = vk::PipelineStageFlagBits2::eEarlyFragmentTests
                             | vk::PipelineStageFlagBits2::eLateFragmentTests,
                     .access = vk::AccessFlagBits2::eDepthStencilAttachmentWrite,
-                }
-            );
+                });
         });
 
     color_readback.read_into(std::as_writable_bytes(std::span { color_bytes }));
 
-    auto const pixel_at = [&color_bytes](std::size_t const x, std::size_t const y) -> Rgba8 const &
-    {
-        return color_bytes.at(y * extent.width + x);
-    };
+    auto const pixel_at =
+        [&color_bytes](std::size_t const x, std::size_t const y) -> Rgba8 const &
+        {
+            return color_bytes.at(y * extent.width + x);
+        };
 
     EXPECT_EQ(pixel_at(20U, 24U), red);
     EXPECT_EQ(pixel_at(32U, 24U), green);
@@ -257,10 +309,11 @@ TEST_F(ValidatedVulkanMemory, NearFragmentOccludesFarFragment)
 
     depth_readback.read_into(std::as_writable_bytes(std::span { depth_bytes }));
 
-    auto const depth_at = [&depth_bytes](std::size_t const x, std::size_t const y)
-    {
-        return depth_bytes.at(y * extent.width + x);
-    };
+    auto const depth_at =
+        [&depth_bytes](std::size_t const x, std::size_t const y)
+        {
+            return depth_bytes.at(y * extent.width + x);
+        };
 
     EXPECT_NEAR(depth_at(20U, 24U), 0.75f, 0.0001f);
     EXPECT_NEAR(depth_at(32U, 24U), 0.25f, 0.0001f);
@@ -269,35 +322,390 @@ TEST_F(ValidatedVulkanMemory, NearFragmentOccludesFarFragment)
 
     std::array<Rgba8, extent.width * extent.height> grayscale_depth { };
 
-    std::ranges::transform(
-        depth_bytes,
-        grayscale_depth.begin(),
-        [](float const depth) -> Rgba8
-        {
-            auto const value = static_cast<std::uint8_t>(
-                std::lround(std::clamp(depth, 0.0f, 1.0f) * 255.0f)
-            );
+    std::ranges::transform(depth_bytes,
+                           grayscale_depth.begin(),
+                           [](float const depth) -> Rgba8
+                           {
+                               auto const value = static_cast<std::uint8_t>(
+                                   std::lround(std::clamp(depth, 0.0f, 1.0f) * 255.0f));
 
-            return { value, value, value, 255U };
-        }
-    );
+                               return { value, value, value, 255U };
+                           });
 
     write_bmp("depth_buffer.bmp", extent.width, extent.height, grayscale_depth);
 }
 
-// Prevents accidental reliance on painter's algorithm ordering.
-TEST_F(ValidatedVulkanMemory, OcclusionIsIndependentOfDrawOrder)
-{
-}
+INSTANTIATE_TEST_SUITE_P(DrawOrders,
+                         DepthRenderingTest,
+                         testing::Values(DrawOrder::NearFirst, DrawOrder::FarFirst),
+                         [] (testing::TestParamInfo<DrawOrder> const &info)
+                         {
+                             return info.param == DrawOrder::NearFirst
+                             ? "NearFirst"
+                             : "FarFirst";
+                         });
 
-// Detects incorrect load operations or reuse of stale depth values.
+// Detects incorrect load operations or reuse of stale depth values
 TEST_F(ValidatedVulkanMemory, ClearsDepthBetweenRenderingPasses)
 {
+        vk::Extent2D constexpr extent { .width = 64U, .height = 64U };
+
+    // --------------------------------------------------------------------------------------------
+    // readback buffers and bytes
+    std::array<Rgba8, extent.width * extent.height> color_bytes { };
+
+    Buffer const color_readback_a {
+        *_allocator,
+        {
+            .size = std::as_writable_bytes(std::span { color_bytes }).size(),
+            .usage = vk::BufferUsageFlagBits::eTransferDst,
+            .access = MemoryAccess::Readback,
+        },
+    };
+
+    Buffer const color_readback_b {
+        *_allocator,
+        {
+            .size = std::as_writable_bytes(std::span { color_bytes }).size(),
+            .usage = vk::BufferUsageFlagBits::eTransferDst,
+            .access = MemoryAccess::Readback,
+        },
+    };
+
+    // --------------------------------------------------------------------------------------------
+    // build the color attachment
+
+    Image const color_image {
+        *_allocator,
+        {
+            .extent = extent,
+            .format = vk::Format::eR8G8B8A8Unorm,
+            .usage =
+                vk::ImageUsageFlagBits::eColorAttachment | vk::ImageUsageFlagBits::eTransferSrc,
+        },
+    };
+
+    auto const color_range =
+        full_subresource_range(color_image.description(), vk::ImageAspectFlagBits::eColor);
+
+    ImageView const color_view {
+        *_logical_device,
+        color_image,
+        color_range,
+    };
+
+    vk::RenderingAttachmentInfo const color_attachment {
+        .imageView = color_view.handle(),
+        .imageLayout = vk::ImageLayout::eColorAttachmentOptimal,
+        .loadOp = vk::AttachmentLoadOp::eClear,
+        .storeOp = vk::AttachmentStoreOp::eStore,
+        .clearValue =
+            vk::ClearValue {
+                vk::ClearColorValue { std::array<float, 4U> { 0.0f, 0.0f, 0.0f, 1.0f } },
+            },
+    };
+
+    // --------------------------------------------------------------------------------------------
+    // build the depth attachment
+    DepthTarget const depth_target {
+        *_allocator,
+        *_logical_device,
+        {
+            .extent = extent,
+            .enable_readback = false,
+        },
+    };
+
+    vk::RenderingAttachmentInfo const depth_attachment {
+        .imageView = depth_target.view_handle(),
+        .imageLayout = vk::ImageLayout::eDepthStencilAttachmentOptimal,
+        .loadOp = vk::AttachmentLoadOp::eClear,
+        .storeOp = vk::AttachmentStoreOp::eDontCare,
+        .clearValue =
+            vk::ClearValue { vk::ClearDepthStencilValue { .depth = 1.0f, .stencil = 0U } },
+    };
+
+    // --------------------------------------------------------------------------------------------
+    // build the pipeline
+    auto const pipeline = make_depth_pipeline(*_logical_device,
+                                              color_image.description().format,
+                                              depth_target.format());
+
+    // --------------------------------------------------------------------------------------------
+    // other pipeline-y things
+    vk::Viewport const viewport {
+        .x = 0.0f,
+        .y = 0.0f,
+        .width = static_cast<float>(extent.width),
+        .height = static_cast<float>(extent.height),
+        .minDepth = 0.0f,
+        .maxDepth = 1.0f,
+    };
+
+    vk::Rect2D const scissor {
+        .offset = { .x = 0, .y = 0 },
+        .extent = extent,
+    };
+
+    record_and_wait(
+        [&](vk::CommandBuffer const cmd)
+        {
+            auto const pre_render =
+                make_image_barrier(color_image.handle(),
+                                   color_range,
+                                   {
+                                       .layout = vk::ImageLayout::eUndefined,
+                                       .stages = { },
+                                       .access = { },
+                                   },
+                                   {
+                                       .layout = vk::ImageLayout::eColorAttachmentOptimal,
+                                       .stages = vk::PipelineStageFlagBits2::eColorAttachmentOutput,
+                                       .access = vk::AccessFlagBits2::eColorAttachmentWrite,
+                                   });
+
+            record_image_barrier(cmd, pre_render);
+            record_depth_barrier_for_clear(cmd, depth_target);
+
+            vk::RenderingInfo const rendering {
+                .renderArea = {
+                    .offset = { .x = 0, .y = 0 },
+                    .extent = extent,
+                },
+                .layerCount = 1U,
+                .colorAttachmentCount = 1U,
+                .pColorAttachments = &color_attachment,
+                .pDepthAttachment = &depth_attachment,
+            };
+
+            cmd.beginRendering(rendering);
+
+            cmd.bindPipeline(vk::PipelineBindPoint::eGraphics, pipeline.handle());
+
+            cmd.setViewport(0U, viewport);
+            cmd.setScissor(0U, scissor);
+
+            // draw the near triangle
+            cmd.draw(3U, 1U, 3U, 0U);
+
+            cmd.endRendering();
+
+            record_image_readback_barriers(
+                cmd,
+                color_image,
+                color_readback_a,
+                vk::ImageAspectFlagBits::eColor,
+                {
+                    .layout = vk::ImageLayout::eColorAttachmentOptimal,
+                    .stages = vk::PipelineStageFlagBits2::eColorAttachmentOutput,
+                    .access = vk::AccessFlagBits2::eColorAttachmentWrite,
+                });
+
+            // transition the color image for the next "render pass"
+            auto const pre_second_render = make_image_barrier(
+                color_image.handle(),
+                color_range,
+                {
+                    .layout = vk::ImageLayout::eTransferSrcOptimal,
+                    .stages = vk::PipelineStageFlagBits2::eCopy,
+                    .access = vk::AccessFlagBits2::eTransferRead,
+                },
+                {
+                    .layout = vk::ImageLayout::eColorAttachmentOptimal,
+                    .stages = vk::PipelineStageFlagBits2::eColorAttachmentOutput,
+                    .access = vk::AccessFlagBits2::eColorAttachmentWrite,
+                }
+            );
+
+            record_image_barrier(cmd, pre_second_render);
+            record_depth_barrier_for_clear(cmd, depth_target);
+
+            cmd.beginRendering(rendering);
+
+            cmd.bindPipeline(vk::PipelineBindPoint::eGraphics, pipeline.handle());
+
+            cmd.setViewport(0U, viewport);
+            cmd.setScissor(0U, scissor);
+
+            // draw the far triangle
+            cmd.draw(3U, 1U, 0U, 0U);
+
+            cmd.endRendering();
+
+            record_image_readback_barriers(
+                cmd,
+                color_image,
+                color_readback_b,
+                vk::ImageAspectFlagBits::eColor,
+                {
+                    .layout = vk::ImageLayout::eColorAttachmentOptimal,
+                    .stages = vk::PipelineStageFlagBits2::eColorAttachmentOutput,
+                    .access = vk::AccessFlagBits2::eColorAttachmentWrite,
+                });
+        });
+
+    auto const pixel_at =
+        [&color_bytes](std::size_t const x, std::size_t const y) -> Rgba8 const &
+        {
+            return color_bytes.at(y * extent.width + x);
+        };
+
+    color_readback_a.read_into(std::as_writable_bytes(std::span { color_bytes }));
+    EXPECT_EQ(pixel_at(20U, 24U), black);
+    EXPECT_EQ(pixel_at(32U, 24U), green);
+    EXPECT_EQ(pixel_at(44U, 24U), green);
+    EXPECT_EQ(pixel_at(4U, 4U), black);
+
+    color_readback_b.read_into(std::as_writable_bytes(std::span { color_bytes }));
+    EXPECT_EQ(pixel_at(20U, 24U), red);
+    EXPECT_EQ(pixel_at(32U, 24U), red);
+    EXPECT_EQ(pixel_at(44U, 24U), black);
+    EXPECT_EQ(pixel_at(4U,  4U), black);
 }
 
 // Preserves the established color-only rendering path.
 TEST_F(ValidatedVulkanMemory, RendersWithoutDepthAttachment)
 {
+    vk::Extent2D constexpr extent { .width = 64U, .height = 64U };
+
+    // --------------------------------------------------------------------------------------------
+    // readback buffers and bytes
+    std::array<Rgba8, extent.width * extent.height> color_bytes { };
+
+    Buffer const color_readback {
+        *_allocator,
+        {
+            .size = std::as_writable_bytes(std::span { color_bytes }).size(),
+            .usage = vk::BufferUsageFlagBits::eTransferDst,
+            .access = MemoryAccess::Readback,
+        },
+    };
+
+    // --------------------------------------------------------------------------------------------
+    // build the color attachment
+
+    Image const color_image {
+        *_allocator,
+        {
+            .extent = extent,
+            .format = vk::Format::eR8G8B8A8Unorm,
+            .usage =
+                vk::ImageUsageFlagBits::eColorAttachment
+                | vk::ImageUsageFlagBits::eTransferSrc,
+        },
+    };
+
+    auto const color_range =
+        full_subresource_range(color_image.description(), vk::ImageAspectFlagBits::eColor);
+
+    ImageView const color_view {
+        *_logical_device,
+        color_image,
+        color_range,
+    };
+
+    vk::RenderingAttachmentInfo const color_attachment {
+        .imageView = color_view.handle(),
+        .imageLayout = vk::ImageLayout::eColorAttachmentOptimal,
+        .loadOp = vk::AttachmentLoadOp::eClear,
+        .storeOp = vk::AttachmentStoreOp::eStore,
+        .clearValue =
+            vk::ClearValue {
+                vk::ClearColorValue { std::array<float, 4U> { 0.0f, 0.0f, 0.0f, 1.0f } },
+            },
+    };
+
+    // --------------------------------------------------------------------------------------------
+    // skip the depth attachment
+
+    // --------------------------------------------------------------------------------------------
+    // build the pipeline
+    auto const pipeline = make_depth_pipeline(*_logical_device,
+                                              color_image.description().format,
+                                              vk::Format::eUndefined);
+
+    // --------------------------------------------------------------------------------------------
+    // other pipeline-y things
+    vk::Viewport const viewport {
+        .x = 0.0f,
+        .y = 0.0f,
+        .width = static_cast<float>(extent.width),
+        .height = static_cast<float>(extent.height),
+        .minDepth = 0.0f,
+        .maxDepth = 1.0f,
+    };
+
+    vk::Rect2D const scissor {
+        .offset = { .x = 0, .y = 0 },
+        .extent = extent,
+    };
+
+    record_and_wait(
+        [&](vk::CommandBuffer const cmd)
+        {
+            auto const pre_render =
+                make_image_barrier(color_image.handle(),
+                                   color_range,
+                                   {
+                                       .layout = vk::ImageLayout::eUndefined,
+                                       .stages = { },
+                                       .access = { },
+                                   },
+                                   {
+                                       .layout = vk::ImageLayout::eColorAttachmentOptimal,
+                                       .stages = vk::PipelineStageFlagBits2::eColorAttachmentOutput,
+                                       .access = vk::AccessFlagBits2::eColorAttachmentWrite,
+                                   });
+
+            record_image_barrier(cmd, pre_render);
+
+            vk::RenderingInfo const rendering {
+                .renderArea = {
+                    .offset = { .x = 0, .y = 0 },
+                    .extent = extent,
+                },
+                .layerCount = 1U,
+                .colorAttachmentCount = 1U,
+                .pColorAttachments = &color_attachment,
+                .pDepthAttachment = nullptr,
+            };
+
+            cmd.beginRendering(rendering);
+
+            cmd.bindPipeline(vk::PipelineBindPoint::eGraphics, pipeline.handle());
+
+            cmd.setViewport(0U, viewport);
+            cmd.setScissor(0U, scissor);
+
+            cmd.draw(3U, 1U, 3U, 0U);
+            cmd.draw(3U, 1U, 0U, 0U);
+
+            cmd.endRendering();
+
+            record_image_readback_barriers(
+                cmd,
+                color_image,
+                color_readback,
+                vk::ImageAspectFlagBits::eColor,
+                {
+                    .layout = vk::ImageLayout::eColorAttachmentOptimal,
+                    .stages = vk::PipelineStageFlagBits2::eColorAttachmentOutput,
+                    .access = vk::AccessFlagBits2::eColorAttachmentWrite,
+                });
+        });
+
+    color_readback.read_into(std::as_writable_bytes(std::span { color_bytes }));
+
+    auto const pixel_at =
+        [&color_bytes](std::size_t const x, std::size_t const y) -> Rgba8 const &
+        {
+            return color_bytes.at(y * extent.width + x);
+        };
+
+    EXPECT_EQ(pixel_at(20U, 24U), red);
+    EXPECT_EQ(pixel_at(32U, 24U), red);
+    EXPECT_EQ(pixel_at(44U, 24U), green);
+    EXPECT_EQ(pixel_at(4U, 4U), black);
 }
 
 } // namespace cb::vulkan
