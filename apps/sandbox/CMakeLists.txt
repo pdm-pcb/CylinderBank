@@ -1,16 +1,16 @@
 include(fetch_sdl3)
 fetch_sdl3()
 
-set(
-    sandbox_sources
-    src/main.cpp
-    src/Diagnostics.cpp
-    src/Presentation.cpp
-    src/SceneRenderer.cpp
-    src/SDLVideo.cpp
-    src/ShaderAssets.cpp
-    src/SmokeTest.cpp
-    src/WindowLifecycle.cpp
+set(sandbox_sources
+    "src/main.cpp"
+    "src/Diagnostics.cpp"
+    "src/Presentation.cpp"
+    "src/SceneRenderer.cpp"
+    "src/SDLVideo.cpp"
+    "src/ShaderAssets.cpp"
+    "src/SmokeTest.cpp"
+    "src/WindowLifecycle.cpp"
+    "src/MeshData.cpp"
 )
 
 if(ANDROID)

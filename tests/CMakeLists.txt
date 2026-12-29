@@ -31,6 +31,10 @@ if(CB_ENABLE_VULKAN)
             "unit/platform/surface_gate_tests.cpp"
             "unit/platform/activity_state_tests.cpp"
             "unit/images/depth_format_tests.cpp"
+            "unit/geometry/mesh_data_tests.cpp"
+
+            # Will eventually move into an engine subsystem
+            "${PROJECT_SOURCE_DIR}/apps/sandbox/src/MeshData.cpp"
     )
 
     set(spirv_fixture_dir "${CMAKE_CURRENT_BINARY_DIR}/spirv-fixtures")
