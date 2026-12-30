@@ -59,7 +59,7 @@ Milestones are roughly ordered by dependency, and everything is aspirational.
 **Exit:** The same renderer produces the same triangle across all targeted hardware classes, with no unnecessary platform-specific changes to its core.
 
 ### M2 — Interactive rendering sandbox
-- [ ] Depth testing and depth attachments
+- [x] Depth testing and depth attachments
 - [ ] Vertex/index buffers, mesh representation, and procedural geometry
 - [ ] Uniform buffers, descriptor sets, push constants, and shader resource binding
 - [ ] Textures, samplers, filtering, and mipmap generation

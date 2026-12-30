@@ -32,7 +32,7 @@ class SceneRenderer final
 {
 public:
     explicit SceneRenderer(cb::vulkan::LogicalDevice const &device);
-    SceneRenderer(cb::vulkan::LogicalDevice const &&) = delete;
+    explicit SceneRenderer(cb::vulkan::LogicalDevice const &&) = delete;
 
     SceneRenderer(SceneRenderer const &) = delete;
     SceneRenderer(SceneRenderer &&) = delete;

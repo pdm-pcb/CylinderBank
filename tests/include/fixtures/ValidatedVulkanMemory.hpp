@@ -26,6 +26,24 @@ protected:
 
         ValidatedVulkanDevice::TearDown();
     }
+
+    [[nodiscard]]
+    auto allocation_count() const
+    {
+        ::VmaTotalStatistics stats { };
+        ::vmaCalculateStatistics(_allocator->handle(), &stats);
+
+        return stats.total.statistics.allocationCount;
+    }
+
+    [[nodiscard]]
+    auto allocation_bytes() const
+    {
+        ::VmaTotalStatistics stats { };
+        ::vmaCalculateStatistics(_allocator->handle(), &stats);
+
+        return stats.total.statistics.allocationBytes;
+    }
 };
 
 } // namespace cb::vulkan

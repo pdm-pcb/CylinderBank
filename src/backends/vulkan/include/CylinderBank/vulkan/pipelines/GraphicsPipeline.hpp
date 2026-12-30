@@ -20,6 +20,9 @@ class GraphicsPipeline final
 
         bool depth_test_enabled { false };
         vk::Format depth_format { vk::Format::eUndefined };
+
+        std::span<vk::VertexInputBindingDescription const> vertex_bindings { };
+        std::span<vk::VertexInputAttributeDescription const> vertex_attributes { };
     };
 
     GraphicsPipeline(LogicalDevice const &device, Config const &config);

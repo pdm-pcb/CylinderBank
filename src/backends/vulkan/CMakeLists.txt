@@ -21,6 +21,7 @@ target_sources(
         "src/devices/device_feature_chain.cpp"
         "src/devices/LogicalDevice.cpp"
         "src/commands/CommandPool.cpp"
+        "src/commands/submit_and_wait.cpp"
         "src/memory/vma.cpp"
         "src/memory/MemoryAllocator.cpp"
         "src/memory/Buffer.cpp"

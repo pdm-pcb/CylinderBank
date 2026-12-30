@@ -1,10 +1,11 @@
 #include "CylinderBank/vulkan/commands/CommandPool.hpp"
+#include "CylinderBank/vulkan/commands/submit_and_wait.hpp"
 #include "CylinderBank/vulkan/devices/LogicalDevice.hpp"
 #include "fixtures/ValidatedVulkanDevice.hpp"
-#include "submit_and_wait.hpp"
+#include "one_timesubmit_and_wait.hpp"
 
-#include <gtest/gtest.h>
 #include <cstddef>
+#include <gtest/gtest.h>
 #include <set>
 #include <stdexcept>
 #include <vector>

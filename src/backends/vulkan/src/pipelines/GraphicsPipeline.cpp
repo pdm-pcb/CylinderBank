@@ -41,20 +41,35 @@ GraphicsPipeline::GraphicsPipeline(LogicalDevice const &device, Config const &co
         };
     }
 
-    std::array<vk::PipelineShaderStageCreateInfo, 2> const shader_stages {
+    std::array const shader_stages {
         vk::PipelineShaderStageCreateInfo {
+            .pNext { },
+            .flags { },
             .stage = vk::ShaderStageFlagBits::eVertex,
             .module = config.vertex_shader,
             .pName = "main",
+            .pSpecializationInfo { },
         },
         vk::PipelineShaderStageCreateInfo {
+            .pNext { },
+            .flags { },
             .stage = vk::ShaderStageFlagBits::eFragment,
             .module = config.fragment_shader,
             .pName = "main",
+            .pSpecializationInfo { },
         },
     };
 
-    vk::PipelineVertexInputStateCreateInfo const vertex_input { };
+    vk::PipelineVertexInputStateCreateInfo const vertex_input {
+        .pNext { },
+        .flags { },
+        .vertexBindingDescriptionCount =
+            static_cast<std::uint32_t>(config.vertex_bindings.size()),
+        .pVertexBindingDescriptions = config.vertex_bindings.data(),
+        .vertexAttributeDescriptionCount =
+            static_cast<std::uint32_t>(config.vertex_attributes.size()),
+        .pVertexAttributeDescriptions = config.vertex_attributes.data(),
+    };
 
     vk::PipelineInputAssemblyStateCreateInfo const input_assembly {
         .topology = vk::PrimitiveTopology::eTriangleList,

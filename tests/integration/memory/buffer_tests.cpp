@@ -138,11 +138,8 @@ TEST_F(ValidatedVulkanMemory, AllocatesReadbackBuffer)
 
 TEST_F(ValidatedVulkanMemory, ReleasesBufferAllocation)
 {
-    ::VmaTotalStatistics stats { };
-    ::vmaCalculateStatistics(_allocator->handle(), &stats);
-
-    EXPECT_EQ(stats.total.statistics.allocationCount, 0U);
-    EXPECT_EQ(stats.total.statistics.allocationBytes, 0U);
+    EXPECT_EQ(allocation_count(), 0U);
+    EXPECT_EQ(allocation_bytes(), 0U);
 
     {
         Buffer const buffer {
@@ -156,14 +153,12 @@ TEST_F(ValidatedVulkanMemory, ReleasesBufferAllocation)
         ASSERT_TRUE(static_cast<bool>(buffer.handle()));
         EXPECT_EQ(buffer.size(), 128U);
 
-        ::vmaCalculateStatistics(_allocator->handle(), &stats);
-        EXPECT_EQ(stats.total.statistics.allocationCount, 1U);
-        EXPECT_GE(stats.total.statistics.allocationBytes, buffer.size());
+        EXPECT_EQ(allocation_count(), 1U);
+        EXPECT_GE(allocation_bytes(), buffer.size());
     }
 
-    ::vmaCalculateStatistics(_allocator->handle(), &stats);
-    EXPECT_EQ(stats.total.statistics.allocationCount, 0U);
-    EXPECT_EQ(stats.total.statistics.allocationBytes, 0U);
+    EXPECT_EQ(allocation_count(), 0U);
+    EXPECT_EQ(allocation_bytes(), 0U);
 }
 
 TEST_F(ValidatedVulkanMemory, DevicePreferredBufferRejectsHostWrite)

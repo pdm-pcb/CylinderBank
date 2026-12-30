@@ -3,6 +3,8 @@
 #include <gtest/gtest.h>
 #include <vulkan/vulkan_raii.hpp>
 
+#include <chrono>
+
 namespace cb::vulkan
 {
 

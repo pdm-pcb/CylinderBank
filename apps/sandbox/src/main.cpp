@@ -73,12 +73,12 @@ int main(int argc, char *argv[])
     }
     catch(std::exception const &ex)
     {
-        ::SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "%s", ex.what());
+        ::SDL_LogError(::SDL_LOG_CATEGORY_APPLICATION, "%s", ex.what());
         exit_code = EXIT_FAILURE;
     }
     catch(...)
     {
-        ::SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Unknown fatal exception");
+        ::SDL_LogError(::SDL_LOG_CATEGORY_APPLICATION, "Unknown fatal exception");
         exit_code = EXIT_FAILURE;
     }
 

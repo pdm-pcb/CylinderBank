@@ -1,6 +1,7 @@
 #include "CylinderBank/vulkan/images/image_barriers.hpp"
 #include "CylinderBank/vulkan/images/image_subresource.hpp"
 #include "CylinderBank/vulkan/images/Image.hpp"
+#include "CylinderBank/vulkan/commands/record_and_wait.hpp"
 #include "fixtures/ValidatedVulkanMemory.hpp"
 
 #include <gtest/gtest.h>
@@ -24,22 +25,24 @@ TEST_F(ValidatedVulkanMemory, TransitionsImageLayout)
         image.description(),
         vk::ImageAspectFlagBits::eColor);
 
-    record_and_wait([&](vk::CommandBuffer const cmd)
-    {
-        auto const barrier = make_image_barrier(
-            image.handle(),
-            range,
-            {
-                .layout = vk::ImageLayout::eUndefined,
-            },
-            {
-                .layout = vk::ImageLayout::eTransferDstOptimal,
-                .stages = vk::PipelineStageFlagBits2::eCopy,
-                .access = vk::AccessFlagBits2::eTransferWrite,
-            });
+    record_and_wait(
+        *_logical_device,
+        [&](vk::CommandBuffer const cmd)
+        {
+            auto const barrier = make_image_barrier(
+                image.handle(),
+                range,
+                {
+                    .layout = vk::ImageLayout::eUndefined,
+                },
+                {
+                    .layout = vk::ImageLayout::eTransferDstOptimal,
+                    .stages = vk::PipelineStageFlagBits2::eCopy,
+                    .access = vk::AccessFlagBits2::eTransferWrite,
+                });
 
-        record_image_barrier(cmd, barrier);
-    });
+            record_image_barrier(cmd, barrier);
+        });
 }
 
 } // namespace cb::vulkan

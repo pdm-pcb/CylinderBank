@@ -1,3 +1,4 @@
+#include "CylinderBank/vulkan/commands/record_and_wait.hpp"
 #include "CylinderBank/vulkan/devices/LogicalDevice.hpp"
 #include "CylinderBank/vulkan/images/DepthTarget.hpp"
 #include "CylinderBank/vulkan/images/depth_format.hpp"
@@ -5,10 +6,10 @@
 #include "CylinderBank/vulkan/pipelines/PipelineLayout.hpp"
 #include "CylinderBank/vulkan/shaders/ShaderModule.hpp"
 #include "CylinderBank/vulkan/shaders/spirv.hpp"
-
+#include "MeshVertexFormat.hpp"
 #include "fixtures/ValidatedVulkanMemory.hpp"
+#include "make_test_pipeline.hpp"
 #include "render_helpers.hpp"
-#include "make_depth_pipeline.hpp"
 
 #include <gtest/gtest.h>
 
@@ -79,7 +80,7 @@ TEST_F(ValidatedVulkanMemory, RejectsDepthTestWithoutDepthFormat)
 
     // --------------------------------------------------------------------------------------------
     // fail to build the pipeline
-    auto const shader_dir = std::filesystem::path { CB_TRIANGLE_SHADER_DIR };
+    auto const shader_dir = std::filesystem::path { CB_COMPILED_SHADER_DIR };
 
     auto const vertex_code = load_spirv(shader_dir / "02depth_test.vert.spv");
 
@@ -103,7 +104,6 @@ TEST_F(ValidatedVulkanMemory, RejectsDepthTestWithoutDepthFormat)
 }
 
 // Verifies normal depth testing, while covering for the painter's algorithm
-
 namespace
 {
 enum class DrawOrder : uint8_t
@@ -200,9 +200,13 @@ TEST_P(DepthRenderingTest, OcclusionIsIndependentOfDrawOrder)
 
     // --------------------------------------------------------------------------------------------
     // build the pipeline
-    auto const pipeline = make_depth_pipeline(*_logical_device,
+    auto const pipeline = make_test_pipeline(*_logical_device,
                                               color_image.description().format,
-                                              depth_target.format());
+                                              depth_target.format(),
+                                              "02depth_test.vert.spv",
+                                              "02depth_test.frag.spv",
+                                              { },
+                                              { });
 
     // --------------------------------------------------------------------------------------------
     // other pipeline-y things
@@ -221,6 +225,7 @@ TEST_P(DepthRenderingTest, OcclusionIsIndependentOfDrawOrder)
     };
 
     record_and_wait(
+        *_logical_device,
         [&](vk::CommandBuffer const cmd)
         {
             auto const pre_render =
@@ -241,15 +246,15 @@ TEST_P(DepthRenderingTest, OcclusionIsIndependentOfDrawOrder)
             record_depth_barrier_for_clear(cmd, depth_target);
 
             vk::RenderingInfo const rendering {
-            .renderArea = {
-                .offset = { .x = 0, .y = 0 },
-                .extent = extent,
-            },
-            .layerCount = 1U,
-            .colorAttachmentCount = 1U,
-            .pColorAttachments = &color_attachment,
-            .pDepthAttachment = &depth_attachment,
-        };
+                .renderArea = {
+                    .offset = { .x = 0, .y = 0 },
+                    .extent = extent,
+                },
+                .layerCount = 1U,
+                .colorAttachmentCount = 1U,
+                .pColorAttachments = &color_attachment,
+                .pDepthAttachment = &depth_attachment,
+            };
 
             cmd.beginRendering(rendering);
 
@@ -427,9 +432,13 @@ TEST_F(ValidatedVulkanMemory, ClearsDepthBetweenRenderingPasses)
 
     // --------------------------------------------------------------------------------------------
     // build the pipeline
-    auto const pipeline = make_depth_pipeline(*_logical_device,
+    auto const pipeline = make_test_pipeline(*_logical_device,
                                               color_image.description().format,
-                                              depth_target.format());
+                                              depth_target.format(),
+                                              "02depth_test.vert.spv",
+                                              "02depth_test.frag.spv",
+                                              { },
+                                              { });
 
     // --------------------------------------------------------------------------------------------
     // other pipeline-y things
@@ -448,6 +457,7 @@ TEST_F(ValidatedVulkanMemory, ClearsDepthBetweenRenderingPasses)
     };
 
     record_and_wait(
+        *_logical_device,
         [&](vk::CommandBuffer const cmd)
         {
             auto const pre_render =
@@ -620,9 +630,13 @@ TEST_F(ValidatedVulkanMemory, RendersWithoutDepthAttachment)
 
     // --------------------------------------------------------------------------------------------
     // build the pipeline
-    auto const pipeline = make_depth_pipeline(*_logical_device,
+    auto const pipeline = make_test_pipeline(*_logical_device,
                                               color_image.description().format,
-                                              vk::Format::eUndefined);
+                                              vk::Format::eUndefined,
+                                              "02depth_test.vert.spv",
+                                              "02depth_test.frag.spv",
+                                              { },
+                                              { });
 
     // --------------------------------------------------------------------------------------------
     // other pipeline-y things
@@ -641,6 +655,7 @@ TEST_F(ValidatedVulkanMemory, RendersWithoutDepthAttachment)
     };
 
     record_and_wait(
+        *_logical_device,
         [&](vk::CommandBuffer const cmd)
         {
             auto const pre_render =

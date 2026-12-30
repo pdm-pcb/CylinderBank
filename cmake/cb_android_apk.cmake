@@ -248,8 +248,8 @@ cb_stage_apk_entry("${dex}" "classes.dex")
 
 foreach(shader IN ITEMS 01triangle.vert.spv 01triangle.frag.spv)
     cb_stage_apk_entry(
-        "${CB_TRIANGLE_SHADER_DIR}/${shader}"
-        "assets/shaders/triangle/${shader}"
+        "${CB_COMPILED_SHADER_DIR}/${shader}"
+        "assets/shaders/${shader}"
         cylinderbank_triangle_shaders
     )
 endforeach()

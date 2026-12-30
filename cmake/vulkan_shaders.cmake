@@ -11,7 +11,7 @@ else()
 endif()
 
 set(shader_source_dir "${PROJECT_SOURCE_DIR}/assets/shaders")
-set(CB_TRIANGLE_SHADER_DIR "${PROJECT_BINARY_DIR}/shaders/triangle")
+set(CB_COMPILED_SHADER_DIR "${PROJECT_BINARY_DIR}/shaders/")
 
 set(shader_outputs)
 
@@ -24,17 +24,19 @@ if(BUILD_TESTING AND CB_ENABLE_VULKAN_INTEGRATION_TESTS)
     list(APPEND shader_sources
         "02depth_test.vert"
         "02depth_test.frag"
+        "03procedural_mesh.vert"
+        "03procedural_mesh.frag"
     )
 endif()
 
 foreach(shader IN LISTS shader_sources)
     set(shader_source "${shader_source_dir}/${shader}")
-    set(shader_output "${CB_TRIANGLE_SHADER_DIR}/${shader}.spv")
+    set(shader_output "${CB_COMPILED_SHADER_DIR}/${shader}.spv")
 
     add_custom_command(
         OUTPUT "${shader_output}"
         COMMAND
-            "${CMAKE_COMMAND}" -E make_directory "${CB_TRIANGLE_SHADER_DIR}"
+            "${CMAKE_COMMAND}" -E make_directory "${CB_COMPILED_SHADER_DIR}"
         COMMAND
             "${shader_compiler}"
             --target-env=vulkan1.3

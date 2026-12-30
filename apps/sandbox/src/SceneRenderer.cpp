@@ -13,8 +13,8 @@ namespace cb::sandbox
 SceneShaders load_scene_shaders()
 {
     return {
-        .vertex = load_shader_asset("shaders/triangle/01triangle.vert.spv"),
-        .fragment = load_shader_asset("shaders/triangle/01triangle.frag.spv"),
+        .vertex = load_shader_asset("shaders/01triangle.vert.spv"),
+        .fragment = load_shader_asset("shaders/01triangle.frag.spv"),
     };
 }
 

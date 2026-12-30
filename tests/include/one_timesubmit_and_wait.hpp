@@ -11,44 +11,6 @@
 
 namespace cb::vulkan
 {
-[[nodiscard]] inline
-vk::Result submit_and_wait(LogicalDevice const &logical_device,
-                           vk::raii::CommandBuffer const &cmd_buffer)
-{
-    vk::CommandBufferSubmitInfo cmd_submit_info {
-        .commandBuffer = *cmd_buffer,
-        .deviceMask = 1U,
-    };
-
-    vk::SubmitInfo2 const submit_info {
-        .commandBufferInfoCount = 1U,
-        .pCommandBufferInfos = &cmd_submit_info,
-    };
-
-    auto const &device = logical_device.native();
-    auto const &queue = logical_device.graphics_queue();
-
-    vk::raii::Fence const fence {
-        device,
-        vk::FenceCreateInfo { },
-    };
-
-    queue.submit2(submit_info, *fence);
-
-    using namespace std::chrono_literals;
-    auto constexpr timeout = static_cast<uint64_t>(std::chrono::nanoseconds{ 5s }.count());
-
-    auto const result = device.waitForFences(*fence,
-                                             vk::True,
-                                             timeout);
-
-    if (result == vk::Result::eTimeout)
-    {
-        queue.waitIdle();
-    }
-
-    return result;
-}
 
 [[nodiscard]] inline
 vk::Result one_time_submit_and_wait(LogicalDevice const &logical_device,

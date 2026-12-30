@@ -110,6 +110,11 @@ if(CB_ENABLE_VULKAN)
                 "integration/commands/semaphore_tests.cpp"
                 "integration/presentation/presentation_frame_tests.cpp"
                 "integration/images/depth_rendering_tests.cpp"
+                "integration/pipelines/indexed_rendering_tests.cpp"
+
+                # Will eventually move into an engine subsystem
+                "${PROJECT_SOURCE_DIR}/apps/sandbox/src/MeshData.cpp"
+                "${PROJECT_SOURCE_DIR}/apps/sandbox/src/GPUMesh.cpp"
         )
 
         target_link_libraries(
@@ -125,6 +130,7 @@ if(CB_ENABLE_VULKAN)
             cylinderbank_integration_tests
             PRIVATE
                 "${CMAKE_CURRENT_SOURCE_DIR}/include"
+                "${PROJECT_SOURCE_DIR}/apps/sandbox/src"
         )
 
         target_precompile_headers(
@@ -164,7 +170,7 @@ if(CB_ENABLE_VULKAN)
         target_compile_definitions(
             cylinderbank_integration_tests
             PRIVATE
-                "CB_TRIANGLE_SHADER_DIR=\"${CB_TRIANGLE_SHADER_DIR}\""
+                "CB_COMPILED_SHADER_DIR=\"${CB_COMPILED_SHADER_DIR}\""
         )
 
         add_dependencies(

@@ -11,6 +11,7 @@ set(sandbox_sources
     "src/SmokeTest.cpp"
     "src/WindowLifecycle.cpp"
     "src/MeshData.cpp"
+    "src/GPUMesh.cpp"
 )
 
 if(ANDROID)
@@ -46,14 +47,14 @@ add_dependencies(
 if(ANDROID)
     include(cb_android_apk)
 else()
-    set(sandbox_shader_dir "$<TARGET_FILE_DIR:cylinderbank_sandbox>/shaders/triangle")
+    set(sandbox_shader_dir "$<TARGET_FILE_DIR:cylinderbank_sandbox>/shaders")
 
     add_custom_target(
         cylinderbank_sandbox_assets
         COMMAND "${CMAKE_COMMAND}" -E make_directory "${sandbox_shader_dir}"
         COMMAND "${CMAKE_COMMAND}" -E copy_if_different
-            "${CB_TRIANGLE_SHADER_DIR}/01triangle.vert.spv"
-            "${CB_TRIANGLE_SHADER_DIR}/01triangle.frag.spv"
+            "${CB_COMPILED_SHADER_DIR}/01triangle.vert.spv"
+            "${CB_COMPILED_SHADER_DIR}/01triangle.frag.spv"
             "${sandbox_shader_dir}"
         VERBATIM
     )

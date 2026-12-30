@@ -62,7 +62,7 @@ if(CB_ENABLE_VULKAN AND
    (CB_ENABLE_SANDBOX OR
     (BUILD_TESTING AND CB_ENABLE_VULKAN_INTEGRATION_TESTS)))
 
-    include(triangle_shaders)
+    include(vulkan_shaders)
 endif()
 
 if(ANDROID)

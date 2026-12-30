@@ -66,7 +66,7 @@ struct Session
     cb::vulkan::Instance const &instance;
     SceneShaders const &shaders;
     WindowLifecycle &lifecycle;
-    bool smoke_test;
+    bool smoke_test { false };
     std::size_t surface_generation { 0U };
     std::size_t swapchain_generation { 0U };
 };
@@ -91,16 +91,16 @@ void wait_idle_after_failure(cb::vulkan::LogicalDevice const &device) noexcept
     }
     catch(std::exception const &ex)
     {
-        ::SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Device wait idle failed: %s", ex.what());
+        ::SDL_LogError(::SDL_LOG_CATEGORY_APPLICATION, "Device wait idle failed: %s", ex.what());
     }
     catch(...)
     {
-        ::SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Unknown device wait idle failure");
+        ::SDL_LogError(::SDL_LOG_CATEGORY_APPLICATION, "Unknown device wait idle failure");
     }
 }
 
 [[nodiscard]]
-FrameLoopOutcome run_frames(Session &session,
+FrameLoopOutcome run_frames(Session const &session,
                             cb::vulkan::LogicalDevice const &device,
                             cb::vulkan::Swapchain const &swapchain,
                             vk::Extent2D const requested_extent,
@@ -121,7 +121,10 @@ FrameLoopOutcome run_frames(Session &session,
     {
         if(session.lifecycle.retirement_requested())
         {
-            return { FrameLoopResult::RecreateSurface, "lifecycle or gate revocation" };
+            return {
+                .result = FrameLoopResult::RecreateSurface,
+                .reason = "lifecycle or gate revocation",
+            };
         }
 
         session.lifecycle.poll_events(true);
@@ -133,20 +136,29 @@ FrameLoopOutcome run_frames(Session &session,
 
         if(session.lifecycle.retirement_requested() || !session.lifecycle.native_window_available())
         {
-            return { FrameLoopResult::RecreateSurface, "lifecycle or surface unavailable" };
+            return {
+                .result = FrameLoopResult::RecreateSurface,
+                .reason = "lifecycle or surface unavailable",
+            };
         }
 
         auto const current_extent = drawable_extent(session.lifecycle.window());
         if(!current_extent || *current_extent != requested_extent)
         {
-            return { FrameLoopResult::RecreateSwapchain, "drawable extent changed" };
+            return {
+                .result = FrameLoopResult::RecreateSwapchain,
+                .reason = "drawable extent changed",
+            };
         }
 
         // Closure between this check and present_frame remains covered by
         // the lease; do not start another frame after observing revocation.
         if(session.lifecycle.retirement_requested())
         {
-            return { FrameLoopResult::RecreateSurface, "lifecycle or gate revocation" };
+            return {
+                .result = FrameLoopResult::RecreateSurface,
+                .reason = "lifecycle or gate revocation",
+            };
         }
 
         // The render iteration is the future handoff point for a scene
@@ -156,10 +168,16 @@ FrameLoopOutcome run_frames(Session &session,
         switch(result)
         {
         case cb::vulkan::FrameResult::SurfaceLost:
-            return { FrameLoopResult::SurfaceLost, "VK_ERROR_SURFACE_LOST_KHR" };
+            return {
+                .result = FrameLoopResult::SurfaceLost,
+                .reason = "VK_ERROR_SURFACE_LOST_KHR",
+            };
 
         case cb::vulkan::FrameResult::OutOfDate:
-            return { FrameLoopResult::RecreateSwapchain, "VK_ERROR_OUT_OF_DATE_KHR" };
+            return {
+                .result = FrameLoopResult::RecreateSwapchain,
+                .reason = "VK_ERROR_OUT_OF_DATE_KHR",
+            };
 
         case cb::vulkan::FrameResult::Presented:
         case cb::vulkan::FrameResult::PresentedSuboptimal:
@@ -177,7 +195,7 @@ FrameLoopOutcome run_frames(Session &session,
         }
     }
 
-    return { FrameLoopResult::Quit, "quit" };
+    return { .result = FrameLoopResult::Quit, .reason = "quit" };
 }
 
 // All device/scene resources are scoped to this invocation. The caller
@@ -224,8 +242,8 @@ SurfaceResult render_surface(Session &session, bool &made_progress)
 
     show_window(session.lifecycle.window());
 
-    unsigned completed_smoke_generations = 0U;
-    constexpr unsigned required_smoke_generations = 2U;
+    std::uint32_t completed_smoke_generations = 0U;
+    constexpr std::uint32_t required_smoke_generations = 2U;
 
     while(true)
     {
@@ -331,7 +349,7 @@ SurfaceResult render_surface(Session &session, bool &made_progress)
         catch(...)
         {
             wait_idle_after_failure(device);
-            ::SDL_LogError(SDL_LOG_CATEGORY_APPLICATION,
+            ::SDL_LogError(::SDL_LOG_CATEGORY_APPLICATION,
                            "Swapchain generation %zu: failed; %zu frames presented",
                            generation, presented);
             throw;
@@ -381,18 +399,18 @@ SurfaceResult render_surface(Session &session, bool &made_progress)
     NativeSurfaceLease const lease;
     if(!lease || (!session.smoke_test && session.lifecycle.retirement_requested()))
     {
-        return { SurfaceResult::Retired };
+        return { .result = SurfaceResult::Retired };
     }
 
     if(!session.lifecycle.can_create_surface())
     {
-        return { SurfaceResult::NotReady };
+        return { .result = SurfaceResult::NotReady };
     }
 
     auto const generation = ++session.surface_generation;
     ::SDL_Log("Surface generation %zu: begin", generation);
 
-    SurfaceOutcome outcome { SurfaceResult::Retired };
+    SurfaceOutcome outcome { .result = SurfaceResult::Retired };
     try
     {
         outcome.result = render_surface(session, outcome.made_progress);
@@ -401,8 +419,9 @@ SurfaceResult render_surface(Session &session, bool &made_progress)
     {
         if(session.smoke_test)
         {
-            ::SDL_LogError(SDL_LOG_CATEGORY_APPLICATION,
-                           "Surface generation %zu: lost during smoke test", generation);
+            ::SDL_LogError(::SDL_LOG_CATEGORY_APPLICATION,
+                           "Surface generation %zu: lost during smoke test",
+                           generation);
             throw;
         }
 
@@ -410,8 +429,9 @@ SurfaceResult render_surface(Session &session, bool &made_progress)
     }
     catch(...)
     {
-        ::SDL_LogError(SDL_LOG_CATEGORY_APPLICATION,
-                       "Surface generation %zu: unwound after fatal failure", generation);
+        ::SDL_LogError(::SDL_LOG_CATEGORY_APPLICATION,
+                       "Surface generation %zu: unwound after fatal failure",
+                       generation);
         throw;
     }
 
@@ -452,8 +472,8 @@ void run_presentation(WindowLifecycle &lifecycle,
         return;
     }
 
-    unsigned consecutive_surface_losses = 0U;
-    constexpr unsigned max_surface_loss_retries = 3U;
+    std::uint32_t consecutive_surface_losses = 0U;
+    constexpr std::uint32_t max_surface_loss_retries = 3U;
 
     while(!session.lifecycle.quit_requested())
     {
