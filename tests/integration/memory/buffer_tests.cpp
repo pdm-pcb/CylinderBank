@@ -9,7 +9,6 @@
 #include <cstddef>
 #include <stdexcept>
 #include <type_traits>
-#include <vk_mem_alloc.h>
 #include <vulkan/vulkan.hpp>
 
 namespace cb::vulkan

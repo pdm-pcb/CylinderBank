@@ -1,9 +1,12 @@
 #include "Presentation.hpp"
 
 #include "CylinderBank/vulkan/Instance.hpp"
+#include "CylinderBank/vulkan/RequestedExtensions.hpp"
 #include "CylinderBank/vulkan/devices/LogicalDevice.hpp"
 #include "CylinderBank/vulkan/devices/PhysicalDevice.hpp"
 #include "CylinderBank/vulkan/devices/physical_device_selection.hpp"
+#include "CylinderBank/vulkan/presentation/PresentationFrame.hpp"
+#include "CylinderBank/vulkan/presentation/Swapchain.hpp"
 #include "CylinderBank/vulkan/presentation/present_frame.hpp"
 
 #include "Diagnostics.hpp"
@@ -22,6 +25,7 @@
 #include <optional>
 #include <stdexcept>
 #include <string>
+#include <vulkan/vulkan.hpp>
 
 namespace cb::sandbox
 {

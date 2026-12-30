@@ -8,6 +8,7 @@
 #include "CylinderBank/vulkan/shaders/ShaderModule.hpp"
 
 #include <filesystem>
+#include <vulkan/vulkan.hpp>
 
 namespace cb::vulkan
 {

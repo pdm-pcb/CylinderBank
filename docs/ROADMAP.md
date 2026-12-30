@@ -60,7 +60,7 @@ Milestones are roughly ordered by dependency, and everything is aspirational.
 
 ### M2 — Interactive rendering sandbox
 - [x] Depth testing and depth attachments
-- [ ] Vertex/index buffers, mesh representation, and procedural geometry
+- [x] Vertex/index buffers, mesh representation, and procedural geometry
 - [ ] Uniform buffers, descriptor sets, push constants, and shader resource binding
 - [ ] Textures, samplers, filtering, and mipmap generation
 - [ ] Consolidate device feature discovery, negotiation, and enablement

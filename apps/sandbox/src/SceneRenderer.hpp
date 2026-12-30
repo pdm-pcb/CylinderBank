@@ -8,7 +8,7 @@
 #include <optional>
 #include <vector>
 
-#include <vulkan/vulkan_raii.hpp>
+#include <vulkan/vulkan.hpp>
 
 namespace cb::vulkan
 {

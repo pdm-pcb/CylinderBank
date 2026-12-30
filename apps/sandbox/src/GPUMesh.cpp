@@ -2,6 +2,13 @@
 #include "MeshData.hpp"
 
 #include "CylinderBank/vulkan/commands/record_and_wait.hpp"
+#include "CylinderBank/vulkan/memory/memory_access.hpp"
+
+#include <array>
+#include <cstdint>
+#include <span>
+#include <utility>
+#include <vulkan/vulkan.hpp>
 
 namespace cb::sandbox
 {

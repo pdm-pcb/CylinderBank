@@ -2,6 +2,10 @@
 
 #include <gtest/gtest.h>
 
+#include <array>
+#include <stdexcept>
+#include <vulkan/vulkan.hpp>
+
 namespace cb::vulkan
 {
 

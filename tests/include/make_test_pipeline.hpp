@@ -8,6 +8,9 @@
 #include "CylinderBank/vulkan/shaders/spirv.hpp"
 
 #include <filesystem>
+#include <span>
+#include <string_view>
+#include <vulkan/vulkan.hpp>
 
 namespace cb::vulkan
 {

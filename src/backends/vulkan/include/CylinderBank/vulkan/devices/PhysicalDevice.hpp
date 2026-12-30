@@ -4,6 +4,10 @@
 #include "CylinderBank/vulkan/devices/physical_device_selection.hpp"
 #include "CylinderBank/vulkan/devices/physical_device_eval.hpp"
 
+#include <string>
+#include <string_view>
+#include <vector>
+
 #include <vulkan/vulkan_raii.hpp>
 
 namespace cb::vulkan

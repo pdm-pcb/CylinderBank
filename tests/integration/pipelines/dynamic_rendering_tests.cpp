@@ -2,7 +2,6 @@
 #include "CylinderBank/vulkan/images/ImageView.hpp"
 #include "CylinderBank/vulkan/images/image_barriers.hpp"
 #include "CylinderBank/vulkan/images/image_subresource.hpp"
-#include "CylinderBank/vulkan/pipelines/PipelineLayout.hpp"
 #include "CylinderBank/vulkan/pipelines/GraphicsPipeline.hpp"
 #include "CylinderBank/vulkan/memory/Buffer.hpp"
 #include "CylinderBank/vulkan/memory/memory_access.hpp"
@@ -13,13 +12,10 @@
 #include "render_helpers.hpp"
 
 #include <array>
+#include <cstddef>
 #include <cstdint>
-#include <filesystem>
-#include <fstream>
 #include <gtest/gtest.h>
 #include <span>
-#include <stdexcept>
-#include <vector>
 #include <vulkan/vulkan.hpp>
 
 namespace cb::vulkan

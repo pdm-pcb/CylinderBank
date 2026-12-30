@@ -1,11 +1,18 @@
 #include "CylinderBank/vulkan/commands/submit_and_wait.hpp"
+#include "CylinderBank/vulkan/devices/LogicalDevice.hpp"
 #include "CylinderBank/vulkan/memory/Buffer.hpp"
+#include "CylinderBank/vulkan/memory/memory_access.hpp"
 #include "CylinderBank/vulkan/presentation/PresentationFrame.hpp"
 #include "fixtures/ValidatedVulkanDevice.hpp"
 #include "fixtures/ValidatedVulkanMemory.hpp"
 
-#include <future>
 #include <gtest/gtest.h>
+
+#include <array>
+#include <cstdint>
+#include <span>
+#include <utility>
+#include <vulkan/vulkan.hpp>
 
 namespace cb::vulkan
 {

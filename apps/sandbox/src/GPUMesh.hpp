@@ -3,6 +3,7 @@
 
 #include "CylinderBank/vulkan/memory/Buffer.hpp"
 
+#include <cstdint>
 #include <vulkan/vulkan.hpp>
 
 namespace cb::vulkan

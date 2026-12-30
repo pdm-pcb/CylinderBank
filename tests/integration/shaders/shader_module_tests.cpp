@@ -1,12 +1,16 @@
+#include "CylinderBank/vulkan/devices/LogicalDevice.hpp"
 #include "CylinderBank/vulkan/shaders/ShaderModule.hpp"
 #include "CylinderBank/vulkan/shaders/spirv.hpp"
 #include "fixtures/ValidatedVulkanDevice.hpp"
 
 #include <gtest/gtest.h>
+#include <array>
 #include <cstdint>
 #include <filesystem>
 #include <span>
+#include <stdexcept>
 #include <type_traits>
+#include <utility>
 
 namespace cb::vulkan
 {

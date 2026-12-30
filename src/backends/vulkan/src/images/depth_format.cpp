@@ -2,6 +2,13 @@
 
 #include "CylinderBank/vulkan/devices/PhysicalDevice.hpp"
 
+#include <algorithm>
+#include <optional>
+#include <span>
+#include <stdexcept>
+#include <vector>
+#include <vulkan/vulkan.hpp>
+
 namespace cb::vulkan
 {
 

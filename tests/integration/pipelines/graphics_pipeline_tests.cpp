@@ -1,3 +1,4 @@
+#include "CylinderBank/vulkan/devices/LogicalDevice.hpp"
 #include "CylinderBank/vulkan/pipelines/GraphicsPipeline.hpp"
 #include "CylinderBank/vulkan/pipelines/PipelineLayout.hpp"
 #include "CylinderBank/vulkan/shaders/ShaderModule.hpp"
@@ -7,6 +8,10 @@
 
 #include <gtest/gtest.h>
 #include <filesystem>
+#include <stdexcept>
+#include <type_traits>
+#include <utility>
+#include <vulkan/vulkan.hpp>
 
 namespace cb::vulkan
 {

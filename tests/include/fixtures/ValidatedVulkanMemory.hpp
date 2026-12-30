@@ -5,6 +5,7 @@
 #include "CylinderBank/vulkan/memory/MemoryAllocator.hpp"
 
 #include <memory>
+#include <vk_mem_alloc.h>
 
 namespace cb::vulkan
 {

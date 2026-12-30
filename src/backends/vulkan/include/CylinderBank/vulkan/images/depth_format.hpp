@@ -3,9 +3,9 @@
 
 #include <vulkan/vulkan.hpp>
 
-#include <vector>
 #include <array>
 #include <optional>
+#include <span>
 
 namespace cb::vulkan
 {

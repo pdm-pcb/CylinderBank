@@ -8,6 +8,8 @@
 #include <vulkan/vulkan.hpp>
 
 #include <concepts>
+#include <stdexcept>
+#include <utility>
 
 namespace cb::vulkan
 {

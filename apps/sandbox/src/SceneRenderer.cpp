@@ -6,6 +6,7 @@
 
 #include <array>
 #include <stdexcept>
+#include <vulkan/vulkan.hpp>
 
 namespace cb::sandbox
 {

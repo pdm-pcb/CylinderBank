@@ -4,7 +4,6 @@
 #include "CylinderBank/vulkan/memory/Buffer.hpp"
 #include "CylinderBank/vulkan/memory/memory_access.hpp"
 #include "fixtures/ValidatedVulkanMemory.hpp"
-#include "one_timesubmit_and_wait.hpp"
 
 #include <algorithm>
 #include <array>

@@ -2,9 +2,14 @@
 
 #include "CylinderBank/vulkan/devices/PhysicalDevice.hpp"
 #include "CylinderBank/vulkan/devices/LogicalDevice.hpp"
+#include "CylinderBank/vulkan/images/ImageDesc.hpp"
 #include "CylinderBank/vulkan/images/depth_format.hpp"
 #include "CylinderBank/vulkan/images/image_barriers.hpp"
 #include "CylinderBank/vulkan/images/image_subresource.hpp"
+
+#include <format>
+#include <stdexcept>
+#include <vulkan/vulkan.hpp>
 
 namespace cb::vulkan
 {

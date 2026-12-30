@@ -1,8 +1,10 @@
 #include "CylinderBank/vulkan/commands/record_and_wait.hpp"
 #include "CylinderBank/vulkan/images/Image.hpp"
 #include "CylinderBank/vulkan/images/ImageView.hpp"
+#include "CylinderBank/vulkan/images/image_barriers.hpp"
 #include "CylinderBank/vulkan/images/image_subresource.hpp"
 #include "CylinderBank/vulkan/memory/Buffer.hpp"
+#include "CylinderBank/vulkan/memory/memory_access.hpp"
 #include "GPUMesh.hpp"
 #include "MeshData.hpp"
 #include "MeshVertexFormat.hpp"
@@ -14,8 +16,10 @@
 
 #include <type_traits>
 #include <array>
+#include <cstddef>
 #include <span>
 #include <utility>
+#include <vulkan/vulkan.hpp>
 
 static_assert(!std::is_default_constructible_v<cb::sandbox::GPUMesh>);
 

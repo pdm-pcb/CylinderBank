@@ -12,6 +12,7 @@
 #include <cstdint>
 #include <span>
 #include <algorithm>
+#include <type_traits>
 
 namespace cb::vulkan
 {

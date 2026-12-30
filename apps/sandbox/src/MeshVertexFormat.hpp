@@ -4,6 +4,8 @@
 #include "MeshData.hpp"
 
 #include <array>
+#include <cstddef>
+#include <cstdint>
 
 #include <vulkan/vulkan.hpp>
 

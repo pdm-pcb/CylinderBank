@@ -1,9 +1,11 @@
+#include "CylinderBank/vulkan/devices/LogicalDevice.hpp"
 #include "fixtures/ValidatedVulkanDevice.hpp"
 
 #include <gtest/gtest.h>
 #include <vulkan/vulkan_raii.hpp>
 
 #include <chrono>
+#include <cstdint>
 
 namespace cb::vulkan
 {

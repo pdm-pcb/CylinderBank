@@ -1,19 +1,32 @@
 #include "CylinderBank/vulkan/commands/record_and_wait.hpp"
 #include "CylinderBank/vulkan/devices/LogicalDevice.hpp"
 #include "CylinderBank/vulkan/images/DepthTarget.hpp"
+#include "CylinderBank/vulkan/images/Image.hpp"
+#include "CylinderBank/vulkan/images/ImageView.hpp"
 #include "CylinderBank/vulkan/images/depth_format.hpp"
+#include "CylinderBank/vulkan/images/image_barriers.hpp"
+#include "CylinderBank/vulkan/images/image_subresource.hpp"
+#include "CylinderBank/vulkan/memory/Buffer.hpp"
+#include "CylinderBank/vulkan/memory/memory_access.hpp"
 #include "CylinderBank/vulkan/pipelines/GraphicsPipeline.hpp"
 #include "CylinderBank/vulkan/pipelines/PipelineLayout.hpp"
 #include "CylinderBank/vulkan/shaders/ShaderModule.hpp"
 #include "CylinderBank/vulkan/shaders/spirv.hpp"
-#include "MeshVertexFormat.hpp"
 #include "fixtures/ValidatedVulkanMemory.hpp"
 #include "make_test_pipeline.hpp"
 #include "render_helpers.hpp"
 
 #include <gtest/gtest.h>
 
+#include <algorithm>
+#include <array>
+#include <cmath>
+#include <cstddef>
+#include <cstdint>
 #include <filesystem>
+#include <span>
+#include <stdexcept>
+#include <vulkan/vulkan.hpp>
 
 namespace cb::vulkan
 {

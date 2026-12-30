@@ -1,6 +1,8 @@
 #ifndef CYLINDERBANK_VULKAN_PIPELINES_GRAPHICSPIPELINE_HPP
 #define CYLINDERBANK_VULKAN_PIPELINES_GRAPHICSPIPELINE_HPP
 
+#include <span>
+
 #include <vulkan/vulkan_raii.hpp>
 
 namespace cb::vulkan
