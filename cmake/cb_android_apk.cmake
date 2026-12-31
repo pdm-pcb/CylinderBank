@@ -279,7 +279,7 @@ add_custom_target(
     DEPENDS ${payload_files}
 )
 
-set(payload_script "../tools/deployment/apk_payload.py")
+set(payload_script "${PROJECT_SOURCE_DIR}/tools/deployment/apk_payload.py")
 
 set(unsigned "${apk_root}/unsigned.apk")
 set(aligned "${apk_root}/aligned.apk")

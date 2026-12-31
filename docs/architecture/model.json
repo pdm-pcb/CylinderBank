@@ -1070,7 +1070,7 @@
       "summary": "Sandbox WSI presentation smoke path and exit checks.",
       "sources": [
         "apps/sandbox/src/SmokeTest.cpp",
-        "scripts/test_all.cmake"
+        "tools/test_all.cmake"
       ],
       "tests": [],
       "adrs": [],
@@ -1088,7 +1088,7 @@
       "summary": "Compiler presets, sanitizers and platform-aware test orchestration.",
       "sources": [
         "CMakePresets.json",
-        "scripts/test_all.cmake",
+        "tools/test_all.cmake",
         "docs/CI.md"
       ],
       "tests": [],
@@ -1152,7 +1152,7 @@
       "summary": "CMake-driven SDK packaging with SDL3 and native lifecycle support; no Gradle.",
       "sources": [
         "cmake/cb_android_apk.cmake",
-        "scripts/apk_payload.py",
+        "tools/apk_payload.py",
         "docs/BUILDING.md"
       ],
       "tests": [],

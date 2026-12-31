@@ -65,13 +65,13 @@ cmake --workflow --list-presets
 cmake --workflow --preset linux-x86-64-gcc-debug-workflow --fresh
 
 # Validate the native architecture matrix
-cmake -P scripts/test_all.cmake
+cmake -P tools/test_all.cmake
 
 # Validate Raspberry Pi 4 (select explicitly on the device)
-cmake -DCB_DEVICE_PROFILE=pi4 -P scripts/test_all.cmake
+cmake -DCB_DEVICE_PROFILE=pi4 -P tools/test_all.cmake
 
 # Delete the selected profile's build directories before validating
-cmake -DCB_DEVICE_PROFILE=pi4 -DCB_CLEAN=ON -P scripts/test_all.cmake
+cmake -DCB_DEVICE_PROFILE=pi4 -DCB_CLEAN=ON -P tools/test_all.cmake
 ```
 
 The local matrix covers GCC and Clang on x86-64 Linux, and MSVC and

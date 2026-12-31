@@ -39,7 +39,7 @@ Also available:
 | Linux | `gcc`, `clang` | `debug`, `release`, `sanitized` |
 | Windows | `msvc`, `clangcl` | `debug`, `release`; `sanitized` for MSVC |
 
-Development presets enable Sandbox, unit/integration tests and WSI tests, using x86-64-v3 or MSVC's AVX2 policy. Run the full local matrix with `cmake -P scripts/test_all.cmake`; Windows bootstraps its developer environment automatically. See [CI.md](docs/CI.md).
+Development presets enable Sandbox, unit/integration tests and WSI tests, using x86-64-v3 or MSVC's AVX2 policy. Run the full local matrix with `cmake -P tools/test_all.cmake`; Windows bootstraps its developer environment automatically. See [CI.md](docs/CI.md).
 
 ### Without presets
 
@@ -85,7 +85,7 @@ ctest --preset linux-arm64-gcc-pi4-release-test
 Use `-debug` for Debug. Pi 4 presets tune for Cortex-A72, use two build jobs, serialize tests, and disable automated WSI tests.
 
 ```sh
-cmake -DCB_DEVICE_PROFILE=pi4 -P scripts/test_all.cmake
+cmake -DCB_DEVICE_PROFILE=pi4 -P tools/test_all.cmake
 ```
 
 ### Without presets

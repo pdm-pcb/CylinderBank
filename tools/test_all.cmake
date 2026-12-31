@@ -1,6 +1,8 @@
 cmake_minimum_required(VERSION 3.31)
 
-include("../cmake/cb_normalize_architecture.cmake")
+cmake_path(GET CMAKE_CURRENT_LIST_DIR PARENT_PATH cb_root)
+
+include("${cb_root}/cmake/cb_normalize_architecture.cmake")
 
 cmake_host_system_information(
     RESULT raw_host_arch
@@ -62,9 +64,9 @@ if(CMAKE_HOST_WIN32 AND NOT CB_VS_ENV_READY)
 
     message(STATUS "Initializing Visual Studio x64 environment")
 
-    set(bootstrap "../build/bootstrap.cmd")
+    set(bootstrap "${cb_root}/build/bootstrap.cmd")
 
-    file(MAKE_DIRECTORY "../build")
+    file(MAKE_DIRECTORY "${cb_root}/build")
 
     file(WRITE "${bootstrap}"
         "@echo off\r\n"
@@ -122,8 +124,6 @@ endif()
 
 message(STATUS "CylinderBank: Validating ${CMAKE_HOST_SYSTEM_NAME} / ${host_arch} / ${CB_DEVICE_PROFILE}")
 
-set(root_dir "..")
-
 # Equivalent to CTest's normal automatic parallelism on a standalone run.
 include(ProcessorCount)
 ProcessorCount(test_jobs)
@@ -137,7 +137,7 @@ foreach(preset IN LISTS presets)
     message(STATUS "Validating ${preset} ===================================================")
 
     if(CB_CLEAN)
-        set(build_dir "${root_dir}/build/${preset}")
+        set(build_dir "${cb_root}/build/${preset}")
         message(STATUS "Removing ${build_dir}...")
         file(REMOVE_RECURSE "${build_dir}")
         if(EXISTS "${build_dir}")
@@ -148,7 +148,7 @@ foreach(preset IN LISTS presets)
     execute_process(
         COMMAND "${CMAKE_COMMAND}" -E env "CTEST_PARALLEL_LEVEL=${test_jobs}"
             "${CMAKE_COMMAND}" --workflow --preset "${preset}-workflow" --fresh
-        WORKING_DIRECTORY "${root_dir}"
+        WORKING_DIRECTORY "${cb_root}"
         COMMAND_ERROR_IS_FATAL ANY
     )
 endforeach()

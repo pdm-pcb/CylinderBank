@@ -85,12 +85,12 @@ runs:
       if: inputs.integration == 'true'
       shell: bash
       run: |
-        bash scripts/ci/provision_lavapipe.sh
+        bash tools/ciprovision_lavapipe.sh
     - name: Verify software Vulkan environment
       if: inputs.integration == 'true'
       shell: bash
       run: |
-        bash scripts/ci/verify_lavapipe.sh
+        bash tools/civerify_lavapipe.sh
     - name: Configure
       shell: bash
       env:
@@ -110,7 +110,7 @@ runs:
             "-DBUILD_DIR=build/${CB_CI_PRESET}" \
             "-DTOOLCHAIN=${CB_TOOLCHAIN}" \
             "-DPROFILE=${CB_PROFILE}" \
-            -P scripts/ci/verify_compiler.cmake
+            -P tools/civerify_compiler.cmake
     - name: Build
       shell: bash
       env:
@@ -133,7 +133,7 @@ runs:
       env:
         CB_CI_PRESET: ${{ inputs.preset }}
       run: |
-        python3 scripts/ci/verify_test_results.py "build/${CB_CI_PRESET}/test-results.xml"
+        python3 tools/civerify_test_results.py "build/${CB_CI_PRESET}/test-results.xml"
     - name: Vulkan integration tests
       if: inputs.integration == 'true'
       shell: bash
@@ -151,4 +151,4 @@ runs:
       env:
         CB_CI_PRESET: ${{ inputs.preset }}
       run: |
-        python3 scripts/ci/verify_test_results.py "build/${CB_CI_PRESET}/integration-results.xml"
+        python3 tools/civerify_test_results.py "build/${CB_CI_PRESET}/integration-results.xml"

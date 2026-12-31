@@ -280,7 +280,7 @@ TEST_F(ValidatedVulkanDevice, CreatesPipelineLayoutWithDescriptorSetsAndPushCons
         },
     };
 
-    auto const layout = PipelineLayout { *_logical_device, { }, ranges };
+    auto const layout = PipelineLayout { *_logical_device, layouts, ranges };
     EXPECT_TRUE(layout.handle());
 }
 
