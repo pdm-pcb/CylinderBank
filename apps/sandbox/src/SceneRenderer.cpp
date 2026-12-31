@@ -21,7 +21,7 @@ SceneShaders load_scene_shaders()
 
 SceneRenderer::SceneRenderer(cb::vulkan::LogicalDevice const &device)
     : _device { device },
-      _layout { device }
+      _layout { device, { }, { } }
 {
 }
 

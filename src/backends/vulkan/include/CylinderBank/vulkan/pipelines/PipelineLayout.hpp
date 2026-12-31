@@ -3,6 +3,8 @@
 
 #include <vulkan/vulkan_raii.hpp>
 
+#include <span>
+
 namespace cb::vulkan
 {
 
@@ -11,8 +13,14 @@ class LogicalDevice;
 class PipelineLayout final
 {
 public:
-    explicit PipelineLayout(LogicalDevice const &device);
-    explicit PipelineLayout(LogicalDevice const &&) = delete;
+    PipelineLayout(LogicalDevice const &logical_device,
+                   std::span<vk::DescriptorSetLayout const> descriptor_set_layouts,
+                   std::span<vk::PushConstantRange const> push_constant_ranges);
+
+    PipelineLayout(LogicalDevice const &&,
+                   std::span<vk::DescriptorSetLayout const>,
+                   std::span<vk::PushConstantRange const>) = delete;
+
     PipelineLayout() = delete;
 
     ~PipelineLayout() noexcept = default;

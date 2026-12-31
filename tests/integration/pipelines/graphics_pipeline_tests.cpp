@@ -108,7 +108,7 @@ TEST_F(ValidatedVulkanDevice, RejectsMissingPipelineLayout)
 
 TEST_F(ValidatedVulkanDevice, RejectsMissingVertexShader)
 {
-    PipelineLayout const layout   { *_logical_device };
+    PipelineLayout const layout   { *_logical_device, { }, { } };
     ShaderModule   const fragment { *_logical_device, fragment_code };
 
     GraphicsPipeline::Config const config {
@@ -123,7 +123,7 @@ TEST_F(ValidatedVulkanDevice, RejectsMissingVertexShader)
 
 TEST_F(ValidatedVulkanDevice, RejectsMissingFragmentShader)
 {
-    PipelineLayout const layout   { *_logical_device };
+    PipelineLayout const layout   { *_logical_device, { }, { } };
     ShaderModule   const vertex   { *_logical_device, vertex_code };
 
     GraphicsPipeline::Config const config {
@@ -138,7 +138,7 @@ TEST_F(ValidatedVulkanDevice, RejectsMissingFragmentShader)
 
 TEST_F(ValidatedVulkanDevice, RejectsUndefinedColorFormat)
 {
-    PipelineLayout const layout   { *_logical_device };
+    PipelineLayout const layout   { *_logical_device, { }, { } };
     ShaderModule   const vertex   { *_logical_device, vertex_code };
     ShaderModule   const fragment { *_logical_device, fragment_code };
 

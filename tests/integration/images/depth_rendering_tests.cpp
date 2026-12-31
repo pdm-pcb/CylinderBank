@@ -102,7 +102,7 @@ TEST_F(ValidatedVulkanMemory, RejectsDepthTestWithoutDepthFormat)
     ShaderModule const vertex { *_logical_device, vertex_code };
     ShaderModule const fragment { *_logical_device, fragment_code };
 
-    PipelineLayout const pipeline_layout { *_logical_device };
+    PipelineLayout const pipeline_layout { *_logical_device, { }, { } };
 
     GraphicsPipeline::Config const config {
         .layout = pipeline_layout.handle(),
@@ -214,12 +214,14 @@ TEST_P(DepthRenderingTest, OcclusionIsIndependentOfDrawOrder)
     // --------------------------------------------------------------------------------------------
     // build the pipeline
     auto const pipeline = make_test_pipeline(*_logical_device,
-                                              color_image.description().format,
-                                              depth_target.format(),
-                                              "02depth_test.vert.spv",
-                                              "02depth_test.frag.spv",
-                                              { },
-                                              { });
+                                             color_image.description().format,
+                                             depth_target.format(),
+                                             "02depth_test.vert.spv",
+                                             "02depth_test.frag.spv",
+                                             { },
+                                             { },
+                                             { },
+                                             { });
 
     // --------------------------------------------------------------------------------------------
     // other pipeline-y things
@@ -451,6 +453,8 @@ TEST_F(ValidatedVulkanMemory, ClearsDepthBetweenRenderingPasses)
                                               "02depth_test.vert.spv",
                                               "02depth_test.frag.spv",
                                               { },
+                                              { },
+                                              { },
                                               { });
 
     // --------------------------------------------------------------------------------------------
@@ -648,6 +652,8 @@ TEST_F(ValidatedVulkanMemory, RendersWithoutDepthAttachment)
                                               vk::Format::eUndefined,
                                               "02depth_test.vert.spv",
                                               "02depth_test.frag.spv",
+                                              { },
+                                              { },
                                               { },
                                               { });
 

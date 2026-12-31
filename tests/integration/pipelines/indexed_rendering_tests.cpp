@@ -173,7 +173,8 @@ TEST_F(ValidatedVulkanMemory, DrawsIndexed)
                                               "03procedural_mesh.vert.spv",
                                               "03procedural_mesh.frag.spv",
                                               cb::sandbox::vertex_bindings,
-                                              cb::sandbox::vertex_attributes);
+                                              cb::sandbox::vertex_attributes,
+                                              { }, { });
 
     // --------------------------------------------------------------------------------------------
     // other pipeline-y things

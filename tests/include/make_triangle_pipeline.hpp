@@ -24,7 +24,7 @@ GraphicsPipeline make_triangle_pipeline(LogicalDevice const &logical_device,
     ShaderModule const vertex   { logical_device, vertex_code };
     ShaderModule const fragment { logical_device, fragment_code };
 
-    PipelineLayout const layout { logical_device };
+    PipelineLayout const layout { logical_device, { }, { } };
 
     return GraphicsPipeline {
         logical_device,
