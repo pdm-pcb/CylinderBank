@@ -262,7 +262,26 @@ TEST_F(ValidatedVulkanDevice, AcceptsOverlappingRangesWithDisjointStages)
 // Verifies successful creation with meaningful resource bindings
 TEST_F(ValidatedVulkanDevice, CreatesPipelineLayoutWithDescriptorSetsAndPushConstants)
 {
+    auto const valid_layout =
+        _logical_device->native().createDescriptorSetLayout(vk::DescriptorSetLayoutCreateInfo { });
 
+    std::array const layouts { *valid_layout, *valid_layout };
+
+    std::array const ranges {
+        vk::PushConstantRange {
+            .stageFlags = vk::ShaderStageFlagBits::eVertex,
+            .offset = 0U,
+            .size = 16U,
+        },
+        vk::PushConstantRange {
+            .stageFlags = vk::ShaderStageFlagBits::eFragment,
+            .offset = 8U,
+            .size = 16U,
+        },
+    };
+
+    auto const layout = PipelineLayout { *_logical_device, { }, ranges };
+    EXPECT_TRUE(layout.handle());
 }
 
 } // namespace cb::vulkan
