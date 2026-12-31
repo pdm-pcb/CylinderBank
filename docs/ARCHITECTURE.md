@@ -1,5 +1,7 @@
 # Architecture
 
+See the [Architecture Explorer](architecture/README.md) for browsable subsystem, dependency, ownership, execution, data-flow, roadmap, and deployment views.
+
 ## Principles
 
 - Prefer values over unnecessary stateful objects and pure functions where practical

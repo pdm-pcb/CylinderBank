@@ -1,0 +1,2964 @@
+{
+  "schemaVersion": 1,
+  "snapshot": "47d3fdccf7be9771fc3d6c1a608c85a1dac8cdde",
+  "repository": "https://github.com/pdm-pcb/CylinderBank",
+  "root": "cb",
+  "nodes": [
+    {
+      "id": "cb",
+      "name": "CylinderBank",
+      "parent": null,
+      "status": "implemented",
+      "kind": "project",
+      "summary": "Modular C++ renderer and sandbox. Subsystem boundaries are logical documentation, not a commitment to separate CMake targets.",
+      "sources": [
+        "docs/ARCHITECTURE.md",
+        "docs/ROADMAP.md",
+        "CMakeLists.txt"
+      ],
+      "tests": [],
+      "adrs": [
+        "docs/ADR/0002-renderer-simulation-boundaries.md",
+        "docs/ADR/0003-modular-monorepo.md"
+      ],
+      "invariants": [],
+      "milestones": []
+    },
+    {
+      "id": "sandbox",
+      "name": "Sandbox",
+      "parent": "cb",
+      "status": "implemented",
+      "kind": "subsystem",
+      "summary": "Reference application and integration environment. Currently presents a triangle; M2 grows it into an interactive textured scene.",
+      "sources": [
+        "apps/sandbox/CMakeLists.txt"
+      ],
+      "tests": [],
+      "adrs": [],
+      "invariants": [],
+      "milestones": []
+    },
+    {
+      "id": "platform",
+      "name": "Platform",
+      "parent": "cb",
+      "status": "implemented",
+      "kind": "subsystem",
+      "summary": "SDL3 integration lives in the sandbox today; Vulkan backend remains window-system agnostic.",
+      "sources": [
+        "apps/sandbox/src/SDLVideo.hpp",
+        "apps/sandbox/src/WindowLifecycle.hpp"
+      ],
+      "tests": [],
+      "adrs": [],
+      "invariants": [],
+      "milestones": []
+    },
+    {
+      "id": "vulkan",
+      "name": "Vulkan backend",
+      "parent": "cb",
+      "status": "implemented",
+      "kind": "subsystem",
+      "summary": "CylinderBank::Vulkan: API-specific resource ownership, capability negotiation, synchronization and presentation.",
+      "sources": [
+        "src/backends/vulkan/CMakeLists.txt"
+      ],
+      "tests": [],
+      "adrs": [],
+      "invariants": [],
+      "milestones": []
+    },
+    {
+      "id": "render",
+      "name": "Render / scene policy",
+      "parent": "cb",
+      "status": "planned",
+      "kind": "subsystem",
+      "summary": "Future API-independent scene and view policies, with backend-specific command execution. No universal GPU abstraction is implied.",
+      "sources": [
+        "docs/ARCHITECTURE.md"
+      ],
+      "tests": [],
+      "adrs": [],
+      "invariants": [],
+      "milestones": []
+    },
+    {
+      "id": "math",
+      "name": "Math",
+      "parent": "cb",
+      "status": "planned",
+      "kind": "subsystem",
+      "summary": "Coordinate conventions, transforms and numerical tools for scene and simulation.",
+      "sources": [
+        "docs/ROADMAP.md"
+      ],
+      "tests": [],
+      "adrs": [],
+      "invariants": [],
+      "milestones": []
+    },
+    {
+      "id": "input",
+      "name": "Input",
+      "parent": "cb",
+      "status": "planned",
+      "kind": "subsystem",
+      "summary": "Convert platform events to device-independent actions and axes.",
+      "sources": [
+        "docs/ROADMAP.md"
+      ],
+      "tests": [],
+      "adrs": [],
+      "invariants": [],
+      "milestones": []
+    },
+    {
+      "id": "assets",
+      "name": "Assets",
+      "parent": "cb",
+      "status": "implemented",
+      "kind": "subsystem",
+      "summary": "Shader files, compilation and runtime lookup exist. General asset location and texture loading remain M2 work.",
+      "sources": [
+        "assets/shaders",
+        "cmake/vulkan_shaders.cmake"
+      ],
+      "tests": [],
+      "adrs": [],
+      "invariants": [],
+      "milestones": []
+    },
+    {
+      "id": "simulation",
+      "name": "Simulation / world",
+      "parent": "cb",
+      "status": "planned",
+      "kind": "subsystem",
+      "summary": "Fixed-step state updates and headless execution independent of rendering or WSI.",
+      "sources": [
+        "docs/ARCHITECTURE.md"
+      ],
+      "tests": [],
+      "adrs": [],
+      "invariants": [],
+      "milestones": []
+    },
+    {
+      "id": "core",
+      "name": "Core / diagnostics",
+      "parent": "cb",
+      "status": "implemented",
+      "kind": "subsystem",
+      "summary": "Existing Vulkan diagnostic collection and sandbox reporting; general logging and timing are future work.",
+      "sources": [
+        "src/backends/vulkan/include/CylinderBank/vulkan/DiagCollector.hpp",
+        "apps/sandbox/src/Diagnostics.hpp"
+      ],
+      "tests": [],
+      "adrs": [],
+      "invariants": [],
+      "milestones": []
+    },
+    {
+      "id": "ui",
+      "name": "UI / debug tools",
+      "parent": "cb",
+      "status": "planned",
+      "kind": "subsystem",
+      "summary": "ImGui, console, inspection and geometric overlays.",
+      "sources": [
+        "docs/ROADMAP.md"
+      ],
+      "tests": [],
+      "adrs": [],
+      "invariants": [],
+      "milestones": []
+    },
+    {
+      "id": "build",
+      "name": "Build / verification",
+      "parent": "cb",
+      "status": "implemented",
+      "kind": "subsystem",
+      "summary": "CMake targets, shader tooling, test matrix, CI and portability checks.",
+      "sources": [
+        "CMakeLists.txt",
+        "CMakePresets.json",
+        "docs/CI.md"
+      ],
+      "tests": [],
+      "adrs": [],
+      "invariants": [],
+      "milestones": []
+    },
+    {
+      "id": "deployment",
+      "name": "Deployment",
+      "parent": "cb",
+      "status": "implemented",
+      "kind": "subsystem",
+      "summary": "Desktop, ARM64/Raspberry Pi, Steam Deck and Android targets. Reproducible release workflow remains incomplete.",
+      "sources": [
+        "docs/BUILDING.md"
+      ],
+      "tests": [],
+      "adrs": [],
+      "invariants": [],
+      "milestones": []
+    },
+    {
+      "id": "later",
+      "name": "Beyond M2",
+      "parent": "cb",
+      "status": "planned",
+      "kind": "subsystem",
+      "summary": "Roadmap context only. No implementation or API commitment beyond the explicitly scheduled milestones.",
+      "sources": [
+        "docs/ROADMAP.md"
+      ],
+      "tests": [],
+      "adrs": [],
+      "invariants": [],
+      "milestones": []
+    },
+    {
+      "id": "app",
+      "name": "Application entry",
+      "parent": "sandbox",
+      "status": "implemented",
+      "kind": "component",
+      "summary": "Starts SDL, instance, shader assets and presentation; handles application errors.",
+      "sources": [
+        "apps/sandbox/src/main.cpp"
+      ],
+      "tests": [],
+      "adrs": [
+        "docs/ADR/0008-platform-integration.md"
+      ],
+      "invariants": [],
+      "milestones": []
+    },
+    {
+      "id": "present-loop",
+      "name": "Presentation loop",
+      "parent": "sandbox",
+      "status": "implemented",
+      "kind": "component",
+      "summary": "Manages nested surface/device/swapchain generations, event polling, frame recycling and recreation.",
+      "sources": [
+        "apps/sandbox/src/Presentation.cpp",
+        "apps/sandbox/src/Presentation.hpp"
+      ],
+      "tests": [],
+      "adrs": [],
+      "invariants": [
+        "Surface retirement precedes recreation. Simulation is not owned by WSI."
+      ],
+      "milestones": []
+    },
+    {
+      "id": "scene-renderer",
+      "name": "SceneRenderer",
+      "parent": "sandbox",
+      "status": "implemented",
+      "kind": "component",
+      "summary": "Records the current triangle with dynamic rendering; caches the pipeline for the active color format. Does not yet draw the procedural meshes.",
+      "sources": [
+        "apps/sandbox/src/SceneRenderer.cpp",
+        "apps/sandbox/src/SceneRenderer.hpp"
+      ],
+      "tests": [],
+      "adrs": [],
+      "invariants": [],
+      "milestones": []
+    },
+    {
+      "id": "mesh-data",
+      "name": "MeshData / procedural geometry",
+      "parent": "sandbox",
+      "status": "implemented",
+      "kind": "component",
+      "summary": "CPU-side vertices and uint32 indices; plane and cube factories, validation.",
+      "sources": [
+        "apps/sandbox/src/MeshData.hpp",
+        "apps/sandbox/src/MeshData.cpp"
+      ],
+      "tests": [
+        "tests/unit/geometry/mesh_data_tests.cpp"
+      ],
+      "adrs": [],
+      "invariants": [
+        "Triangle-list index count divisible by three; indices in range; finite vertex components.",
+        "Right-handed, Y-up and CCW outward geometry convention."
+      ],
+      "milestones": [
+        "M2.02"
+      ]
+    },
+    {
+      "id": "mesh-format",
+      "name": "MeshVertexFormat",
+      "parent": "sandbox",
+      "status": "implemented",
+      "kind": "component",
+      "summary": "Vulkan vertex binding and attribute declarations separate from CPU mesh data.",
+      "sources": [
+        "apps/sandbox/src/MeshVertexFormat.hpp"
+      ],
+      "tests": [
+        "tests/integration/pipelines/indexed_rendering_tests.cpp"
+      ],
+      "adrs": [],
+      "invariants": [],
+      "milestones": [
+        "M2.02"
+      ]
+    },
+    {
+      "id": "gpu-mesh",
+      "name": "GPUMesh",
+      "parent": "sandbox",
+      "status": "implemented",
+      "kind": "component",
+      "summary": "Move-only vertex/index buffer ownership and index count; upload_mesh stages and copies data synchronously.",
+      "sources": [
+        "apps/sandbox/src/GPUMesh.cpp",
+        "apps/sandbox/src/GPUMesh.hpp"
+      ],
+      "tests": [
+        "tests/integration/pipelines/indexed_rendering_tests.cpp"
+      ],
+      "adrs": [],
+      "invariants": [
+        "Staging resources live through submission completion. Copy-to-vertex/index dependencies precede reads."
+      ],
+      "milestones": [
+        "M2.02"
+      ]
+    },
+    {
+      "id": "scope-app",
+      "name": "Application lifetime",
+      "parent": "sandbox",
+      "status": "implemented",
+      "kind": "scope",
+      "summary": "Conceptual outer lifetime: window, instance, CPU assets and application state.",
+      "sources": [
+        "apps/sandbox/src/main.cpp",
+        "docs/ARCHITECTURE.md"
+      ],
+      "tests": [],
+      "adrs": [],
+      "invariants": [],
+      "milestones": []
+    },
+    {
+      "id": "scope-surface",
+      "name": "Surface generation",
+      "parent": "scope-app",
+      "status": "implemented",
+      "kind": "scope",
+      "summary": "Native surface lease and Vulkan surface.",
+      "sources": [
+        "apps/sandbox/src/Presentation.cpp"
+      ],
+      "tests": [],
+      "adrs": [],
+      "invariants": [],
+      "milestones": []
+    },
+    {
+      "id": "scope-device",
+      "name": "Device lifetime",
+      "parent": "scope-surface",
+      "status": "implemented",
+      "kind": "scope",
+      "summary": "Logical device, renderer and frame slots under the surface generation.",
+      "sources": [
+        "apps/sandbox/src/Presentation.cpp"
+      ],
+      "tests": [],
+      "adrs": [],
+      "invariants": [],
+      "milestones": []
+    },
+    {
+      "id": "scope-swap",
+      "name": "Swapchain generation",
+      "parent": "scope-device",
+      "status": "implemented",
+      "kind": "scope",
+      "summary": "Swapchain and presentation-image resources; extent-dependent render resources planned.",
+      "sources": [
+        "apps/sandbox/src/Presentation.cpp"
+      ],
+      "tests": [],
+      "adrs": [],
+      "invariants": [],
+      "milestones": []
+    },
+    {
+      "id": "sdl",
+      "name": "SDLVideo",
+      "parent": "platform",
+      "status": "implemented",
+      "kind": "component",
+      "summary": "SDL video initialization, window and drawable extent helpers.",
+      "sources": [
+        "apps/sandbox/src/SDLVideo.hpp",
+        "apps/sandbox/src/SDLVideo.cpp"
+      ],
+      "tests": [],
+      "adrs": [
+        "docs/ADR/0008-platform-integration.md"
+      ],
+      "invariants": [],
+      "milestones": []
+    },
+    {
+      "id": "lifecycle",
+      "name": "WindowLifecycle / ActivityState",
+      "parent": "platform",
+      "status": "implemented",
+      "kind": "component",
+      "summary": "Polls events, tracks availability, retirement and pause/resume.",
+      "sources": [
+        "apps/sandbox/src/WindowLifecycle.hpp",
+        "apps/sandbox/src/ActivityState.hpp"
+      ],
+      "tests": [
+        "tests/unit/platform/activity_state_tests.cpp"
+      ],
+      "adrs": [],
+      "invariants": [],
+      "milestones": [
+        "M2.09"
+      ]
+    },
+    {
+      "id": "surface",
+      "name": "AndroidSurface / SurfaceGate",
+      "parent": "platform",
+      "status": "implemented",
+      "kind": "component",
+      "summary": "Android native-window lease and surface readiness gate.",
+      "sources": [
+        "apps/sandbox/src/AndroidSurface.hpp",
+        "apps/sandbox/src/SurfaceGate.hpp"
+      ],
+      "tests": [
+        "tests/unit/platform/surface_gate_tests.cpp"
+      ],
+      "adrs": [
+        "docs/ADR/0009-android-deployment.md"
+      ],
+      "invariants": [],
+      "milestones": []
+    },
+    {
+      "id": "device-group",
+      "name": "Instance / devices",
+      "parent": "vulkan",
+      "status": "implemented",
+      "kind": "subsystem",
+      "summary": "Discovery, negotiation and logical device creation.",
+      "sources": [
+        "src/backends/vulkan/include/CylinderBank/vulkan/devices"
+      ],
+      "tests": [],
+      "adrs": [],
+      "invariants": [],
+      "milestones": []
+    },
+    {
+      "id": "command-group",
+      "name": "Commands / synchronization",
+      "parent": "vulkan",
+      "status": "implemented",
+      "kind": "subsystem",
+      "summary": "Command pools, completion and deferred resources.",
+      "sources": [
+        "src/backends/vulkan/include/CylinderBank/vulkan/commands"
+      ],
+      "tests": [],
+      "adrs": [],
+      "invariants": [],
+      "milestones": []
+    },
+    {
+      "id": "memory-group",
+      "name": "Memory / buffers",
+      "parent": "vulkan",
+      "status": "implemented",
+      "kind": "subsystem",
+      "summary": "VMA-backed resource allocation and CPU/GPU access.",
+      "sources": [
+        "src/backends/vulkan/include/CylinderBank/vulkan/memory"
+      ],
+      "tests": [],
+      "adrs": [],
+      "invariants": [],
+      "milestones": []
+    },
+    {
+      "id": "image-group",
+      "name": "Images / depth",
+      "parent": "vulkan",
+      "status": "implemented",
+      "kind": "subsystem",
+      "summary": "Image resources, views, subresources, barriers and depth format selection.",
+      "sources": [
+        "src/backends/vulkan/include/CylinderBank/vulkan/images"
+      ],
+      "tests": [],
+      "adrs": [],
+      "invariants": [],
+      "milestones": []
+    },
+    {
+      "id": "pipeline-group",
+      "name": "Pipelines / shaders",
+      "parent": "vulkan",
+      "status": "implemented",
+      "kind": "subsystem",
+      "summary": "Pipeline layout, graphics pipeline and SPIR-V shader modules.",
+      "sources": [
+        "src/backends/vulkan/include/CylinderBank/vulkan/pipelines"
+      ],
+      "tests": [],
+      "adrs": [],
+      "invariants": [],
+      "milestones": []
+    },
+    {
+      "id": "wsi-group",
+      "name": "Presentation",
+      "parent": "vulkan",
+      "status": "implemented",
+      "kind": "subsystem",
+      "summary": "Swapchain, frame slots and presentation operations.",
+      "sources": [
+        "src/backends/vulkan/include/CylinderBank/vulkan/presentation"
+      ],
+      "tests": [],
+      "adrs": [],
+      "invariants": [],
+      "milestones": []
+    },
+    {
+      "id": "instance",
+      "name": "Instance",
+      "parent": "device-group",
+      "status": "implemented",
+      "kind": "component",
+      "summary": "Owns Vulkan instance; negotiates API, extensions, validation and debug messenger.",
+      "sources": [
+        "src/backends/vulkan/include/CylinderBank/vulkan/Instance.hpp",
+        "src/backends/vulkan/include/CylinderBank/vulkan/api_version.hpp",
+        "src/backends/vulkan/include/CylinderBank/vulkan/RequestedExtensions.hpp",
+        "src/backends/vulkan/include/CylinderBank/vulkan/validation.hpp"
+      ],
+      "tests": [
+        "tests/integration/instance_tests.cpp"
+      ],
+      "adrs": [
+        "docs/ADR/0001-vulkan-baseline.md"
+      ],
+      "invariants": [],
+      "milestones": []
+    },
+    {
+      "id": "physical",
+      "name": "PhysicalDevice",
+      "parent": "device-group",
+      "status": "implemented",
+      "kind": "component",
+      "summary": "Non-owning physical device selection and capability queries.",
+      "sources": [
+        "src/backends/vulkan/include/CylinderBank/vulkan/devices/PhysicalDevice.hpp",
+        "src/backends/vulkan/include/CylinderBank/vulkan/devices/physical_device_selection.hpp",
+        "src/backends/vulkan/include/CylinderBank/vulkan/devices/physical_device_eval.hpp",
+        "src/backends/vulkan/include/CylinderBank/vulkan/devices/physical_device_queues.hpp"
+      ],
+      "tests": [
+        "tests/unit/devices/physical_device_selection_tests.cpp",
+        "tests/integration/devices/physical_device_tests.cpp"
+      ],
+      "adrs": [],
+      "invariants": [],
+      "milestones": []
+    },
+    {
+      "id": "features",
+      "name": "Feature discovery / chain",
+      "parent": "device-group",
+      "status": "implemented",
+      "kind": "component",
+      "summary": "Existing feature evaluation and enablement chain. Consolidation is a separate M2 objective.",
+      "sources": [
+        "src/backends/vulkan/include/CylinderBank/vulkan/devices/physical_device_features.hpp",
+        "src/backends/vulkan/include/CylinderBank/vulkan/devices/device_feature_chain.hpp"
+      ],
+      "tests": [
+        "tests/unit/devices/device_feature_chain_tests.cpp",
+        "tests/unit/devices/physical_device_feature_tests.cpp"
+      ],
+      "adrs": [],
+      "invariants": [],
+      "milestones": [
+        "M2.05"
+      ]
+    },
+    {
+      "id": "logical",
+      "name": "LogicalDevice",
+      "parent": "device-group",
+      "status": "implemented",
+      "kind": "component",
+      "summary": "Owns device and exposes graphics/present queues.",
+      "sources": [
+        "src/backends/vulkan/include/CylinderBank/vulkan/devices/LogicalDevice.hpp"
+      ],
+      "tests": [
+        "tests/integration/devices/logical_device_tests.cpp"
+      ],
+      "adrs": [],
+      "invariants": [],
+      "milestones": []
+    },
+    {
+      "id": "command-pool",
+      "name": "CommandPool",
+      "parent": "command-group",
+      "status": "implemented",
+      "kind": "component",
+      "summary": "Owns command pool used for allocating command buffers.",
+      "sources": [
+        "src/backends/vulkan/include/CylinderBank/vulkan/commands/CommandPool.hpp"
+      ],
+      "tests": [
+        "tests/integration/commands/command_pool_tests.cpp"
+      ],
+      "adrs": [],
+      "invariants": [],
+      "milestones": []
+    },
+    {
+      "id": "submit",
+      "name": "record_and_wait / submit_and_wait",
+      "parent": "command-group",
+      "status": "implemented",
+      "kind": "component",
+      "summary": "Synchronous recording and submission path used by uploads and integration tests.",
+      "sources": [
+        "src/backends/vulkan/include/CylinderBank/vulkan/commands/record_and_wait.hpp",
+        "src/backends/vulkan/include/CylinderBank/vulkan/commands/submit_and_wait.hpp"
+      ],
+      "tests": [
+        "tests/integration/commands/command_buffer_tests.cpp"
+      ],
+      "adrs": [],
+      "invariants": [
+        "GPU completion is required before destroying temporary resources."
+      ],
+      "milestones": []
+    },
+    {
+      "id": "retired",
+      "name": "DeferredResources",
+      "parent": "command-group",
+      "status": "implemented",
+      "kind": "component",
+      "summary": "Frame-associated deferred destruction callbacks.",
+      "sources": [
+        "src/backends/vulkan/include/CylinderBank/vulkan/commands/DeferredResources.hpp"
+      ],
+      "tests": [
+        "tests/unit/commands/deferred_resources_tests.cpp"
+      ],
+      "adrs": [],
+      "invariants": [
+        "Deferral does not itself prove completion."
+      ],
+      "milestones": []
+    },
+    {
+      "id": "allocator",
+      "name": "MemoryAllocator",
+      "parent": "memory-group",
+      "status": "implemented",
+      "kind": "component",
+      "summary": "VMA allocator anchor; must outlive its allocations.",
+      "sources": [
+        "src/backends/vulkan/include/CylinderBank/vulkan/memory/MemoryAllocator.hpp"
+      ],
+      "tests": [
+        "tests/integration/memory/memory_allocator_tests.cpp"
+      ],
+      "adrs": [
+        "docs/ADR/0006-resource-ownership.md"
+      ],
+      "invariants": [],
+      "milestones": []
+    },
+    {
+      "id": "buffer",
+      "name": "Buffer",
+      "parent": "memory-group",
+      "status": "implemented",
+      "kind": "component",
+      "summary": "Owns allocated buffer; upload, readback and device-preferred access policies.",
+      "sources": [
+        "src/backends/vulkan/include/CylinderBank/vulkan/memory/Buffer.hpp",
+        "src/backends/vulkan/include/CylinderBank/vulkan/memory/memory_access.hpp",
+        "src/backends/vulkan/include/CylinderBank/vulkan/memory/validate_buffer_range.hpp"
+      ],
+      "tests": [
+        "tests/integration/memory/buffer_tests.cpp",
+        "tests/integration/memory/buffer_transfer_tests.cpp"
+      ],
+      "adrs": [],
+      "invariants": [],
+      "milestones": [
+        "M2.03"
+      ]
+    },
+    {
+      "id": "image",
+      "name": "Image",
+      "parent": "image-group",
+      "status": "implemented",
+      "kind": "component",
+      "summary": "VMA-backed image with explicit description, extent, mips, layers and usage.",
+      "sources": [
+        "src/backends/vulkan/include/CylinderBank/vulkan/images/Image.hpp",
+        "src/backends/vulkan/include/CylinderBank/vulkan/images/ImageDesc.hpp"
+      ],
+      "tests": [
+        "tests/integration/images/image_tests.cpp",
+        "tests/integration/images/image_transfer_tests.cpp"
+      ],
+      "adrs": [],
+      "invariants": [],
+      "milestones": []
+    },
+    {
+      "id": "view",
+      "name": "ImageView",
+      "parent": "image-group",
+      "status": "implemented",
+      "kind": "component",
+      "summary": "Image view over explicitly selected subresources; image must outlive view.",
+      "sources": [
+        "src/backends/vulkan/include/CylinderBank/vulkan/images/ImageView.hpp",
+        "src/backends/vulkan/include/CylinderBank/vulkan/images/image_subresource.hpp"
+      ],
+      "tests": [
+        "tests/integration/images/image_view_tests.cpp"
+      ],
+      "adrs": [],
+      "invariants": [],
+      "milestones": []
+    },
+    {
+      "id": "barriers",
+      "name": "Image barriers",
+      "parent": "image-group",
+      "status": "implemented",
+      "kind": "component",
+      "summary": "Explicit synchronization2 layout, access and pipeline-stage transitions.",
+      "sources": [
+        "src/backends/vulkan/include/CylinderBank/vulkan/images/image_barriers.hpp",
+        "src/backends/vulkan/include/CylinderBank/vulkan/images/image_helpers.hpp"
+      ],
+      "tests": [
+        "tests/unit/images/image_barriers_tests.cpp",
+        "tests/integration/images/image_barriers_tests.cpp"
+      ],
+      "adrs": [],
+      "invariants": [],
+      "milestones": []
+    },
+    {
+      "id": "depth-format",
+      "name": "Depth format negotiation",
+      "parent": "image-group",
+      "status": "implemented",
+      "kind": "component",
+      "summary": "Query candidate format support; select by preference and extent.",
+      "sources": [
+        "src/backends/vulkan/include/CylinderBank/vulkan/images/depth_format.hpp"
+      ],
+      "tests": [
+        "tests/unit/images/depth_format_tests.cpp"
+      ],
+      "adrs": [],
+      "invariants": [],
+      "milestones": [
+        "M2.01"
+      ]
+    },
+    {
+      "id": "depth",
+      "name": "DepthTarget",
+      "parent": "image-group",
+      "status": "implemented",
+      "kind": "component",
+      "summary": "Owns depth image and view, clear transition and optional readback support.",
+      "sources": [
+        "src/backends/vulkan/include/CylinderBank/vulkan/images/DepthTarget.hpp"
+      ],
+      "tests": [
+        "tests/integration/images/depth_rendering_tests.cpp"
+      ],
+      "adrs": [],
+      "invariants": [
+        "Image outlives view; pipeline depth format must match attachment."
+      ],
+      "milestones": [
+        "M2.01"
+      ]
+    },
+    {
+      "id": "layout",
+      "name": "PipelineLayout",
+      "parent": "pipeline-group",
+      "status": "implemented",
+      "kind": "component",
+      "summary": "Current pipeline layout owner; descriptor set layouts and push constant range validation are upcoming.",
+      "sources": [
+        "src/backends/vulkan/include/CylinderBank/vulkan/pipelines/PipelineLayout.hpp"
+      ],
+      "tests": [
+        "tests/integration/pipelines/pipeline_layout_tests.cpp"
+      ],
+      "adrs": [],
+      "invariants": [],
+      "milestones": [
+        "M2.03"
+      ]
+    },
+    {
+      "id": "pipeline",
+      "name": "GraphicsPipeline",
+      "parent": "pipeline-group",
+      "status": "implemented",
+      "kind": "component",
+      "summary": "Configurable dynamic rendering pipeline with vertex input and depth policy.",
+      "sources": [
+        "src/backends/vulkan/include/CylinderBank/vulkan/pipelines/GraphicsPipeline.hpp"
+      ],
+      "tests": [
+        "tests/integration/pipelines/graphics_pipeline_tests.cpp",
+        "tests/integration/pipelines/dynamic_rendering_tests.cpp",
+        "tests/integration/pipelines/indexed_rendering_tests.cpp"
+      ],
+      "adrs": [],
+      "invariants": [],
+      "milestones": [
+        "M2.01"
+      ]
+    },
+    {
+      "id": "spirv",
+      "name": "SPIR-V / ShaderModule",
+      "parent": "pipeline-group",
+      "status": "implemented",
+      "kind": "component",
+      "summary": "Load SPIR-V and create shader modules.",
+      "sources": [
+        "src/backends/vulkan/include/CylinderBank/vulkan/shaders/spirv.hpp",
+        "src/backends/vulkan/include/CylinderBank/vulkan/shaders/ShaderModule.hpp"
+      ],
+      "tests": [
+        "tests/integration/shaders/shader_module_tests.cpp",
+        "tests/unit/shaders/spirv_tests.cpp"
+      ],
+      "adrs": [],
+      "invariants": [],
+      "milestones": []
+    },
+    {
+      "id": "swapchain",
+      "name": "Swapchain",
+      "parent": "wsi-group",
+      "status": "implemented",
+      "kind": "component",
+      "summary": "Owns swapchain, views and per-image render-finished synchronization; chooses surface configuration.",
+      "sources": [
+        "src/backends/vulkan/include/CylinderBank/vulkan/presentation/Swapchain.hpp",
+        "src/backends/vulkan/include/CylinderBank/vulkan/presentation/swapchain_config.hpp"
+      ],
+      "tests": [
+        "tests/unit/presentation/swapchain_config_tests.cpp",
+        "tests/unit/presentation/swapchain_ownership_tests.cpp"
+      ],
+      "adrs": [],
+      "invariants": [],
+      "milestones": []
+    },
+    {
+      "id": "frame",
+      "name": "PresentationFrame",
+      "parent": "wsi-group",
+      "status": "implemented",
+      "kind": "component",
+      "summary": "Frame slot owns command pool/buffers, image-available semaphore, submission fence and deferred resources.",
+      "sources": [
+        "src/backends/vulkan/include/CylinderBank/vulkan/presentation/PresentationFrame.hpp"
+      ],
+      "tests": [
+        "tests/integration/presentation/presentation_frame_tests.cpp"
+      ],
+      "adrs": [],
+      "invariants": [
+        "Frame slot index and acquired swapchain image index are independent."
+      ],
+      "milestones": []
+    },
+    {
+      "id": "present",
+      "name": "present_frame",
+      "parent": "wsi-group",
+      "status": "implemented",
+      "kind": "component",
+      "summary": "Acquire, record through caller-provided callable, submit and present.",
+      "sources": [
+        "src/backends/vulkan/include/CylinderBank/vulkan/presentation/present_frame.hpp"
+      ],
+      "tests": [
+        "tests/integration/presentation/presentation_frame_tests.cpp"
+      ],
+      "adrs": [],
+      "invariants": [],
+      "milestones": []
+    },
+    {
+      "id": "shader-build",
+      "name": "Shader compilation / assets",
+      "parent": "assets",
+      "status": "implemented",
+      "kind": "component",
+      "summary": "glslc compiles shaders through CMake; shader artifacts are distributed for the sandbox/tests.",
+      "sources": [
+        "cmake/vulkan_shaders.cmake",
+        "assets/shaders"
+      ],
+      "tests": [],
+      "adrs": [],
+      "invariants": [],
+      "milestones": [
+        "M2.07"
+      ]
+    },
+    {
+      "id": "shader-lookup",
+      "name": "ShaderAssets",
+      "parent": "assets",
+      "status": "implemented",
+      "kind": "component",
+      "summary": "Runtime shader lookup and loading in the sandbox.",
+      "sources": [
+        "apps/sandbox/src/ShaderAssets.hpp",
+        "apps/sandbox/src/ShaderAssets.cpp"
+      ],
+      "tests": [],
+      "adrs": [],
+      "invariants": [],
+      "milestones": [
+        "M2.07"
+      ]
+    },
+    {
+      "id": "diag",
+      "name": "DiagCollector / debug messenger",
+      "parent": "core",
+      "status": "implemented",
+      "kind": "component",
+      "summary": "Collects Vulkan diagnostic messages; fixtures reject warnings and errors.",
+      "sources": [
+        "src/backends/vulkan/include/CylinderBank/vulkan/DiagCollector.hpp",
+        "src/backends/vulkan/include/CylinderBank/vulkan/debug_messenger.hpp"
+      ],
+      "tests": [
+        "tests/unit/diag_tests.cpp",
+        "tests/unit/debug_messenger_tests.cpp"
+      ],
+      "adrs": [],
+      "invariants": [],
+      "milestones": []
+    },
+    {
+      "id": "report",
+      "name": "Sandbox diagnostics",
+      "parent": "core",
+      "status": "implemented",
+      "kind": "component",
+      "summary": "Reports collected diagnostic messages and application errors through existing logging.",
+      "sources": [
+        "apps/sandbox/src/Diagnostics.cpp",
+        "apps/sandbox/src/main.cpp"
+      ],
+      "tests": [],
+      "adrs": [],
+      "invariants": [],
+      "milestones": [
+        "M2.13"
+      ]
+    },
+    {
+      "id": "targets",
+      "name": "CMake targets",
+      "parent": "build",
+      "status": "implemented",
+      "kind": "component",
+      "summary": "CylinderBank_Vulkan, CylinderBank::Vulkan, cylinderbank_sandbox, unit/integration tests and shader targets.",
+      "sources": [
+        "CMakeLists.txt",
+        "apps/sandbox/CMakeLists.txt",
+        "src/backends/vulkan/CMakeLists.txt"
+      ],
+      "tests": [],
+      "adrs": [
+        "docs/ADR/0003-modular-monorepo.md",
+        "docs/ADR/0005-cmake-consumption.md"
+      ],
+      "invariants": [],
+      "milestones": [
+        "M2.17"
+      ]
+    },
+    {
+      "id": "unit",
+      "name": "Unit tests",
+      "parent": "build",
+      "status": "implemented",
+      "kind": "component",
+      "summary": "Pure selection, mesh validation, ownership traits and platform state tests.",
+      "sources": [
+        "tests/unit"
+      ],
+      "tests": [],
+      "adrs": [],
+      "invariants": [],
+      "milestones": []
+    },
+    {
+      "id": "integration",
+      "name": "Integration tests",
+      "parent": "build",
+      "status": "implemented",
+      "kind": "component",
+      "summary": "Validated Vulkan resource and offscreen rendering tests, including depth and indexed drawing.",
+      "sources": [
+        "tests/integration"
+      ],
+      "tests": [],
+      "adrs": [],
+      "invariants": [],
+      "milestones": []
+    },
+    {
+      "id": "smoke",
+      "name": "Smoke tests",
+      "parent": "build",
+      "status": "implemented",
+      "kind": "component",
+      "summary": "Sandbox WSI presentation smoke path and exit checks.",
+      "sources": [
+        "apps/sandbox/src/SmokeTest.cpp",
+        "scripts/test_all.cmake"
+      ],
+      "tests": [],
+      "adrs": [],
+      "invariants": [],
+      "milestones": [
+        "M2.18"
+      ]
+    },
+    {
+      "id": "ci",
+      "name": "CI / test matrix",
+      "parent": "build",
+      "status": "implemented",
+      "kind": "component",
+      "summary": "Compiler presets, sanitizers and platform-aware test orchestration.",
+      "sources": [
+        "CMakePresets.json",
+        "scripts/test_all.cmake",
+        "docs/CI.md"
+      ],
+      "tests": [],
+      "adrs": [],
+      "invariants": [],
+      "milestones": []
+    },
+    {
+      "id": "desktop",
+      "name": "Windows / Linux",
+      "parent": "deployment",
+      "status": "implemented",
+      "kind": "component",
+      "summary": "Native desktop builds and targeted execution.",
+      "sources": [
+        "docs/BUILDING.md",
+        "CMakePresets.json"
+      ],
+      "tests": [],
+      "adrs": [],
+      "invariants": [],
+      "milestones": []
+    },
+    {
+      "id": "pi",
+      "name": "Raspberry Pi / ARM64",
+      "parent": "deployment",
+      "status": "implemented",
+      "kind": "component",
+      "summary": "Linux ARM64 presets and portability verification.",
+      "sources": [
+        "docs/BUILDING.md",
+        "CMakePresets.json"
+      ],
+      "tests": [],
+      "adrs": [],
+      "invariants": [],
+      "milestones": []
+    },
+    {
+      "id": "deck",
+      "name": "Steam Deck / Proton",
+      "parent": "deployment",
+      "status": "implemented",
+      "kind": "component",
+      "summary": "Native Steam Linux Runtime and Windows-through-Proton deployment.",
+      "sources": [
+        "docs/BUILDING.md"
+      ],
+      "tests": [],
+      "adrs": [],
+      "invariants": [],
+      "milestones": []
+    },
+    {
+      "id": "android",
+      "name": "Android APK",
+      "parent": "deployment",
+      "status": "implemented",
+      "kind": "component",
+      "summary": "CMake-driven SDK packaging with SDL3 and native lifecycle support; no Gradle.",
+      "sources": [
+        "cmake/cb_android_apk.cmake",
+        "scripts/apk_payload.py",
+        "docs/BUILDING.md"
+      ],
+      "tests": [],
+      "adrs": [
+        "docs/ADR/0009-android-deployment.md"
+      ],
+      "invariants": [],
+      "milestones": []
+    },
+    {
+      "id": "binding",
+      "name": "Shader resource binding",
+      "parent": "pipeline-group",
+      "status": "planned",
+      "kind": "component",
+      "summary": "Descriptor set layout/pool/set management, uniform buffers and push constant ranges. T3 introduces the contract incrementally.",
+      "sources": [],
+      "tests": [],
+      "adrs": [],
+      "invariants": [
+        "Account for device limits, alignment and resource lifetime; no final public type names yet."
+      ],
+      "milestones": [
+        "M2.03"
+      ]
+    },
+    {
+      "id": "texture",
+      "name": "Textures / samplers / mipmaps",
+      "parent": "image-group",
+      "status": "planned",
+      "kind": "component",
+      "summary": "Sampled images, sampler configuration, uploads, mip generation and filtering capability checks.",
+      "sources": [],
+      "tests": [],
+      "adrs": [],
+      "invariants": [],
+      "milestones": [
+        "M2.04"
+      ]
+    },
+    {
+      "id": "feature-policy",
+      "name": "Consolidated feature negotiation",
+      "parent": "device-group",
+      "status": "planned",
+      "kind": "component",
+      "summary": "Single coherent discovery, selection and enablement policy; reduce drift between supported and requested features.",
+      "sources": [],
+      "tests": [],
+      "adrs": [],
+      "invariants": [],
+      "milestones": [
+        "M2.05"
+      ]
+    },
+    {
+      "id": "color",
+      "name": "Color workflow",
+      "parent": "render",
+      "status": "planned",
+      "kind": "component",
+      "summary": "Linear working values, sRGB texture decoding and display encoding; avoid double conversion.",
+      "sources": [],
+      "tests": [],
+      "adrs": [],
+      "invariants": [],
+      "milestones": [
+        "M2.06"
+      ]
+    },
+    {
+      "id": "asset-policy",
+      "name": "Asset location / distribution",
+      "parent": "assets",
+      "status": "planned",
+      "kind": "component",
+      "summary": "Consistent runtime asset discovery and distribution for shaders and textures across targets.",
+      "sources": [],
+      "tests": [],
+      "adrs": [],
+      "invariants": [],
+      "milestones": [
+        "M2.07"
+      ]
+    },
+    {
+      "id": "texture-assets",
+      "name": "Texture asset ingestion",
+      "parent": "assets",
+      "status": "planned",
+      "kind": "component",
+      "summary": "Raw or decoded pixel data handed to backend upload; format and loading choices not yet fixed.",
+      "sources": [],
+      "tests": [],
+      "adrs": [],
+      "invariants": [],
+      "milestones": [
+        "M2.04"
+      ]
+    },
+    {
+      "id": "conventions",
+      "name": "Coordinate conventions",
+      "parent": "math",
+      "status": "planned",
+      "kind": "component",
+      "summary": "Right-handed Y-up world, outward CCW mesh winding; projection and viewport conventions must be explicit.",
+      "sources": [],
+      "tests": [],
+      "adrs": [],
+      "invariants": [],
+      "milestones": [
+        "M2.08"
+      ]
+    },
+    {
+      "id": "transforms",
+      "name": "Transforms / projections / quaternions",
+      "parent": "math",
+      "status": "planned",
+      "kind": "component",
+      "summary": "Reusable linear algebra and camera transform/projection operations; implementation choices open.",
+      "sources": [],
+      "tests": [],
+      "adrs": [],
+      "invariants": [],
+      "milestones": [
+        "M2.08"
+      ]
+    },
+    {
+      "id": "actions",
+      "name": "Action mapping",
+      "parent": "input",
+      "status": "planned",
+      "kind": "component",
+      "summary": "Keyboard, mouse, controller and touch events mapped to logical actions and axes.",
+      "sources": [],
+      "tests": [],
+      "adrs": [],
+      "invariants": [],
+      "milestones": [
+        "M2.09"
+      ]
+    },
+    {
+      "id": "camera",
+      "name": "Free-flight camera",
+      "parent": "render",
+      "status": "planned",
+      "kind": "component",
+      "summary": "View and projection derived from camera state; controlled by action input.",
+      "sources": [],
+      "tests": [],
+      "adrs": [],
+      "invariants": [],
+      "milestones": [
+        "M2.10"
+      ]
+    },
+    {
+      "id": "scene",
+      "name": "Interactive 3D scene",
+      "parent": "sandbox",
+      "status": "planned",
+      "kind": "component",
+      "summary": "Replace triangle-only path with a depth-tested, textured procedural scene, camera and controls.",
+      "sources": [],
+      "tests": [],
+      "adrs": [],
+      "invariants": [],
+      "milestones": [
+        "M2.10"
+      ]
+    },
+    {
+      "id": "scene-view",
+      "name": "Scene / render handoff",
+      "parent": "render",
+      "status": "planned",
+      "kind": "component",
+      "summary": "Renderer consumes scene state or a render snapshot without owning simulation; no specific snapshot format chosen.",
+      "sources": [],
+      "tests": [],
+      "adrs": [],
+      "invariants": [],
+      "milestones": [
+        "M2.10"
+      ]
+    },
+    {
+      "id": "sim-state",
+      "name": "Simulation state",
+      "parent": "simulation",
+      "status": "planned",
+      "kind": "component",
+      "summary": "CPU-side scene/world state and deterministic state updates independent of GPU handles.",
+      "sources": [],
+      "tests": [],
+      "adrs": [],
+      "invariants": [],
+      "milestones": [
+        "M2.11",
+        "M2.12"
+      ]
+    },
+    {
+      "id": "ticks",
+      "name": "Fixed-step clock / scheduler",
+      "parent": "simulation",
+      "status": "planned",
+      "kind": "component",
+      "summary": "Independent frame and simulation rates; pause, single-step and time scaling.",
+      "sources": [],
+      "tests": [],
+      "adrs": [],
+      "invariants": [],
+      "milestones": [
+        "M2.11"
+      ]
+    },
+    {
+      "id": "headless",
+      "name": "Headless simulation tests",
+      "parent": "simulation",
+      "status": "planned",
+      "kind": "component",
+      "summary": "Advance simulation with no window, device, render loop or graphics backend.",
+      "sources": [],
+      "tests": [],
+      "adrs": [],
+      "invariants": [],
+      "milestones": [
+        "M2.12"
+      ]
+    },
+    {
+      "id": "logging",
+      "name": "Configurable logging / errors",
+      "parent": "core",
+      "status": "planned",
+      "kind": "component",
+      "summary": "Configurable diagnostic sinks and user-facing error reporting, beyond existing Vulkan collection.",
+      "sources": [],
+      "tests": [],
+      "adrs": [],
+      "invariants": [],
+      "milestones": [
+        "M2.13"
+      ]
+    },
+    {
+      "id": "profiling",
+      "name": "Profiling / GPU timing",
+      "parent": "core",
+      "status": "planned",
+      "kind": "component",
+      "summary": "RenderDoc capture hooks, Tracy instrumentation and GPU timestamp measurements; optional tooling.",
+      "sources": [],
+      "tests": [],
+      "adrs": [],
+      "invariants": [],
+      "milestones": [
+        "M2.16"
+      ]
+    },
+    {
+      "id": "imgui",
+      "name": "Dear ImGui / console",
+      "parent": "ui",
+      "status": "planned",
+      "kind": "component",
+      "summary": "Graphics-backed diagnostic console, live statistics and runtime inspection.",
+      "sources": [],
+      "tests": [],
+      "adrs": [],
+      "invariants": [],
+      "milestones": [
+        "M2.14"
+      ]
+    },
+    {
+      "id": "debug-draw",
+      "name": "Debug geometry / overlays",
+      "parent": "ui",
+      "status": "planned",
+      "kind": "component",
+      "summary": "Axes, grids, wireframe visualization and debug draw policy.",
+      "sources": [],
+      "tests": [],
+      "adrs": [],
+      "invariants": [],
+      "milestones": [
+        "M2.15"
+      ]
+    },
+    {
+      "id": "package",
+      "name": "Installable CMake package",
+      "parent": "build",
+      "status": "planned",
+      "kind": "component",
+      "summary": "Export targets and install public headers; independent consumer configure/build tests.",
+      "sources": [],
+      "tests": [],
+      "adrs": [],
+      "invariants": [],
+      "milestones": [
+        "M2.17"
+      ]
+    },
+    {
+      "id": "release",
+      "name": "Release distribution / smoke",
+      "parent": "deployment",
+      "status": "planned",
+      "kind": "component",
+      "summary": "Reproducible deployment artifacts and smoke tests across targeted platforms.",
+      "sources": [],
+      "tests": [],
+      "adrs": [],
+      "invariants": [],
+      "milestones": [
+        "M2.18"
+      ]
+    },
+    {
+      "id": "d3d12",
+      "name": "Direct3D 12 proof of concept",
+      "parent": "later",
+      "status": "planned",
+      "kind": "component",
+      "summary": "M2.5 second-backend experiment; validate actual shared policy before extracting graphics abstractions.",
+      "sources": [],
+      "tests": [],
+      "adrs": [],
+      "invariants": [],
+      "milestones": [
+        "M2.5"
+      ]
+    },
+    {
+      "id": "viewer",
+      "name": "Model / material viewer",
+      "parent": "later",
+      "status": "planned",
+      "kind": "component",
+      "summary": "M3 model and material viewer milestone.",
+      "sources": [],
+      "tests": [],
+      "adrs": [],
+      "invariants": [],
+      "milestones": [
+        "M3"
+      ]
+    },
+    {
+      "id": "scene-scale",
+      "name": "Scene renderer / scalability",
+      "parent": "later",
+      "status": "planned",
+      "kind": "component",
+      "summary": "M4 scene rendering and measured scalability.",
+      "sources": [],
+      "tests": [],
+      "adrs": [],
+      "invariants": [],
+      "milestones": [
+        "M4"
+      ]
+    },
+    {
+      "id": "render-graph",
+      "name": "Render graph",
+      "parent": "later",
+      "status": "exploratory",
+      "kind": "component",
+      "summary": "Possible later scheduling model only if actual pass complexity justifies it.",
+      "sources": [],
+      "tests": [],
+      "adrs": [],
+      "invariants": [],
+      "milestones": []
+    },
+    {
+      "id": "engine-later",
+      "name": "Physics / audio / network / persistence",
+      "parent": "later",
+      "status": "exploratory",
+      "kind": "component",
+      "summary": "Potential architecture boundaries, not M2 commitments.",
+      "sources": [],
+      "tests": [],
+      "adrs": [],
+      "invariants": [],
+      "milestones": []
+    }
+  ],
+  "edges": [
+    {
+      "source": "sandbox",
+      "target": "platform",
+      "kind": "depends",
+      "label": "window and lifecycle integration",
+      "status": "implemented"
+    },
+    {
+      "source": "sandbox",
+      "target": "vulkan",
+      "kind": "depends",
+      "label": "backend operations",
+      "status": "implemented"
+    },
+    {
+      "source": "sandbox",
+      "target": "assets",
+      "kind": "depends",
+      "label": "shader assets",
+      "status": "implemented"
+    },
+    {
+      "source": "sandbox",
+      "target": "core",
+      "kind": "depends",
+      "label": "diagnostics",
+      "status": "implemented"
+    },
+    {
+      "source": "build",
+      "target": "sandbox",
+      "kind": "builds",
+      "label": "application and test targets",
+      "status": "implemented"
+    },
+    {
+      "source": "build",
+      "target": "vulkan",
+      "kind": "builds",
+      "label": "library target",
+      "status": "implemented"
+    },
+    {
+      "source": "build",
+      "target": "assets",
+      "kind": "builds",
+      "label": "shader outputs",
+      "status": "implemented"
+    },
+    {
+      "source": "deployment",
+      "target": "build",
+      "kind": "depends",
+      "label": "build and packaging artifacts",
+      "status": "implemented"
+    },
+    {
+      "source": "sandbox",
+      "target": "render",
+      "kind": "depends",
+      "label": "future scene policy",
+      "status": "planned"
+    },
+    {
+      "source": "sandbox",
+      "target": "simulation",
+      "kind": "calls",
+      "label": "future independent ticks",
+      "status": "planned"
+    },
+    {
+      "source": "sandbox",
+      "target": "ui",
+      "kind": "calls",
+      "label": "future inspection overlays",
+      "status": "planned"
+    },
+    {
+      "source": "platform",
+      "target": "input",
+      "kind": "data",
+      "label": "future normalized events",
+      "status": "planned"
+    },
+    {
+      "source": "input",
+      "target": "render",
+      "kind": "data",
+      "label": "camera actions",
+      "status": "planned"
+    },
+    {
+      "source": "render",
+      "target": "math",
+      "kind": "depends",
+      "label": "transforms and projection",
+      "status": "planned"
+    },
+    {
+      "source": "simulation",
+      "target": "math",
+      "kind": "depends",
+      "label": "state update math",
+      "status": "planned"
+    },
+    {
+      "source": "simulation",
+      "target": "render",
+      "kind": "data",
+      "label": "scene state handoff",
+      "status": "planned"
+    },
+    {
+      "source": "assets",
+      "target": "render",
+      "kind": "data",
+      "label": "texture inputs",
+      "status": "planned"
+    },
+    {
+      "source": "render",
+      "target": "vulkan",
+      "kind": "calls",
+      "label": "backend-specific rendering",
+      "status": "planned"
+    },
+    {
+      "source": "ui",
+      "target": "vulkan",
+      "kind": "calls",
+      "label": "overlay rendering",
+      "status": "planned"
+    },
+    {
+      "source": "core",
+      "target": "vulkan",
+      "kind": "data",
+      "label": "future GPU instrumentation",
+      "status": "planned"
+    },
+    {
+      "source": "later",
+      "target": "render",
+      "kind": "depends",
+      "label": "future scene scalability",
+      "status": "planned"
+    },
+    {
+      "source": "app",
+      "target": "sdl",
+      "kind": "calls",
+      "label": "initialize window",
+      "status": "implemented"
+    },
+    {
+      "source": "app",
+      "target": "instance",
+      "kind": "owns",
+      "label": "instance lifetime",
+      "status": "implemented"
+    },
+    {
+      "source": "app",
+      "target": "shader-lookup",
+      "kind": "calls",
+      "label": "load scene shaders",
+      "status": "implemented"
+    },
+    {
+      "source": "app",
+      "target": "present-loop",
+      "kind": "calls",
+      "label": "run presentation",
+      "status": "implemented"
+    },
+    {
+      "source": "present-loop",
+      "target": "lifecycle",
+      "kind": "calls",
+      "label": "poll events / retire",
+      "status": "implemented"
+    },
+    {
+      "source": "lifecycle",
+      "target": "surface",
+      "kind": "depends",
+      "label": "surface gate on Android",
+      "status": "implemented"
+    },
+    {
+      "source": "present-loop",
+      "target": "physical",
+      "kind": "calls",
+      "label": "select device",
+      "status": "implemented"
+    },
+    {
+      "source": "present-loop",
+      "target": "logical",
+      "kind": "owns",
+      "label": "device generation",
+      "status": "implemented"
+    },
+    {
+      "source": "present-loop",
+      "target": "swapchain",
+      "kind": "owns",
+      "label": "swapchain generation",
+      "status": "implemented"
+    },
+    {
+      "source": "present-loop",
+      "target": "frame",
+      "kind": "owns",
+      "label": "two frame slots",
+      "status": "implemented"
+    },
+    {
+      "source": "present-loop",
+      "target": "scene-renderer",
+      "kind": "owns",
+      "label": "scene renderer",
+      "status": "implemented"
+    },
+    {
+      "source": "present-loop",
+      "target": "present",
+      "kind": "calls",
+      "label": "present one iteration",
+      "status": "implemented"
+    },
+    {
+      "source": "present",
+      "target": "frame",
+      "kind": "calls",
+      "label": "record / recycle slot",
+      "status": "implemented"
+    },
+    {
+      "source": "present",
+      "target": "swapchain",
+      "kind": "calls",
+      "label": "acquire / present image",
+      "status": "implemented"
+    },
+    {
+      "source": "present",
+      "target": "scene-renderer",
+      "kind": "calls",
+      "label": "recorder callback",
+      "status": "implemented"
+    },
+    {
+      "source": "scene-renderer",
+      "target": "pipeline",
+      "kind": "owns",
+      "label": "cached pipeline",
+      "status": "implemented"
+    },
+    {
+      "source": "scene-renderer",
+      "target": "layout",
+      "kind": "owns",
+      "label": "pipeline layout",
+      "status": "implemented"
+    },
+    {
+      "source": "scene-renderer",
+      "target": "spirv",
+      "kind": "calls",
+      "label": "shader modules for pipeline creation",
+      "status": "implemented"
+    },
+    {
+      "source": "physical",
+      "target": "instance",
+      "kind": "depends",
+      "label": "physical device from instance",
+      "status": "implemented"
+    },
+    {
+      "source": "physical",
+      "target": "features",
+      "kind": "depends",
+      "label": "evaluate features",
+      "status": "implemented"
+    },
+    {
+      "source": "logical",
+      "target": "physical",
+      "kind": "depends",
+      "label": "selected physical device",
+      "status": "implemented"
+    },
+    {
+      "source": "logical",
+      "target": "features",
+      "kind": "depends",
+      "label": "enable negotiated feature chain",
+      "status": "implemented"
+    },
+    {
+      "source": "allocator",
+      "target": "logical",
+      "kind": "depends",
+      "label": "device must outlive allocator",
+      "status": "implemented"
+    },
+    {
+      "source": "buffer",
+      "target": "allocator",
+      "kind": "depends",
+      "label": "allocator must outlive buffer",
+      "status": "implemented"
+    },
+    {
+      "source": "image",
+      "target": "allocator",
+      "kind": "depends",
+      "label": "allocator must outlive image",
+      "status": "implemented"
+    },
+    {
+      "source": "view",
+      "target": "image",
+      "kind": "depends",
+      "label": "image must outlive view",
+      "status": "implemented"
+    },
+    {
+      "source": "depth",
+      "target": "image",
+      "kind": "owns",
+      "label": "depth allocation",
+      "status": "implemented"
+    },
+    {
+      "source": "depth",
+      "target": "view",
+      "kind": "owns",
+      "label": "depth view",
+      "status": "implemented"
+    },
+    {
+      "source": "depth",
+      "target": "depth-format",
+      "kind": "calls",
+      "label": "negotiate depth format",
+      "status": "implemented"
+    },
+    {
+      "source": "depth",
+      "target": "barriers",
+      "kind": "calls",
+      "label": "transition for clear",
+      "status": "implemented"
+    },
+    {
+      "source": "depth-format",
+      "target": "physical",
+      "kind": "depends",
+      "label": "query format properties",
+      "status": "implemented"
+    },
+    {
+      "source": "pipeline",
+      "target": "layout",
+      "kind": "depends",
+      "label": "layout at creation",
+      "status": "implemented"
+    },
+    {
+      "source": "pipeline",
+      "target": "spirv",
+      "kind": "depends",
+      "label": "shader stages at creation",
+      "status": "implemented"
+    },
+    {
+      "source": "pipeline",
+      "target": "logical",
+      "kind": "depends",
+      "label": "device anchor",
+      "status": "implemented"
+    },
+    {
+      "source": "layout",
+      "target": "logical",
+      "kind": "depends",
+      "label": "device anchor",
+      "status": "implemented"
+    },
+    {
+      "source": "command-pool",
+      "target": "logical",
+      "kind": "depends",
+      "label": "device anchor",
+      "status": "implemented"
+    },
+    {
+      "source": "submit",
+      "target": "command-pool",
+      "kind": "calls",
+      "label": "allocate and record",
+      "status": "implemented"
+    },
+    {
+      "source": "submit",
+      "target": "logical",
+      "kind": "depends",
+      "label": "submit on graphics queue",
+      "status": "implemented"
+    },
+    {
+      "source": "frame",
+      "target": "command-pool",
+      "kind": "owns",
+      "label": "per-slot command pool",
+      "status": "implemented"
+    },
+    {
+      "source": "frame",
+      "target": "retired",
+      "kind": "owns",
+      "label": "deferred completion resources",
+      "status": "implemented"
+    },
+    {
+      "source": "swapchain",
+      "target": "logical",
+      "kind": "depends",
+      "label": "device anchor",
+      "status": "implemented"
+    },
+    {
+      "source": "mesh-data",
+      "target": "gpu-mesh",
+      "kind": "data",
+      "label": "validated vertex/index bytes",
+      "status": "implemented"
+    },
+    {
+      "source": "gpu-mesh",
+      "target": "buffer",
+      "kind": "owns",
+      "label": "vertex and index buffers",
+      "status": "implemented"
+    },
+    {
+      "source": "gpu-mesh",
+      "target": "submit",
+      "kind": "calls",
+      "label": "staged copy then wait",
+      "status": "implemented"
+    },
+    {
+      "source": "mesh-format",
+      "target": "pipeline",
+      "kind": "data",
+      "label": "vertex input descriptions",
+      "status": "implemented"
+    },
+    {
+      "source": "shader-build",
+      "target": "shader-lookup",
+      "kind": "data",
+      "label": "SPIR-V artifacts",
+      "status": "implemented"
+    },
+    {
+      "source": "shader-lookup",
+      "target": "spirv",
+      "kind": "data",
+      "label": "SPIR-V words",
+      "status": "implemented"
+    },
+    {
+      "source": "instance",
+      "target": "diag",
+      "kind": "calls",
+      "label": "debug callback",
+      "status": "implemented"
+    },
+    {
+      "source": "diag",
+      "target": "report",
+      "kind": "data",
+      "label": "messages and dropped count",
+      "status": "implemented"
+    },
+    {
+      "source": "scope-app",
+      "target": "scope-surface",
+      "kind": "lifetime",
+      "label": "encloses / outlives",
+      "status": "implemented"
+    },
+    {
+      "source": "scope-surface",
+      "target": "scope-device",
+      "kind": "lifetime",
+      "label": "encloses / outlives",
+      "status": "implemented"
+    },
+    {
+      "source": "scope-device",
+      "target": "scope-swap",
+      "kind": "lifetime",
+      "label": "encloses / outlives",
+      "status": "implemented"
+    },
+    {
+      "source": "scope-app",
+      "target": "sdl",
+      "kind": "owns",
+      "label": "application resources",
+      "status": "implemented"
+    },
+    {
+      "source": "scope-app",
+      "target": "instance",
+      "kind": "owns",
+      "label": "application instance",
+      "status": "implemented"
+    },
+    {
+      "source": "scope-device",
+      "target": "logical",
+      "kind": "owns",
+      "label": "device anchor",
+      "status": "implemented"
+    },
+    {
+      "source": "scope-device",
+      "target": "frame",
+      "kind": "owns",
+      "label": "frame slots",
+      "status": "implemented"
+    },
+    {
+      "source": "scope-device",
+      "target": "scene-renderer",
+      "kind": "owns",
+      "label": "scene renderer",
+      "status": "implemented"
+    },
+    {
+      "source": "scope-swap",
+      "target": "swapchain",
+      "kind": "owns",
+      "label": "presentation resources",
+      "status": "implemented"
+    },
+    {
+      "source": "unit",
+      "target": "mesh-data",
+      "kind": "verifies",
+      "label": "CPU mesh tests",
+      "status": "implemented"
+    },
+    {
+      "source": "integration",
+      "target": "gpu-mesh",
+      "kind": "verifies",
+      "label": "indexed rendering and move tests",
+      "status": "implemented"
+    },
+    {
+      "source": "integration",
+      "target": "depth",
+      "kind": "verifies",
+      "label": "occlusion and depth clear",
+      "status": "implemented"
+    },
+    {
+      "source": "smoke",
+      "target": "present-loop",
+      "kind": "verifies",
+      "label": "presentation smoke",
+      "status": "implemented"
+    },
+    {
+      "source": "ci",
+      "target": "unit",
+      "kind": "calls",
+      "label": "unit matrix",
+      "status": "implemented"
+    },
+    {
+      "source": "ci",
+      "target": "integration",
+      "kind": "calls",
+      "label": "integration matrix",
+      "status": "implemented"
+    },
+    {
+      "source": "targets",
+      "target": "shader-build",
+      "kind": "builds",
+      "label": "compile SPIR-V",
+      "status": "implemented"
+    },
+    {
+      "source": "targets",
+      "target": "desktop",
+      "kind": "builds",
+      "label": "desktop artifacts",
+      "status": "implemented"
+    },
+    {
+      "source": "targets",
+      "target": "pi",
+      "kind": "builds",
+      "label": "ARM64 artifacts",
+      "status": "implemented"
+    },
+    {
+      "source": "targets",
+      "target": "deck",
+      "kind": "builds",
+      "label": "Deck-compatible artifacts",
+      "status": "implemented"
+    },
+    {
+      "source": "targets",
+      "target": "android",
+      "kind": "builds",
+      "label": "APK payload",
+      "status": "implemented"
+    },
+    {
+      "source": "android",
+      "target": "surface",
+      "kind": "depends",
+      "label": "Android surface lifecycle",
+      "status": "implemented"
+    },
+    {
+      "source": "binding",
+      "target": "layout",
+      "kind": "depends",
+      "label": "descriptor and push constant declarations",
+      "status": "planned"
+    },
+    {
+      "source": "binding",
+      "target": "buffer",
+      "kind": "depends",
+      "label": "uniform data storage",
+      "status": "planned"
+    },
+    {
+      "source": "binding",
+      "target": "pipeline",
+      "kind": "data",
+      "label": "shader-visible resource contract",
+      "status": "planned"
+    },
+    {
+      "source": "texture",
+      "target": "image",
+      "kind": "depends",
+      "label": "sampled image and mips",
+      "status": "planned"
+    },
+    {
+      "source": "texture",
+      "target": "view",
+      "kind": "depends",
+      "label": "sampled view",
+      "status": "planned"
+    },
+    {
+      "source": "texture",
+      "target": "barriers",
+      "kind": "calls",
+      "label": "upload / sampling transitions",
+      "status": "planned"
+    },
+    {
+      "source": "texture",
+      "target": "feature-policy",
+      "kind": "depends",
+      "label": "format and feature requirements",
+      "status": "planned"
+    },
+    {
+      "source": "feature-policy",
+      "target": "features",
+      "kind": "depends",
+      "label": "consolidate existing mechanisms",
+      "status": "planned"
+    },
+    {
+      "source": "feature-policy",
+      "target": "logical",
+      "kind": "data",
+      "label": "enable negotiated features",
+      "status": "planned"
+    },
+    {
+      "source": "texture-assets",
+      "target": "texture",
+      "kind": "data",
+      "label": "decoded pixels",
+      "status": "planned"
+    },
+    {
+      "source": "asset-policy",
+      "target": "shader-lookup",
+      "kind": "depends",
+      "label": "extend runtime conventions",
+      "status": "planned"
+    },
+    {
+      "source": "asset-policy",
+      "target": "texture-assets",
+      "kind": "data",
+      "label": "asset location",
+      "status": "planned"
+    },
+    {
+      "source": "texture",
+      "target": "color",
+      "kind": "data",
+      "label": "sampled color interpretation",
+      "status": "planned"
+    },
+    {
+      "source": "color",
+      "target": "scene-renderer",
+      "kind": "data",
+      "label": "linear output / encoding policy",
+      "status": "planned"
+    },
+    {
+      "source": "conventions",
+      "target": "transforms",
+      "kind": "data",
+      "label": "coordinate contract",
+      "status": "planned"
+    },
+    {
+      "source": "actions",
+      "target": "camera",
+      "kind": "data",
+      "label": "movement and look actions",
+      "status": "planned"
+    },
+    {
+      "source": "lifecycle",
+      "target": "actions",
+      "kind": "data",
+      "label": "SDL events",
+      "status": "planned"
+    },
+    {
+      "source": "camera",
+      "target": "transforms",
+      "kind": "depends",
+      "label": "view and projection operations",
+      "status": "planned"
+    },
+    {
+      "source": "transforms",
+      "target": "scene-view",
+      "kind": "data",
+      "label": "object/view/projection data",
+      "status": "planned"
+    },
+    {
+      "source": "camera",
+      "target": "scene-view",
+      "kind": "data",
+      "label": "view state",
+      "status": "planned"
+    },
+    {
+      "source": "scene-view",
+      "target": "binding",
+      "kind": "data",
+      "label": "per-frame/per-object shader data",
+      "status": "planned"
+    },
+    {
+      "source": "scene-view",
+      "target": "scene-renderer",
+      "kind": "data",
+      "label": "render inputs",
+      "status": "planned"
+    },
+    {
+      "source": "scene",
+      "target": "scene-renderer",
+      "kind": "calls",
+      "label": "record scene drawing",
+      "status": "planned"
+    },
+    {
+      "source": "scene",
+      "target": "gpu-mesh",
+      "kind": "depends",
+      "label": "indexed scene geometry",
+      "status": "planned"
+    },
+    {
+      "source": "scene",
+      "target": "depth",
+      "kind": "depends",
+      "label": "uses extent-dependent depth target (ownership placement TBD)",
+      "status": "planned"
+    },
+    {
+      "source": "scope-swap",
+      "target": "depth",
+      "kind": "lifetime",
+      "label": "retire extent-dependent depth with generation",
+      "status": "planned"
+    },
+    {
+      "source": "scene",
+      "target": "texture",
+      "kind": "depends",
+      "label": "textured geometry",
+      "status": "planned"
+    },
+    {
+      "source": "scene",
+      "target": "camera",
+      "kind": "depends",
+      "label": "interactive view",
+      "status": "planned"
+    },
+    {
+      "source": "scene",
+      "target": "binding",
+      "kind": "depends",
+      "label": "shader resources",
+      "status": "planned"
+    },
+    {
+      "source": "sim-state",
+      "target": "scene-view",
+      "kind": "data",
+      "label": "render-independent state",
+      "status": "planned"
+    },
+    {
+      "source": "ticks",
+      "target": "sim-state",
+      "kind": "calls",
+      "label": "fixed updates",
+      "status": "planned"
+    },
+    {
+      "source": "app",
+      "target": "ticks",
+      "kind": "calls",
+      "label": "advance simulation independently of presentation",
+      "status": "planned"
+    },
+    {
+      "source": "headless",
+      "target": "ticks",
+      "kind": "verifies",
+      "label": "no GPU/WSI dependency",
+      "status": "planned"
+    },
+    {
+      "source": "headless",
+      "target": "sim-state",
+      "kind": "verifies",
+      "label": "state update behavior",
+      "status": "planned"
+    },
+    {
+      "source": "logging",
+      "target": "report",
+      "kind": "depends",
+      "label": "extend diagnostics",
+      "status": "planned"
+    },
+    {
+      "source": "logging",
+      "target": "diag",
+      "kind": "data",
+      "label": "Vulkan diagnostics integration",
+      "status": "planned"
+    },
+    {
+      "source": "imgui",
+      "target": "logging",
+      "kind": "data",
+      "label": "diagnostic console",
+      "status": "planned"
+    },
+    {
+      "source": "imgui",
+      "target": "scene-view",
+      "kind": "data",
+      "label": "inspect scene",
+      "status": "planned"
+    },
+    {
+      "source": "imgui",
+      "target": "scene-renderer",
+      "kind": "calls",
+      "label": "overlay integration",
+      "status": "planned"
+    },
+    {
+      "source": "debug-draw",
+      "target": "scene-renderer",
+      "kind": "calls",
+      "label": "debug drawing",
+      "status": "planned"
+    },
+    {
+      "source": "debug-draw",
+      "target": "transforms",
+      "kind": "depends",
+      "label": "world-space visualization",
+      "status": "planned"
+    },
+    {
+      "source": "profiling",
+      "target": "present",
+      "kind": "depends",
+      "label": "capture and GPU timing integration",
+      "status": "planned"
+    },
+    {
+      "source": "profiling",
+      "target": "ticks",
+      "kind": "depends",
+      "label": "CPU timing",
+      "status": "planned"
+    },
+    {
+      "source": "package",
+      "target": "targets",
+      "kind": "depends",
+      "label": "export installable targets",
+      "status": "planned"
+    },
+    {
+      "source": "release",
+      "target": "package",
+      "kind": "depends",
+      "label": "packaged targets",
+      "status": "planned"
+    },
+    {
+      "source": "release",
+      "target": "smoke",
+      "kind": "verifies",
+      "label": "release smoke checks",
+      "status": "planned"
+    },
+    {
+      "source": "release",
+      "target": "desktop",
+      "kind": "deploys",
+      "label": "Windows/Linux",
+      "status": "planned"
+    },
+    {
+      "source": "release",
+      "target": "pi",
+      "kind": "deploys",
+      "label": "ARM64",
+      "status": "planned"
+    },
+    {
+      "source": "release",
+      "target": "deck",
+      "kind": "deploys",
+      "label": "Steam Deck",
+      "status": "planned"
+    },
+    {
+      "source": "release",
+      "target": "android",
+      "kind": "deploys",
+      "label": "APK",
+      "status": "planned"
+    },
+    {
+      "source": "d3d12",
+      "target": "scene-view",
+      "kind": "depends",
+      "label": "evaluate shared render input",
+      "status": "planned"
+    },
+    {
+      "source": "viewer",
+      "target": "texture-assets",
+      "kind": "depends",
+      "label": "assets",
+      "status": "planned"
+    },
+    {
+      "source": "scene-scale",
+      "target": "scene-view",
+      "kind": "depends",
+      "label": "scene policies",
+      "status": "planned"
+    },
+    {
+      "source": "render-graph",
+      "target": "scene-scale",
+      "kind": "depends",
+      "label": "possible scheduling need",
+      "status": "exploratory"
+    }
+  ],
+  "objectives": [
+    {
+      "id": "M2.01",
+      "title": "Depth testing and depth attachments",
+      "done": true,
+      "nodes": [
+        "depth",
+        "depth-format",
+        "pipeline"
+      ]
+    },
+    {
+      "id": "M2.02",
+      "title": "Vertex/index buffers, mesh representation, and procedural geometry",
+      "done": true,
+      "nodes": [
+        "mesh-data",
+        "mesh-format",
+        "gpu-mesh"
+      ]
+    },
+    {
+      "id": "M2.03",
+      "title": "Uniform buffers, descriptor sets, push constants, and shader resource binding",
+      "done": false,
+      "nodes": [
+        "binding",
+        "layout",
+        "buffer"
+      ]
+    },
+    {
+      "id": "M2.04",
+      "title": "Textures, samplers, filtering, and mipmap generation",
+      "done": false,
+      "nodes": [
+        "texture",
+        "texture-assets"
+      ]
+    },
+    {
+      "id": "M2.05",
+      "title": "Consolidate device feature discovery, negotiation, and enablement",
+      "done": false,
+      "nodes": [
+        "feature-policy",
+        "features"
+      ]
+    },
+    {
+      "id": "M2.06",
+      "title": "Linear color workflow, sRGB texture sampling, and display encoding",
+      "done": false,
+      "nodes": [
+        "color"
+      ]
+    },
+    {
+      "id": "M2.07",
+      "title": "Asset location, shader compilation, and runtime asset distribution conventions",
+      "done": false,
+      "nodes": [
+        "asset-policy",
+        "shader-build",
+        "shader-lookup"
+      ]
+    },
+    {
+      "id": "M2.08",
+      "title": "Math utilities, coordinate system conventions, transforms, projections, and quaternions",
+      "done": false,
+      "nodes": [
+        "conventions",
+        "transforms"
+      ]
+    },
+    {
+      "id": "M2.09",
+      "title": "Keyboard, mouse, gamepad, touch, and action-based input",
+      "done": false,
+      "nodes": [
+        "actions",
+        "lifecycle"
+      ]
+    },
+    {
+      "id": "M2.10",
+      "title": "Free-flight camera and interactive 3D scene",
+      "done": false,
+      "nodes": [
+        "camera",
+        "scene",
+        "scene-view"
+      ]
+    },
+    {
+      "id": "M2.11",
+      "title": "Independent rendering and fixed-step simulation timing; pause, single-step, and time scaling",
+      "done": false,
+      "nodes": [
+        "ticks",
+        "sim-state"
+      ]
+    },
+    {
+      "id": "M2.12",
+      "title": "Headless simulation and rendering-independent simulation tests",
+      "done": false,
+      "nodes": [
+        "headless",
+        "sim-state"
+      ]
+    },
+    {
+      "id": "M2.13",
+      "title": "Configurable logging and user-facing error reporting",
+      "done": false,
+      "nodes": [
+        "logging",
+        "report"
+      ]
+    },
+    {
+      "id": "M2.14",
+      "title": "Dear ImGui integration, diagnostic console, and runtime inspection tools",
+      "done": false,
+      "nodes": [
+        "imgui"
+      ]
+    },
+    {
+      "id": "M2.15",
+      "title": "Debug geometry, coordinate axes, grids, and wireframe visualization",
+      "done": false,
+      "nodes": [
+        "debug-draw"
+      ]
+    },
+    {
+      "id": "M2.16",
+      "title": "RenderDoc capture support, Tracy, and GPU timing",
+      "done": false,
+      "nodes": [
+        "profiling"
+      ]
+    },
+    {
+      "id": "M2.17",
+      "title": "Installable CMake package, exported targets, and independent consumer tests",
+      "done": false,
+      "nodes": [
+        "package",
+        "targets"
+      ]
+    },
+    {
+      "id": "M2.18",
+      "title": "Reproducible release deployment and smoke testing on targeted platforms",
+      "done": false,
+      "nodes": [
+        "release",
+        "smoke"
+      ]
+    }
+  ],
+  "views": [
+    {
+      "id": "architecture",
+      "name": "Architecture",
+      "summary": "Logical subsystem boundaries. Drill down into any group.",
+      "nodes": [
+        "sandbox",
+        "platform",
+        "vulkan",
+        "render",
+        "math",
+        "input",
+        "assets",
+        "simulation",
+        "core",
+        "ui",
+        "build",
+        "deployment",
+        "later"
+      ],
+      "kinds": [
+        "depends",
+        "calls",
+        "data",
+        "builds"
+      ]
+    },
+    {
+      "id": "dependencies",
+      "name": "Dependencies",
+      "summary": "Concrete backend dependencies and upcoming resource contracts. Arrows point to the dependency.",
+      "nodes": [
+        "instance",
+        "physical",
+        "features",
+        "feature-policy",
+        "logical",
+        "allocator",
+        "buffer",
+        "image",
+        "view",
+        "barriers",
+        "depth-format",
+        "depth",
+        "layout",
+        "pipeline",
+        "spirv",
+        "command-pool",
+        "submit",
+        "binding",
+        "texture",
+        "gpu-mesh"
+      ],
+      "kinds": [
+        "depends",
+        "calls"
+      ]
+    },
+    {
+      "id": "ownership",
+      "name": "Ownership",
+      "summary": "Lifetime nesting and owned resources. Lifetime arrows point to shorter-lived resources.",
+      "nodes": [
+        "scope-app",
+        "scope-surface",
+        "scope-device",
+        "scope-swap",
+        "sdl",
+        "instance",
+        "logical",
+        "allocator",
+        "buffer",
+        "image",
+        "view",
+        "depth",
+        "frame",
+        "command-pool",
+        "retired",
+        "swapchain",
+        "scene-renderer",
+        "pipeline",
+        "layout",
+        "gpu-mesh"
+      ],
+      "kinds": [
+        "owns",
+        "lifetime",
+        "depends"
+      ]
+    },
+    {
+      "id": "execution",
+      "name": "Execution",
+      "summary": "Current application/presentation calls and the future independent simulation path.",
+      "nodes": [
+        "app",
+        "lifecycle",
+        "present-loop",
+        "physical",
+        "logical",
+        "swapchain",
+        "frame",
+        "present",
+        "scene-renderer",
+        "submit",
+        "gpu-mesh",
+        "ticks",
+        "sim-state",
+        "headless",
+        "scene",
+        "imgui",
+        "debug-draw"
+      ],
+      "kinds": [
+        "calls",
+        "depends",
+        "verifies"
+      ]
+    },
+    {
+      "id": "data",
+      "name": "Data flow",
+      "summary": "CPU geometry and shader assets through backend resources; planned scene and texture inputs.",
+      "nodes": [
+        "mesh-data",
+        "mesh-format",
+        "gpu-mesh",
+        "pipeline",
+        "shader-build",
+        "shader-lookup",
+        "spirv",
+        "asset-policy",
+        "texture-assets",
+        "texture",
+        "color",
+        "actions",
+        "camera",
+        "transforms",
+        "scene-view",
+        "binding",
+        "sim-state",
+        "scene-renderer"
+      ],
+      "kinds": [
+        "data",
+        "depends"
+      ]
+    },
+    {
+      "id": "roadmap",
+      "name": "M2 roadmap",
+      "summary": "All M2 objectives, with checked roadmap state and links to related components.",
+      "nodes": [
+        "depth",
+        "depth-format",
+        "pipeline",
+        "mesh-data",
+        "mesh-format",
+        "gpu-mesh",
+        "binding",
+        "layout",
+        "buffer",
+        "texture",
+        "texture-assets",
+        "feature-policy",
+        "features",
+        "color",
+        "asset-policy",
+        "shader-build",
+        "shader-lookup",
+        "conventions",
+        "transforms",
+        "actions",
+        "lifecycle",
+        "camera",
+        "scene",
+        "scene-view",
+        "ticks",
+        "sim-state",
+        "headless",
+        "logging",
+        "report",
+        "imgui",
+        "debug-draw",
+        "profiling",
+        "package",
+        "targets",
+        "release",
+        "smoke"
+      ],
+      "kinds": [
+        "depends",
+        "data",
+        "calls",
+        "verifies",
+        "owns",
+        "lifetime"
+      ]
+    },
+    {
+      "id": "deployment",
+      "name": "Deployment",
+      "summary": "Build outputs, tests, supported platforms and release packaging.",
+      "nodes": [
+        "targets",
+        "shader-build",
+        "ci",
+        "unit",
+        "integration",
+        "smoke",
+        "desktop",
+        "pi",
+        "deck",
+        "android",
+        "surface",
+        "package",
+        "release"
+      ],
+      "kinds": [
+        "builds",
+        "depends",
+        "calls",
+        "verifies",
+        "deploys"
+      ]
+    }
+  ]
+}

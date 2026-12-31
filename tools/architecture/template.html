@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CylinderBank | Architecture Explorer</title>
+<style>@@CSS@@</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="mark" aria-hidden="true">CB</span><div><h1>CylinderBank</h1><p>Architecture Explorer</p></div></div>
+  <div class="snapshot">Model baseline <a id="revision" target="_blank" rel="noopener noreferrer"></a><span id="progress"></span></div>
+</header>
+<div class="shell">
+  <aside class="side" aria-label="Explorer navigation">
+    <label for="search">Search architecture</label>
+    <input id="search" type="search" placeholder="Component, source, ADR…" autocomplete="off">
+    <div id="search-results" class="search-results" hidden></div>
+    <h2>Views</h2>
+    <nav id="views" aria-label="Graph views"></nav>
+    <h2>Show status</h2>
+    <div id="filters">
+      <label><input type="checkbox" value="implemented" checked><span class="dot implemented"></span>Implemented</label>
+      <label><input type="checkbox" value="planned" checked><span class="dot planned"></span>Planned</label>
+      <label><input type="checkbox" value="exploratory" checked><span class="dot exploratory"></span>Exploratory</label>
+    </div>
+    <h2>Components <span id="node-count"></span></h2>
+    <div id="component-list" class="component-list"></div>
+  </aside>
+  <main>
+    <div class="graph-header">
+      <div><div id="crumbs" aria-label="Graph navigation"></div><h2 id="view-title"></h2><p id="view-summary"></p></div>
+      <div class="graph-tools" aria-label="Graph controls">
+        <button id="back" type="button" title="Previous graph">Back</button>
+        <button id="zoom-out" type="button" title="Zoom out" aria-label="Zoom out">−</button>
+        <button id="zoom-in" type="button" title="Zoom in" aria-label="Zoom in">+</button>
+        <button id="fit" type="button" title="Fit graph to view">Fit</button>
+        <button id="labels" type="button" aria-pressed="false">Edge labels</button>
+      </div>
+    </div>
+    <div class="graph-area">
+      <div id="graph" role="img" aria-label="Interactive architecture graph; accessible component list in navigation"></div>
+      <div id="empty" hidden>No components match the selected statuses.</div>
+      <div class="graph-hint">Drag to pan · scroll or pinch to zoom · click a node or edge · double-click a group to drill down</div>
+    </div>
+    <div class="graph-footer">
+      <span id="graph-count" role="status"></span>
+      <span>Solid = implemented · dashed = planned · dotted = exploratory</span>
+    </div>
+    <section id="roadmap" hidden><h2>M2 objectives</h2><div id="objective-list"></div></section>
+  </main>
+  <aside class="detail" aria-label="Component details"><div id="detail"></div></aside>
+</div>
+<footer>Offline graph · source links open the pinned repository revision · logical architecture, not an automatically inferred include graph</footer>
+<noscript>This explorer requires JavaScript. The underlying model is in model.json.</noscript>
+<script id="model" type="application/json">@@MODEL@@</script>
+<script>@@CYTOSCAPE@@</script>
+<script>@@JS@@</script>
+</body>
+</html>
