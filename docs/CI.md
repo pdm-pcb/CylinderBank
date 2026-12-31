@@ -23,7 +23,7 @@ imposed on fetched dependencies. Compiler versions and test results
 are independently verified.
 
 CI is manually dispatched. See [ci.yml](../.github/workflows/ci.yml),
-[composite actions](../.github/actions/), and [CI scripts](../scripts/ci/)
+[composite actions](../.github/actions/), and [CI scripts](../tools/ci/)
 for implementation details.
 
 ## Testing policy

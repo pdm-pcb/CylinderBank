@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.31)
 
-include("${CMAKE_CURRENT_LIST_DIR}/../cmake/cb_normalize_architecture.cmake")
+include("../cmake/cb_normalize_architecture.cmake")
 
 cmake_host_system_information(
     RESULT raw_host_arch
@@ -62,9 +62,9 @@ if(CMAKE_HOST_WIN32 AND NOT CB_VS_ENV_READY)
 
     message(STATUS "Initializing Visual Studio x64 environment")
 
-    set(bootstrap "${CMAKE_CURRENT_LIST_DIR}/../build/bootstrap.cmd")
+    set(bootstrap "../build/bootstrap.cmd")
 
-    file(MAKE_DIRECTORY "${CMAKE_CURRENT_LIST_DIR}/../build")
+    file(MAKE_DIRECTORY "../build")
 
     file(WRITE "${bootstrap}"
         "@echo off\r\n"
@@ -122,7 +122,7 @@ endif()
 
 message(STATUS "CylinderBank: Validating ${CMAKE_HOST_SYSTEM_NAME} / ${host_arch} / ${CB_DEVICE_PROFILE}")
 
-set(root_dir "${CMAKE_CURRENT_LIST_DIR}/..")
+set(root_dir "..")
 
 # Equivalent to CTest's normal automatic parallelism on a standalone run.
 include(ProcessorCount)
