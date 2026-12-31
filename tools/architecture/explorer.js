@@ -19,6 +19,12 @@
   let labels = false;
   let graphIds = [];
   let lastTap = {id:null, time:0};
+  // Layout choices belong to a view (including drill-down and focus views).
+  // Coordinates and viewport additionally belong to its exact status-filter combination.
+  const layoutChoices = new Map();
+  const layoutCache = new Map();
+  let displayedGraph = null;
+  let rememberLayout = $("remember-layout").checked;
 
   function el(tag, text, cls) {
     const n = document.createElement(tag);
@@ -60,7 +66,7 @@
 
   const cy = cytoscape({
     container: $("graph"),
-    minZoom: 0.15, maxZoom: 3, boxSelectionEnabled: false,
+    minZoom: 0.04, maxZoom: 3, boxSelectionEnabled: false,
     style: [
       {selector:"node", style:{
         "label":"data(name)", "color":"#eaf1f9", "text-wrap":"wrap",
@@ -127,13 +133,223 @@
   function graphFit() {
     if (cy.nodes().length) { cy.fit(cy.elements(), 42); if (cy.zoom() > 1.2) {cy.zoom(1.2);cy.center();} }
   }
-  function layoutGraph() {
-    // Stable order, compact rows; each node is readable without overlapping other nodes.
+  function viewKey() {
+    return state.mode + ":" + state.id;
+  }
+  function graphKey() {
+    return viewKey() + "|" + [...statuses].sort().join(",");
+  }
+  function recommendedLayout() {
+    if (state.mode === "focus") return "focus";
+    if (state.mode === "group") return "force";
+    switch (state.id) {
+      case "dependencies": case "execution": case "data": return "horizontal";
+      case "ownership": case "deployment": return "vertical";
+      case "roadmap": return "grouped";
+      default: return "force";
+    }
+  }
+  function currentLayout() {
+    return layoutChoices.get(viewKey()) || recommendedLayout();
+  }
+  function updateLayoutControls() {
+    const select = $("layout-select");
+    // The incoming/outgoing layout requires a distinguished component.
+    select.querySelector('option[value="focus"]').disabled = state.mode !== "focus";
+    select.value = currentLayout();
+    $("relayout").disabled = cy.nodes().empty();
+    $("fit").disabled = cy.nodes().empty();
+  }
+  function snapshotLayout(algorithm) {
+    return {
+      positions: new Map(cy.nodes().map(n => [n.id(), {...n.position()}])),
+      zoom: cy.zoom(),
+      pan: {...cy.pan()},
+      algorithm
+    };
+  }
+  function saveDisplayedLayout() {
+    // Navigation changes state before render(); use the identity of the graph
+    // still on screen rather than the newly selected view or filter.
+    if (rememberLayout && displayedGraph && cy.nodes().nonempty()) {
+      layoutCache.set(displayedGraph.key, snapshotLayout(displayedGraph.algorithm));
+    }
+  }
+  function forgetViewLayouts() {
+    const prefix = viewKey() + "|";
+    for (const key of layoutCache.keys()) {
+      if (key.startsWith(prefix)) layoutCache.delete(key);
+    }
+  }
+  function restoreLayout() {
+    if (!rememberLayout) return false;
+    const saved = layoutCache.get(graphKey());
+    if (!saved || saved.algorithm !== currentLayout() ||
+        cy.nodes().some(n => !saved.positions.has(n.id()))) return false;
+    cy.layout({name:"preset",fit:false,positions:n=>saved.positions.get(n.id())}).run();
+    cy.viewport({zoom:saved.zoom,pan:saved.pan});
+    return true;
+  }
+  const byModelOrder = (a,b) => graphIds.indexOf(a.id()) - graphIds.indexOf(b.id());
+  function gridLayout() {
     const num = cy.nodes().length;
-    if (!num) return;
     const cols = Math.max(1, Math.min(num, Math.ceil(Math.sqrt(num * 1.35))));
-    cy.layout({name:"grid",cols,fit:false,avoidOverlap:true,avoidOverlapPadding:34,
-      condense:true,spacingFactor:1.15,sort:(a,b) => graphIds.indexOf(a.id())-graphIds.indexOf(b.id())}).run();
+    cy.layout({name:"grid",cols,fit:false,avoidOverlap:true,avoidOverlapPadding:42,
+      condense:true,spacingFactor:1.15,sort:byModelOrder}).run();
+  }
+  function subsystem(id) {
+    let n = nodes.get(id);
+    while (n.parent && n.parent !== model.root) n = nodes.get(n.parent);
+    return n.id;
+  }
+  function groupedPositions() {
+    // Pack clusters as separate blocks without introducing synthetic model nodes.
+    const groups = new Map();
+    for (const id of graphIds) {
+      const key = subsystem(id);
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(id);
+    }
+    const blocks = [...groups.values()].map(ids=>({
+      ids, cols:Math.min(3,Math.ceil(Math.sqrt(ids.length)))
+    }));
+    const perRow = Math.max(1, Math.ceil(Math.sqrt(blocks.length)));
+    const positions = new Map();
+    let y = 0;
+    for (let i = 0; i < blocks.length; i += perRow) {
+      const row = blocks.slice(i, i + perRow);
+      let x = 0;
+      let height = 0;
+      for (const block of row) {
+        block.ids.forEach((id,j)=>positions.set(id,{
+          x:x+(j%block.cols)*240, y:y+Math.floor(j/block.cols)*105
+        }));
+        x += block.cols*240 + 130;
+        height = Math.max(height, Math.ceil(block.ids.length/block.cols)*105);
+      }
+      y += height + 120;
+    }
+    return positions;
+  }
+  function focusedPositions() {
+    const centre = cy.getElementById(state.id);
+    if (centre.empty()) return null;
+    const incoming = [], outgoing = [], mutual = [];
+    for (const id of graphIds) {
+      if (id === state.id) continue;
+      const intoCentre = centre.incomers("node").some(n=>n.id()===id);
+      const fromCentre = centre.outgoers("node").some(n=>n.id()===id);
+      // Reciprocal relationships (or neighbours whose edges are filtered out)
+      // get their own row rather than an arbitrary side.
+      if (intoCentre === fromCentre) mutual.push(id);
+      else (intoCentre ? incoming : outgoing).push(id);
+    }
+    const positions = new Map([[state.id,{x:0,y:0}]]);
+    function side(ids, direction) {
+      for (let i=0; i<ids.length; i+=7) {
+        const column = ids.slice(i,i+7);
+        column.forEach((id,j)=>positions.set(id,{
+          x:direction*(345+Math.floor(i/7)*265), y:(j-(column.length-1)/2)*105
+        }));
+      }
+    }
+    side(incoming,-1);
+    side(outgoing,1);
+    const sideHeight = Math.max(Math.min(incoming.length,7), Math.min(outgoing.length,7));
+    mutual.forEach((id,j)=>positions.set(id,{
+      x:(j%5-(Math.min(mutual.length,5)-1)/2)*240,
+      y:Math.max(170,sideHeight*55+125)+Math.floor(j/5)*105
+    }));
+    return positions;
+  }
+  function presetLayout(positions) {
+    cy.layout({name:"preset",fit:false,positions:n=>positions.get(n.id())}).run();
+  }
+  function spreadForceLayout() {
+    // CoSE treats relationships as springs, but can leave near-overlapping
+    // rectangles. Keep its topology and separate the actual node rectangles.
+    const box = cy.nodes().boundingBox();
+    const rotate = box.h > box.w*1.25 && cy.width() >= cy.height();
+    const placed = cy.nodes().map(n=>{
+      const p = n.position();
+      return {id:n.id(),x:rotate?-p.y:p.x,y:rotate?p.x:p.y,
+        w:n.outerWidth(),h:n.outerHeight()};
+    });
+    const padding = 32;
+    // Bounded pairwise relaxation is inexpensive for our small subgraphs.
+    for (let iteration=0; iteration<100; ++iteration) {
+      let changed = false;
+      for (let i=0; i<placed.length; ++i) {
+        for (let j=i+1; j<placed.length; ++j) {
+          const a=placed[i], b=placed[j], dx=b.x-a.x, dy=b.y-a.y;
+          const overlapX=(a.w+b.w)/2+padding-Math.abs(dx);
+          const overlapY=(a.h+b.h)/2+padding-Math.abs(dy);
+          if (overlapX<=0 || overlapY<=0) continue;
+          if (overlapX<overlapY) {
+            const shift=(overlapX/2+0.01)*(dx<0?-1:1);
+            a.x-=shift; b.x+=shift;
+          } else {
+            const shift=(overlapY/2+0.01)*(dy<0?-1:1);
+            a.y-=shift; b.y+=shift;
+          }
+          changed=true;
+        }
+      }
+      if (!changed) break;
+    }
+    // If relaxation has not fully converged, scale by the smallest uniform
+    // factor that separates every pair on at least one axis.
+    let scale=1;
+    for (let i=0; i<placed.length; ++i) {
+      for (let j=i+1; j<placed.length; ++j) {
+        const a=placed[i],b=placed[j];
+        scale=Math.max(scale,Math.min(
+          ((a.w+b.w)/2+padding)/Math.abs(a.x-b.x),
+          ((a.h+b.h)/2+padding)/Math.abs(a.y-b.y)));
+      }
+    }
+    if (!Number.isFinite(scale) || scale>3) {gridLayout();return;}
+    presetLayout(new Map(placed.map(p=>[p.id,{x:p.x*scale,y:p.y*scale}])));
+  }
+  function layoutGraph(fresh = false) {
+    if (cy.nodes().empty()) return;
+    const algorithm = currentLayout();
+    const num = cy.nodes().length;
+    // All layouts finish synchronously with animation disabled. Re-layout may
+    // use a different force-directed seed; other algorithms are deterministic.
+    if (algorithm === "force" && cy.edges().nonempty() && num > 1) {
+      gridLayout();
+      cy.layout({name:"cose",fit:false,animate:false,randomize:fresh,
+        nodeDimensionsIncludeLabels:true,componentSpacing:100,
+        nodeRepulsion:()=>18000,nodeOverlap:18,idealEdgeLength:()=>190,
+        edgeElasticity:()=>100,gravity:0.25,numIter:1200}).run();
+      spreadForceLayout();
+    } else if ((algorithm === "horizontal" || algorithm === "vertical") && cy.edges().nonempty()) {
+      cy.layout({name:"breadthfirst",fit:false,animate:false,directed:true,
+        direction:algorithm==="horizontal"?"rightward":"downward",
+        avoidOverlap:true,nodeDimensionsIncludeLabels:true,spacingFactor:1.8,
+        grid:false}).run();
+      // Breadthfirst uses uniform spacing based on the widest node.
+      // Our rectangles are much wider than tall; use that space efficiently.
+      const horizontal = algorithm === "horizontal";
+      cy.nodes().positions(n=>{
+        const p=n.position();
+        return {x:p.x*(horizontal?1:0.8),y:p.y*(horizontal?0.35:0.48)};
+      });
+    } else if (algorithm === "radial") {
+      cy.layout({name:"concentric",fit:false,animate:false,avoidOverlap:true,
+        nodeDimensionsIncludeLabels:true,minNodeSpacing:55,
+        concentric:n=>state.mode==="focus"?(n.id()===state.id?2:1):n.degree(),
+        levelWidth:()=>1}).run();
+    } else if (algorithm === "grouped") {
+      presetLayout(groupedPositions());
+    } else if (algorithm === "focus" && state.mode === "focus") {
+      const positions = focusedPositions();
+      if (positions) presetLayout(positions); else gridLayout();
+    } else {
+      // No edges: a force-directed or layered layout has no useful topology.
+      gridLayout();
+    }
     graphFit();
   }
   function renderCrumbs() {
@@ -153,6 +369,7 @@
     if (state.mode === "focus") c.append(el("span","/ connections"));
   }
   function render() {
+    saveDisplayedLayout();
     const d = descriptor();
     graphIds = d.ids.filter(id => statuses.has(nodes.get(id).status));
     const included = new Set(graphIds);
@@ -182,7 +399,9 @@
     }));
     if (!graphIds.length) list.append(el("p","No matching components."));
     renderRoadmap();
-    layoutGraph();
+    displayedGraph = {key:graphKey(),algorithm:currentLayout()};
+    updateLayoutControls();
+    if (!restoreLayout()) layoutGraph();
     if (selected && statuses.has(nodes.get(selected).status)) chooseNode(selected);
     else { selected = null; renderDefault(); }
   }
@@ -313,6 +532,31 @@
   $("zoom-in").addEventListener("click",()=>zoom(1.25));
   $("zoom-out").addEventListener("click",()=>zoom(0.8));
   $("fit").addEventListener("click",()=>{cy.resize();graphFit();});
+  $("layout-select").addEventListener("change",()=>{
+    const algorithm = $("layout-select").value;
+    if (algorithm === "focus" && state.mode !== "focus") {
+      updateLayoutControls();return;
+    }
+    forgetViewLayouts();
+    layoutChoices.set(viewKey(),algorithm);
+    displayedGraph.algorithm = algorithm;
+    layoutGraph();
+  });
+  $("relayout").addEventListener("click",()=>{
+    layoutCache.delete(graphKey());
+    layoutGraph(true);
+  });
+  $("reset-layout").addEventListener("click",()=>{
+    forgetViewLayouts();
+    layoutChoices.delete(viewKey());
+    displayedGraph.algorithm = currentLayout();
+    updateLayoutControls();
+    layoutGraph();
+  });
+  $("remember-layout").addEventListener("change",()=>{
+    rememberLayout = $("remember-layout").checked;
+    if (!rememberLayout) layoutCache.clear();
+  });
   $("labels").addEventListener("click",()=>{
     labels=!labels;$("labels").setAttribute("aria-pressed",String(labels));
     cy.edges().toggleClass("show-label",labels);

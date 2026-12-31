@@ -4,6 +4,18 @@ Open [explorer.html](explorer.html) directly in a browser (download the file fir
 
 Use the view selector, search field, status filters, pan/zoom, and component list to navigate. Select any component for its responsibilities, invariants, sources, tests, ADRs, children and relationships. Drill down into groups or focus a component's immediate connections. The M2 roadmap view includes every objective from ROADMAP.md.
 
+## Graph layout
+
+Each view starts with a layout suited to its purpose: force-directed for the architecture and drill-downs, hierarchical for ownership and deployment, left-to-right for dependencies, execution and data flow, grouped for the roadmap, and incoming/outgoing columns for focused connections. The toolbar also offers radial and grid layouts. The automatic layouts are heuristics, not guarantees of minimum edge crossings; drag individual nodes to refine them.
+
+- **Layout:** choose another algorithm for the current view.
+- **Re-layout:** run that algorithm again. Force-directed re-layout uses a new seed.
+- **Fit:** fit the viewport to the current graph without changing node positions.
+- **Reset:** discard the current view's remembered positions (including its filtered variants) and return to its recommended algorithm.
+- **Remember manual positions:** enabled by default; preserves node positions, zoom and pan when navigating. Each view, drill-down and focus graph has its own layout, and each status-filter combination has its own remembered arrangement. Turning this off clears remembered coordinates and viewport state; your selected algorithm remains available.
+
+Preferences live in memory for the open explorer tab. Reloading or closing the file clears them. No browser storage or network access is needed.
+
 ## Model semantics
 
 - **Implemented:** present in the pinned source revision; not necessarily used by the live sandbox (e.g. indexed meshes and depth).
@@ -22,6 +34,12 @@ From the repository root, using Python 3.10+:
 python3 tools/architecture/generate.py
 python3 tools/architecture/generate.py --check
 python3 -m unittest discover -s tools/architecture -p 'test_*.py'
+```
+
+Optional graph interaction tests use Node.js 18+ with the already vendored Cytoscape library in headless mode (no npm packages or browser required):
+
+```sh
+node --test tools/architecture/test_explorer.cjs
 ```
 
 Commit the model and regenerated explorer together. The generator validates identifiers, references, hierarchy, roadmap synchronization, source paths, vendor integrity and output freshness. Source evidence must exist in the working tree; the generator does not independently audit the pinned revision or infer architecture. No CMake or CI dependencies are added. An optional future CI job can run the two checks if the project wants to enforce freshness.

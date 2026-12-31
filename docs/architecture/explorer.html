@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CylinderBank | Architecture Explorer</title>
 <style>:root{color-scheme:dark;--bg:#0e141d;--panel:#151e2a;--line:#293749;--fg:#e5edf6;--muted:#a0b1c5;--implemented:#5bc8a2;--planned:#7baaff;--exploratory:#e9b66c;--accent:#9ec6ff}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,input{font:inherit}button,a,input{outline-offset:3px}button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--accent)}button{cursor:pointer;color:var(--fg);border:1px solid var(--line);background:#1b2635;border-radius:6px;padding:6px 10px}button:hover{border-color:#7192b8;background:#243449}button[aria-pressed=true],button.active{background:#263b56;border-color:#628ac1;color:#e5f0ff}button:disabled{opacity:.4;cursor:default}a{color:var(--accent);overflow-wrap:anywhere}h1,h2,h3,p{margin:0}h1{font-size:20px;line-height:1.2;letter-spacing:-.025em}h2{font-size:16px}h3{font-size:13px;color:var(--muted);margin:19px 0 6px}p{color:var(--muted)}[hidden]{display:none!important}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,input,select{font:inherit}button,a,input,select{outline-offset:3px}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent)}button{cursor:pointer;color:var(--fg);border:1px solid var(--line);background:#1b2635;border-radius:6px;padding:6px 10px}button:hover{border-color:#7192b8;background:#243449}button[aria-pressed=true],button.active{background:#263b56;border-color:#628ac1;color:#e5f0ff}button:disabled{opacity:.4;cursor:default}a{color:var(--accent);overflow-wrap:anywhere}h1,h2,h3,p{margin:0}h1{font-size:20px;line-height:1.2;letter-spacing:-.025em}h2{font-size:16px}h3{font-size:13px;color:var(--muted);margin:19px 0 6px}p{color:var(--muted)}[hidden]{display:none!important}
 .top{height:74px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;border-bottom:1px solid var(--line);background:var(--panel);gap:20px}.brand{display:flex;align-items:center;gap:12px}.mark{display:grid;place-items:center;width:40px;height:40px;border-radius:9px;border:1px solid #6586ac;color:#b9d7ff;font:700 18px ui-monospace,monospace;letter-spacing:-.06em;background:#22344b}.brand p{font-size:12px}.snapshot{display:flex;flex-wrap:wrap;align-items:center;gap:12px;color:var(--muted);font-size:12px}.snapshot a{font-family:ui-monospace,monospace}.snapshot span{color:var(--implemented);border-left:1px solid var(--line);padding-left:12px}
 .shell{display:grid;grid-template-columns:236px minmax(0,1fr) 330px;min-height:calc(100vh - 112px)}.side,.detail{background:var(--panel);padding:18px;min-width:0}.side{border-right:1px solid var(--line)}.detail{border-left:1px solid var(--line)}.side h2{color:var(--muted);font-size:11px;letter-spacing:.08em;text-transform:uppercase;margin:22px 0 8px}.side label[for=search]{display:block;font-size:12px;font-weight:600;margin-bottom:7px}#search{background:#0f1722;color:var(--fg);border:1px solid var(--line);padding:9px;width:100%;border-radius:6px}nav{display:grid;gap:3px}nav button{text-align:left;border-color:transparent;background:transparent;padding:8px 9px}#filters{display:grid;gap:8px}#filters label{display:flex;align-items:center;gap:8px;cursor:pointer;color:var(--muted)}#filters input{accent-color:#82aaf0}.dot{height:9px;width:9px;display:inline-block;border-radius:50%;flex-shrink:0;background:var(--implemented)}.dot.planned{background:var(--planned)}.dot.exploratory{background:var(--exploratory)}.component-list,.search-results{display:grid;gap:3px;max-height:370px;overflow:auto}.search-results{border:1px solid var(--line);background:#111a26;border-radius:6px;margin-top:6px;max-height:260px;padding:4px}.component-list button,.search-results button{display:flex;align-items:center;gap:8px;text-align:left;background:transparent;border-color:transparent;font-size:12px;padding:7px}.component-list button:hover,.search-results button:hover{background:#263b56;border-color:#628ac1}.component-list button.active{border-color:#628ac1}.component-list button .child-count{margin-left:auto;color:var(--muted)}#node-count{float:right;font-size:11px}
-main{min-width:0;display:flex;flex-direction:column}.graph-header{display:flex;justify-content:space-between;align-items:flex-start;padding:20px;gap:12px;border-bottom:1px solid var(--line);min-height:112px}.graph-header h2{font-size:22px;letter-spacing:-.025em}.graph-header p{font-size:12px;max-width:560px;margin-top:4px}.graph-tools{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:5px;flex-shrink:0;max-width:210px}.graph-tools button{font-size:12px}.graph-area{position:relative;min-height:490px;height:calc(100vh - 240px);flex-shrink:0;background-color:#0e1722;background-image:radial-gradient(#293a50 0.7px,transparent 0.7px);background-size:18px 18px}#graph{position:absolute;inset:0}.graph-hint{position:absolute;bottom:12px;left:12px;right:12px;color:#aebcd0;font-size:11px;pointer-events:none;background:#0e1722d9;padding:5px 8px;width:fit-content;max-width:calc(100% - 24px);border-radius:5px}#empty{position:absolute;top:44%;width:100%;text-align:center;color:var(--muted);pointer-events:none}.graph-footer{display:flex;justify-content:space-between;gap:12px;padding:10px 20px;color:var(--muted);border-top:1px solid var(--line);font-size:11px}#crumbs{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:6px;font-size:11px;color:var(--muted)}#crumbs button{background:none;padding:0;border:none;color:var(--accent);font-size:11px}#crumbs button:hover{text-decoration:underline}
+main{min-width:0;display:flex;flex-direction:column}.graph-header{display:flex;flex-direction:column;align-items:stretch;padding:20px;gap:12px;border-bottom:1px solid var(--line);min-height:112px}.graph-header h2{font-size:22px;letter-spacing:-.025em}.graph-header p{font-size:12px;max-width:560px;margin-top:4px}.graph-tools{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.graph-tools button,.graph-tools select{font-size:12px;min-height:32px}.layout-picker,.remember-layout{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:12px}.layout-picker select{background:#1b2635;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:5px 7px;max-width:100%;cursor:pointer}.remember-layout{cursor:pointer;min-height:32px}.remember-layout input{accent-color:#82aaf0;margin:0}.tool-divider{border-left:1px solid var(--line);height:24px;margin:0 2px}.graph-area{position:relative;min-height:490px;height:calc(100vh - 290px);flex-shrink:0;background-color:#0e1722;background-image:radial-gradient(#293a50 0.7px,transparent 0.7px);background-size:18px 18px}#graph{position:absolute;inset:0}.graph-hint{position:absolute;bottom:12px;left:12px;right:12px;color:#aebcd0;font-size:11px;pointer-events:none;background:#0e1722d9;padding:5px 8px;width:fit-content;max-width:calc(100% - 24px);border-radius:5px}#empty{position:absolute;top:44%;width:100%;text-align:center;color:var(--muted);pointer-events:none}.graph-footer{display:flex;justify-content:space-between;gap:12px;padding:10px 20px;color:var(--muted);border-top:1px solid var(--line);font-size:11px}#crumbs{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:6px;font-size:11px;color:var(--muted)}#crumbs button{background:none;padding:0;border:none;color:var(--accent);font-size:11px}#crumbs button:hover{text-decoration:underline}
 .detail h2{font-size:20px;letter-spacing:-.025em;overflow-wrap:anywhere}.detail p{margin-top:10px;font-size:13px;line-height:1.6}.detail ul{padding-left:18px;margin:5px 0;color:var(--muted);font-size:12px}.detail li{margin:6px 0;overflow-wrap:anywhere}.status{display:inline-flex;align-items:center;gap:6px;font-size:11px;text-transform:capitalize;color:var(--muted);margin-bottom:9px}.detail-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}.detail-actions button{font-size:12px}.relations{display:grid;gap:6px}.relation{border:1px solid var(--line);border-radius:6px;padding:9px;background:#111a25}.relation button{padding:0;border:0;background:none;color:var(--accent);text-align:left;font-size:12px}.relation button:hover{text-decoration:underline}.relation p{margin:4px 0 0;font-size:11px}.relation .status{margin:0;font-size:10px}.child-list{display:grid;gap:5px}.child-list button{text-align:left;font-size:12px;display:flex;align-items:center;gap:7px}.detail .source{font:11px/1.5 ui-monospace,monospace}.objective{display:grid;grid-template-columns:auto 1fr;gap:10px;border-top:1px solid var(--line);padding:12px 0}.objective .state{font-size:12px;color:var(--planned);padding-top:1px}.objective.done .state{color:var(--implemented)}.objective h3{font-size:13px;color:var(--fg);margin:0 0 8px;font-weight:600}.objective button{font-size:11px;padding:4px 7px;margin-right:5px;margin-bottom:5px}.objective.filtered{opacity:.5}#roadmap{padding:18px 20px;border-top:1px solid var(--line)}#roadmap>h2{margin-bottom:8px}footer{padding:10px 24px;color:var(--muted);font-size:11px;border-top:1px solid var(--line)}
-@media(max-width:1150px){.shell{grid-template-columns:190px minmax(0,1fr) 280px}.side,.detail{padding:14px}.graph-header{flex-wrap:wrap}.graph-tools{max-width:none;justify-content:flex-start}.graph-area{height:560px}}
+@media(max-width:1150px){.shell{grid-template-columns:190px minmax(0,1fr) 280px}.side,.detail{padding:14px}.graph-header{gap:10px}.graph-area{height:560px}}
 @media(max-width:850px){.shell{grid-template-columns:180px minmax(0,1fr)}.detail{grid-column:1/-1;border-top:1px solid var(--line);border-left:none}.top{padding:12px;height:auto}.snapshot{justify-content:flex-end}.graph-area{height:500px;min-height:400px}}
-@media(max-width:560px){.shell{grid-template-columns:1fr}.side{border-right:0;border-bottom:1px solid var(--line)}.side nav{display:flex;flex-wrap:wrap}.side h2{margin-top:12px}.side #filters{display:flex;flex-wrap:wrap}.component-list{max-height:120px;grid-template-columns:1fr 1fr}.graph-header{padding:12px}.graph-area{height:430px;min-height:350px}.graph-footer{flex-direction:column;gap:3px}.snapshot{display:none}.graph-hint{font-size:10px}}
+@media(max-width:560px){.shell{grid-template-columns:1fr}.side{border-right:0;border-bottom:1px solid var(--line)}.side nav{display:flex;flex-wrap:wrap}.side h2{margin-top:12px}.side #filters{display:flex;flex-wrap:wrap}.component-list{max-height:120px;grid-template-columns:1fr 1fr}.graph-header{padding:12px}.layout-picker{max-width:100%}.tool-divider{display:none}.graph-area{height:430px;min-height:350px}.graph-footer{flex-direction:column;gap:3px}.snapshot{display:none}.graph-hint{font-size:10px}}
 </style>
 </head>
 <body>
@@ -39,12 +39,27 @@ main{min-width:0;display:flex;flex-direction:column}.graph-header{display:flex;j
   <main>
     <div class="graph-header">
       <div><div id="crumbs" aria-label="Graph navigation"></div><h2 id="view-title"></h2><p id="view-summary"></p></div>
-      <div class="graph-tools" aria-label="Graph controls">
+      <div class="graph-tools" role="group" aria-label="Graph controls">
+        <label class="layout-picker" for="layout-select">Layout
+          <select id="layout-select">
+            <option value="force">Force-directed</option>
+            <option value="horizontal">Layered · left to right</option>
+            <option value="vertical">Hierarchical · top to bottom</option>
+            <option value="grouped">Grouped by subsystem</option>
+            <option value="radial">Radial</option>
+            <option value="focus">Focus · incoming / outgoing</option>
+            <option value="grid">Grid</option>
+          </select>
+        </label>
+        <button id="relayout" type="button" title="Run the selected layout again">Re-layout</button>
+        <button id="fit" type="button" title="Fit graph to view without moving nodes">Fit</button>
+        <button id="reset-layout" type="button" title="Reset this view to its recommended automatic layout">Reset</button>
+        <span class="tool-divider" aria-hidden="true"></span>
         <button id="back" type="button" title="Previous graph">Back</button>
         <button id="zoom-out" type="button" title="Zoom out" aria-label="Zoom out">−</button>
         <button id="zoom-in" type="button" title="Zoom in" aria-label="Zoom in">+</button>
-        <button id="fit" type="button" title="Fit graph to view">Fit</button>
         <button id="labels" type="button" aria-pressed="false">Edge labels</button>
+        <label class="remember-layout"><input id="remember-layout" type="checkbox" checked>Remember manual positions</label>
       </div>
     </div>
     <div class="graph-area">
@@ -117,6 +132,12 @@ var Ur=function(e){if(!(this instanceof Ur))return new Ur(e);this.id="Thenable/1
   let labels = false;
   let graphIds = [];
   let lastTap = {id:null, time:0};
+  // Layout choices belong to a view (including drill-down and focus views).
+  // Coordinates and viewport additionally belong to its exact status-filter combination.
+  const layoutChoices = new Map();
+  const layoutCache = new Map();
+  let displayedGraph = null;
+  let rememberLayout = $("remember-layout").checked;
 
   function el(tag, text, cls) {
     const n = document.createElement(tag);
@@ -158,7 +179,7 @@ var Ur=function(e){if(!(this instanceof Ur))return new Ur(e);this.id="Thenable/1
 
   const cy = cytoscape({
     container: $("graph"),
-    minZoom: 0.15, maxZoom: 3, boxSelectionEnabled: false,
+    minZoom: 0.04, maxZoom: 3, boxSelectionEnabled: false,
     style: [
       {selector:"node", style:{
         "label":"data(name)", "color":"#eaf1f9", "text-wrap":"wrap",
@@ -225,13 +246,223 @@ var Ur=function(e){if(!(this instanceof Ur))return new Ur(e);this.id="Thenable/1
   function graphFit() {
     if (cy.nodes().length) { cy.fit(cy.elements(), 42); if (cy.zoom() > 1.2) {cy.zoom(1.2);cy.center();} }
   }
-  function layoutGraph() {
-    // Stable order, compact rows; each node is readable without overlapping other nodes.
+  function viewKey() {
+    return state.mode + ":" + state.id;
+  }
+  function graphKey() {
+    return viewKey() + "|" + [...statuses].sort().join(",");
+  }
+  function recommendedLayout() {
+    if (state.mode === "focus") return "focus";
+    if (state.mode === "group") return "force";
+    switch (state.id) {
+      case "dependencies": case "execution": case "data": return "horizontal";
+      case "ownership": case "deployment": return "vertical";
+      case "roadmap": return "grouped";
+      default: return "force";
+    }
+  }
+  function currentLayout() {
+    return layoutChoices.get(viewKey()) || recommendedLayout();
+  }
+  function updateLayoutControls() {
+    const select = $("layout-select");
+    // The incoming/outgoing layout requires a distinguished component.
+    select.querySelector('option[value="focus"]').disabled = state.mode !== "focus";
+    select.value = currentLayout();
+    $("relayout").disabled = cy.nodes().empty();
+    $("fit").disabled = cy.nodes().empty();
+  }
+  function snapshotLayout(algorithm) {
+    return {
+      positions: new Map(cy.nodes().map(n => [n.id(), {...n.position()}])),
+      zoom: cy.zoom(),
+      pan: {...cy.pan()},
+      algorithm
+    };
+  }
+  function saveDisplayedLayout() {
+    // Navigation changes state before render(); use the identity of the graph
+    // still on screen rather than the newly selected view or filter.
+    if (rememberLayout && displayedGraph && cy.nodes().nonempty()) {
+      layoutCache.set(displayedGraph.key, snapshotLayout(displayedGraph.algorithm));
+    }
+  }
+  function forgetViewLayouts() {
+    const prefix = viewKey() + "|";
+    for (const key of layoutCache.keys()) {
+      if (key.startsWith(prefix)) layoutCache.delete(key);
+    }
+  }
+  function restoreLayout() {
+    if (!rememberLayout) return false;
+    const saved = layoutCache.get(graphKey());
+    if (!saved || saved.algorithm !== currentLayout() ||
+        cy.nodes().some(n => !saved.positions.has(n.id()))) return false;
+    cy.layout({name:"preset",fit:false,positions:n=>saved.positions.get(n.id())}).run();
+    cy.viewport({zoom:saved.zoom,pan:saved.pan});
+    return true;
+  }
+  const byModelOrder = (a,b) => graphIds.indexOf(a.id()) - graphIds.indexOf(b.id());
+  function gridLayout() {
     const num = cy.nodes().length;
-    if (!num) return;
     const cols = Math.max(1, Math.min(num, Math.ceil(Math.sqrt(num * 1.35))));
-    cy.layout({name:"grid",cols,fit:false,avoidOverlap:true,avoidOverlapPadding:34,
-      condense:true,spacingFactor:1.15,sort:(a,b) => graphIds.indexOf(a.id())-graphIds.indexOf(b.id())}).run();
+    cy.layout({name:"grid",cols,fit:false,avoidOverlap:true,avoidOverlapPadding:42,
+      condense:true,spacingFactor:1.15,sort:byModelOrder}).run();
+  }
+  function subsystem(id) {
+    let n = nodes.get(id);
+    while (n.parent && n.parent !== model.root) n = nodes.get(n.parent);
+    return n.id;
+  }
+  function groupedPositions() {
+    // Pack clusters as separate blocks without introducing synthetic model nodes.
+    const groups = new Map();
+    for (const id of graphIds) {
+      const key = subsystem(id);
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(id);
+    }
+    const blocks = [...groups.values()].map(ids=>({
+      ids, cols:Math.min(3,Math.ceil(Math.sqrt(ids.length)))
+    }));
+    const perRow = Math.max(1, Math.ceil(Math.sqrt(blocks.length)));
+    const positions = new Map();
+    let y = 0;
+    for (let i = 0; i < blocks.length; i += perRow) {
+      const row = blocks.slice(i, i + perRow);
+      let x = 0;
+      let height = 0;
+      for (const block of row) {
+        block.ids.forEach((id,j)=>positions.set(id,{
+          x:x+(j%block.cols)*240, y:y+Math.floor(j/block.cols)*105
+        }));
+        x += block.cols*240 + 130;
+        height = Math.max(height, Math.ceil(block.ids.length/block.cols)*105);
+      }
+      y += height + 120;
+    }
+    return positions;
+  }
+  function focusedPositions() {
+    const centre = cy.getElementById(state.id);
+    if (centre.empty()) return null;
+    const incoming = [], outgoing = [], mutual = [];
+    for (const id of graphIds) {
+      if (id === state.id) continue;
+      const intoCentre = centre.incomers("node").some(n=>n.id()===id);
+      const fromCentre = centre.outgoers("node").some(n=>n.id()===id);
+      // Reciprocal relationships (or neighbours whose edges are filtered out)
+      // get their own row rather than an arbitrary side.
+      if (intoCentre === fromCentre) mutual.push(id);
+      else (intoCentre ? incoming : outgoing).push(id);
+    }
+    const positions = new Map([[state.id,{x:0,y:0}]]);
+    function side(ids, direction) {
+      for (let i=0; i<ids.length; i+=7) {
+        const column = ids.slice(i,i+7);
+        column.forEach((id,j)=>positions.set(id,{
+          x:direction*(345+Math.floor(i/7)*265), y:(j-(column.length-1)/2)*105
+        }));
+      }
+    }
+    side(incoming,-1);
+    side(outgoing,1);
+    const sideHeight = Math.max(Math.min(incoming.length,7), Math.min(outgoing.length,7));
+    mutual.forEach((id,j)=>positions.set(id,{
+      x:(j%5-(Math.min(mutual.length,5)-1)/2)*240,
+      y:Math.max(170,sideHeight*55+125)+Math.floor(j/5)*105
+    }));
+    return positions;
+  }
+  function presetLayout(positions) {
+    cy.layout({name:"preset",fit:false,positions:n=>positions.get(n.id())}).run();
+  }
+  function spreadForceLayout() {
+    // CoSE treats relationships as springs, but can leave near-overlapping
+    // rectangles. Keep its topology and separate the actual node rectangles.
+    const box = cy.nodes().boundingBox();
+    const rotate = box.h > box.w*1.25 && cy.width() >= cy.height();
+    const placed = cy.nodes().map(n=>{
+      const p = n.position();
+      return {id:n.id(),x:rotate?-p.y:p.x,y:rotate?p.x:p.y,
+        w:n.outerWidth(),h:n.outerHeight()};
+    });
+    const padding = 32;
+    // Bounded pairwise relaxation is inexpensive for our small subgraphs.
+    for (let iteration=0; iteration<100; ++iteration) {
+      let changed = false;
+      for (let i=0; i<placed.length; ++i) {
+        for (let j=i+1; j<placed.length; ++j) {
+          const a=placed[i], b=placed[j], dx=b.x-a.x, dy=b.y-a.y;
+          const overlapX=(a.w+b.w)/2+padding-Math.abs(dx);
+          const overlapY=(a.h+b.h)/2+padding-Math.abs(dy);
+          if (overlapX<=0 || overlapY<=0) continue;
+          if (overlapX<overlapY) {
+            const shift=(overlapX/2+0.01)*(dx<0?-1:1);
+            a.x-=shift; b.x+=shift;
+          } else {
+            const shift=(overlapY/2+0.01)*(dy<0?-1:1);
+            a.y-=shift; b.y+=shift;
+          }
+          changed=true;
+        }
+      }
+      if (!changed) break;
+    }
+    // If relaxation has not fully converged, scale by the smallest uniform
+    // factor that separates every pair on at least one axis.
+    let scale=1;
+    for (let i=0; i<placed.length; ++i) {
+      for (let j=i+1; j<placed.length; ++j) {
+        const a=placed[i],b=placed[j];
+        scale=Math.max(scale,Math.min(
+          ((a.w+b.w)/2+padding)/Math.abs(a.x-b.x),
+          ((a.h+b.h)/2+padding)/Math.abs(a.y-b.y)));
+      }
+    }
+    if (!Number.isFinite(scale) || scale>3) {gridLayout();return;}
+    presetLayout(new Map(placed.map(p=>[p.id,{x:p.x*scale,y:p.y*scale}])));
+  }
+  function layoutGraph(fresh = false) {
+    if (cy.nodes().empty()) return;
+    const algorithm = currentLayout();
+    const num = cy.nodes().length;
+    // All layouts finish synchronously with animation disabled. Re-layout may
+    // use a different force-directed seed; other algorithms are deterministic.
+    if (algorithm === "force" && cy.edges().nonempty() && num > 1) {
+      gridLayout();
+      cy.layout({name:"cose",fit:false,animate:false,randomize:fresh,
+        nodeDimensionsIncludeLabels:true,componentSpacing:100,
+        nodeRepulsion:()=>18000,nodeOverlap:18,idealEdgeLength:()=>190,
+        edgeElasticity:()=>100,gravity:0.25,numIter:1200}).run();
+      spreadForceLayout();
+    } else if ((algorithm === "horizontal" || algorithm === "vertical") && cy.edges().nonempty()) {
+      cy.layout({name:"breadthfirst",fit:false,animate:false,directed:true,
+        direction:algorithm==="horizontal"?"rightward":"downward",
+        avoidOverlap:true,nodeDimensionsIncludeLabels:true,spacingFactor:1.8,
+        grid:false}).run();
+      // Breadthfirst uses uniform spacing based on the widest node.
+      // Our rectangles are much wider than tall; use that space efficiently.
+      const horizontal = algorithm === "horizontal";
+      cy.nodes().positions(n=>{
+        const p=n.position();
+        return {x:p.x*(horizontal?1:0.8),y:p.y*(horizontal?0.35:0.48)};
+      });
+    } else if (algorithm === "radial") {
+      cy.layout({name:"concentric",fit:false,animate:false,avoidOverlap:true,
+        nodeDimensionsIncludeLabels:true,minNodeSpacing:55,
+        concentric:n=>state.mode==="focus"?(n.id()===state.id?2:1):n.degree(),
+        levelWidth:()=>1}).run();
+    } else if (algorithm === "grouped") {
+      presetLayout(groupedPositions());
+    } else if (algorithm === "focus" && state.mode === "focus") {
+      const positions = focusedPositions();
+      if (positions) presetLayout(positions); else gridLayout();
+    } else {
+      // No edges: a force-directed or layered layout has no useful topology.
+      gridLayout();
+    }
     graphFit();
   }
   function renderCrumbs() {
@@ -251,6 +482,7 @@ var Ur=function(e){if(!(this instanceof Ur))return new Ur(e);this.id="Thenable/1
     if (state.mode === "focus") c.append(el("span","/ connections"));
   }
   function render() {
+    saveDisplayedLayout();
     const d = descriptor();
     graphIds = d.ids.filter(id => statuses.has(nodes.get(id).status));
     const included = new Set(graphIds);
@@ -280,7 +512,9 @@ var Ur=function(e){if(!(this instanceof Ur))return new Ur(e);this.id="Thenable/1
     }));
     if (!graphIds.length) list.append(el("p","No matching components."));
     renderRoadmap();
-    layoutGraph();
+    displayedGraph = {key:graphKey(),algorithm:currentLayout()};
+    updateLayoutControls();
+    if (!restoreLayout()) layoutGraph();
     if (selected && statuses.has(nodes.get(selected).status)) chooseNode(selected);
     else { selected = null; renderDefault(); }
   }
@@ -411,6 +645,31 @@ var Ur=function(e){if(!(this instanceof Ur))return new Ur(e);this.id="Thenable/1
   $("zoom-in").addEventListener("click",()=>zoom(1.25));
   $("zoom-out").addEventListener("click",()=>zoom(0.8));
   $("fit").addEventListener("click",()=>{cy.resize();graphFit();});
+  $("layout-select").addEventListener("change",()=>{
+    const algorithm = $("layout-select").value;
+    if (algorithm === "focus" && state.mode !== "focus") {
+      updateLayoutControls();return;
+    }
+    forgetViewLayouts();
+    layoutChoices.set(viewKey(),algorithm);
+    displayedGraph.algorithm = algorithm;
+    layoutGraph();
+  });
+  $("relayout").addEventListener("click",()=>{
+    layoutCache.delete(graphKey());
+    layoutGraph(true);
+  });
+  $("reset-layout").addEventListener("click",()=>{
+    forgetViewLayouts();
+    layoutChoices.delete(viewKey());
+    displayedGraph.algorithm = currentLayout();
+    updateLayoutControls();
+    layoutGraph();
+  });
+  $("remember-layout").addEventListener("change",()=>{
+    rememberLayout = $("remember-layout").checked;
+    if (!rememberLayout) layoutCache.clear();
+  });
   $("labels").addEventListener("click",()=>{
     labels=!labels;$("labels").setAttribute("aria-pressed",String(labels));
     cy.edges().toggleClass("show-label",labels);

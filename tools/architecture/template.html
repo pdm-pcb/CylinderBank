@@ -30,12 +30,27 @@
   <main>
     <div class="graph-header">
       <div><div id="crumbs" aria-label="Graph navigation"></div><h2 id="view-title"></h2><p id="view-summary"></p></div>
-      <div class="graph-tools" aria-label="Graph controls">
+      <div class="graph-tools" role="group" aria-label="Graph controls">
+        <label class="layout-picker" for="layout-select">Layout
+          <select id="layout-select">
+            <option value="force">Force-directed</option>
+            <option value="horizontal">Layered · left to right</option>
+            <option value="vertical">Hierarchical · top to bottom</option>
+            <option value="grouped">Grouped by subsystem</option>
+            <option value="radial">Radial</option>
+            <option value="focus">Focus · incoming / outgoing</option>
+            <option value="grid">Grid</option>
+          </select>
+        </label>
+        <button id="relayout" type="button" title="Run the selected layout again">Re-layout</button>
+        <button id="fit" type="button" title="Fit graph to view without moving nodes">Fit</button>
+        <button id="reset-layout" type="button" title="Reset this view to its recommended automatic layout">Reset</button>
+        <span class="tool-divider" aria-hidden="true"></span>
         <button id="back" type="button" title="Previous graph">Back</button>
         <button id="zoom-out" type="button" title="Zoom out" aria-label="Zoom out">−</button>
         <button id="zoom-in" type="button" title="Zoom in" aria-label="Zoom in">+</button>
-        <button id="fit" type="button" title="Fit graph to view">Fit</button>
         <button id="labels" type="button" aria-pressed="false">Edge labels</button>
+        <label class="remember-layout"><input id="remember-layout" type="checkbox" checked>Remember manual positions</label>
       </div>
     </div>
     <div class="graph-area">
