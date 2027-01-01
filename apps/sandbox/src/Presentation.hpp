@@ -3,9 +3,11 @@
 
 namespace cb::vulkan
 {
+
 class Instance;
 struct RequestedExtensions;
-}
+
+} // namespace cb::vulkan
 
 namespace cb::sandbox
 {

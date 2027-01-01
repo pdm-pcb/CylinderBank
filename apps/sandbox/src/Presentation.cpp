@@ -10,6 +10,7 @@
 #include "CylinderBank/vulkan/presentation/present_frame.hpp"
 #include "CylinderBank/vulkan/memory/MemoryAllocator.hpp"
 
+#include "CylinderBank/vulkan/images/DepthTarget.hpp"
 #include "Diagnostics.hpp"
 #include "SDLVideo.hpp"
 #include "SceneRenderer.hpp"
@@ -79,24 +80,24 @@ struct Session
 };
 
 // ================================================================================================
-void finish_presentable_generation(cb::vulkan::LogicalDevice const &device, FrameSlots &frames)
+void finish_presentable_generation(cb::vulkan::LogicalDevice const &logical_device, FrameSlots &frames)
 {
     // Existing core-WSI baseline, not a presentation-fence guarantee.
-    device.native().waitIdle();
+    logical_device.native().waitIdle();
     for(auto &frame : frames)
     {
-        cb::vulkan::recycle_frame(device, frame);
+        cb::vulkan::recycle_frame(logical_device, frame);
     }
 }
 
 // ================================================================================================
-void wait_idle_after_failure(cb::vulkan::LogicalDevice const &device) noexcept
+void wait_idle_after_failure(cb::vulkan::LogicalDevice const &logical_device) noexcept
 {
     // If a submit failed after fence reset, recycling that slot may wait on
     // an unsignaled fence. Drain the device on a best-effort basis instead.
     try
     {
-        device.native().waitIdle();
+        logical_device.native().waitIdle();
     }
     catch(std::exception const &ex)
     {
@@ -111,21 +112,25 @@ void wait_idle_after_failure(cb::vulkan::LogicalDevice const &device) noexcept
 // ================================================================================================
 [[nodiscard]]
 FrameLoopOutcome run_frames(Session const &session,
-                            cb::vulkan::LogicalDevice const &device,
+                            cb::vulkan::LogicalDevice const &logical_device,
                             cb::vulkan::Swapchain const &swapchain,
                             vk::Extent2D const requested_extent,
                             FrameSlots &frames,
+                            std::span<std::optional<cb::vulkan::DepthTarget>> const depth_targets,
                             SceneRenderer const &renderer,
-                            std::size_t &presented)
+                            std::size_t &presented_count)
 {
     std::size_t frame_index = 0U;
 
+    auto const &depth_target = depth_targets[frame_index].value();
+
     auto const recorder =
-        [&renderer](vk::CommandBuffer const cmd,
-                    vk::ImageView const view,
-                    vk::Extent2D const extent)
+        [&renderer, &depth_target, frame_index](
+            vk::CommandBuffer const cmd,
+            vk::ImageView const view,
+            vk::Extent2D const extent)
         {
-            renderer.record(cmd, view, extent);
+            renderer.record(cmd, view, extent, frame_index, depth_target);
         };
 
     while(!session.lifecycle.quit_requested())
@@ -174,7 +179,7 @@ FrameLoopOutcome run_frames(Session const &session,
 
         // The render iteration is the future handoff point for a scene
         // snapshot; simulation ownership and fixed ticks stay outside WSI.
-        auto const result = present_frame(device, swapchain, frames[frame_index], recorder);
+        auto const result = present_frame(logical_device, swapchain, frames[frame_index], recorder);
 
         switch(result)
         {
@@ -192,7 +197,7 @@ FrameLoopOutcome run_frames(Session const &session,
 
         case cb::vulkan::FrameResult::Presented:
         case cb::vulkan::FrameResult::PresentedSuboptimal:
-            if(++presented == 1U)
+            if(++presented_count == 1U)
             {
                 ::SDL_Log("Swapchain generation %zu: first frame presented",
                           session.swapchain_generation);
@@ -243,15 +248,15 @@ SurfaceResult render_surface(Session &session, bool &made_progress)
         return SurfaceResult::Retired;
     }
 
-    cb::vulkan::LogicalDevice const device { physical_device };
-    log_api_version("Device", device.api_version());
+    cb::vulkan::LogicalDevice const logical_device { physical_device };
+    log_api_version("Device", logical_device.api_version());
 
-    cb::vulkan::MemoryAllocator const allocator { device };
+    cb::vulkan::MemoryAllocator const allocator { logical_device };
 
-    SceneRenderer renderer { device, allocator, frames_in_flight };
+    SceneRenderer renderer { logical_device, allocator, frames_in_flight };
     FrameSlots frames {
-        cb::vulkan::PresentationFrame { device },
-        cb::vulkan::PresentationFrame { device },
+        cb::vulkan::PresentationFrame { logical_device },
+        cb::vulkan::PresentationFrame { logical_device },
     };
 
     show_window(session.lifecycle.window());
@@ -287,7 +292,7 @@ SurfaceResult render_surface(Session &session, bool &made_progress)
         std::optional<cb::vulkan::Swapchain> swapchain;
         try
         {
-            swapchain.emplace(device, surface, *requested_extent);
+            swapchain.emplace(logical_device, surface, *requested_extent);
         }
         catch(cb::vulkan::SwapchainExtentUnavailable const &)
         {
@@ -301,7 +306,7 @@ SurfaceResult render_surface(Session &session, bool &made_progress)
         }
 
         auto const generation = ++session.swapchain_generation;
-        std::size_t presented = 0U;
+        std::size_t presented_count = 0U;
 
         // If revocation happened during construction, submit no work.
         if(!session.smoke_test && session.lifecycle.retirement_requested())
@@ -326,12 +331,22 @@ SurfaceResult render_surface(Session &session, bool &made_progress)
             "smoke generation completed",
         };
 
-        // M2: declare extent-dependent resource owners HERE (outside the
-        // try block), then construct them inside it. They must survive both
-        // normal draining and the exception handler before being destroyed.
+        std::array<std::optional<cb::vulkan::DepthTarget>, frames_in_flight> depth_targets;
+
         try
         {
-            renderer.prepare_swapchain(config.surface_format, session.shaders);
+            for(auto &target : depth_targets)
+            {
+                target.emplace(allocator,
+                               logical_device,
+                               cb::vulkan::DepthTarget::DepthConfig {
+                                   .extent = swapchain->config().extent,
+                               });
+            }
+
+            renderer.prepare_swapchain(config.surface_format,
+                                       depth_targets.front()->format(),
+                                       session.shaders);
 
             if(session.smoke_test)
             {
@@ -340,41 +355,43 @@ SurfaceResult render_surface(Session &session, bool &made_progress)
                                session.instance,
                                surface,
                                physical_device,
-                               device,
+                               logical_device,
                                *swapchain,
                                frames,
-                               presented,
+                               depth_targets,
+                               presented_count,
                                renderer);
                 ++completed_smoke_generations;
             }
             else
             {
                 outcome = run_frames(session,
-                                     device,
+                                     logical_device,
                                      *swapchain,
                                      *requested_extent,
                                      frames,
+                                     depth_targets,
                                      renderer,
-                                     presented);
+                                     presented_count);
             }
 
-            finish_presentable_generation(device, frames);
+            finish_presentable_generation(logical_device, frames);
         }
         catch(...)
         {
-            wait_idle_after_failure(device);
+            wait_idle_after_failure(logical_device);
             ::SDL_LogError(::SDL_LOG_CATEGORY_APPLICATION,
                            "Swapchain generation %zu: failed; %zu frames presented",
-                           generation, presented);
+                           generation, presented_count);
             throw;
         }
 
-        made_progress = made_progress || presented != 0U;
+        made_progress = made_progress || presented_count != 0U;
         // Retire any future swapchain-dependent owners here, before the
         // swapchain itself. The normal generation drain has completed.
         swapchain.reset();
         ::SDL_Log("Swapchain generation %zu: retired (%s), %zu frames presented",
-                  generation, outcome.reason, presented);
+                  generation, outcome.reason, presented_count);
 
         if(session.smoke_test && completed_smoke_generations == required_smoke_generations)
         {

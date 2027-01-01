@@ -177,7 +177,7 @@ if(CB_ENABLE_VULKAN)
 
         add_dependencies(
             cylinderbank_integration_tests
-            cylinderbank_triangle_shaders
+            cylinderbank_shaders
         )
 
         gtest_discover_tests(

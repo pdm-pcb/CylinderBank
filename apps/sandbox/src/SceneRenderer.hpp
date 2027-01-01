@@ -3,6 +3,7 @@
 
 #include "CylinderBank/vulkan/pipelines/GraphicsPipeline.hpp"
 #include "CylinderBank/vulkan/pipelines/PipelineLayout.hpp"
+#include "GPUMesh.hpp"
 #include "SceneBindings.hpp"
 
 #include <cstdint>
@@ -13,8 +14,11 @@
 
 namespace cb::vulkan
 {
+
 class LogicalDevice;
-}
+class DepthTarget;
+
+} // namespace cb::vulkan
 
 namespace cb::sandbox
 {
@@ -32,7 +36,7 @@ struct SceneShaders
 class SceneRenderer final
 {
 public:
-    SceneRenderer(cb::vulkan::LogicalDevice const &device,
+    SceneRenderer(cb::vulkan::LogicalDevice const &logical_device,
                   cb::vulkan::MemoryAllocator const &allocator,
                   std::uint32_t frames_in_flight);
 
@@ -46,17 +50,24 @@ public:
     SceneRenderer &operator=(SceneRenderer &&) = delete;
 
     // Only at a swapchain boundary, after the old generation has drained.
-    void prepare_swapchain(vk::SurfaceFormatKHR format, SceneShaders const &shaders);
+    void prepare_swapchain(vk::SurfaceFormatKHR color_format,
+                           vk::Format depth_format,
+                           SceneShaders const &shaders);
 
     // Called inside present_frame's command recording scope.
-    void record(vk::CommandBuffer cmd, vk::ImageView view, vk::Extent2D extent) const;
+    void record(vk::CommandBuffer cmd,
+                vk::ImageView view,
+                vk::Extent2D extent,
+                std::size_t slot,
+                cb::vulkan::DepthTarget const &depth_target) const;
 
 private:
     cb::vulkan::LogicalDevice const &_device;
     SceneBindings _bindings;
     cb::vulkan::PipelineLayout _layout;
     std::optional<cb::vulkan::GraphicsPipeline> _pipeline;
-    vk::SurfaceFormatKHR _format { };
+    vk::SurfaceFormatKHR _color_format { };
+    GPUMesh _mesh;
 };
 
 } // namespace cb::sandbox

@@ -246,11 +246,11 @@ cb_stage_apk_entry(
 
 cb_stage_apk_entry("${dex}" "classes.dex")
 
-foreach(shader IN ITEMS 01triangle.vert.spv 01triangle.frag.spv)
+foreach(shader IN LISTS CB_SANDBOX_SHADER_SOURCES)
     cb_stage_apk_entry(
-        "${CB_COMPILED_SHADER_DIR}/${shader}"
-        "assets/shaders/${shader}"
-        cylinderbank_triangle_shaders
+        "${CB_COMPILED_SHADER_DIR}/${shader}.spv"
+        "assets/shaders/${shader}.spv"
+        cylinderbank_shaders
     )
 endforeach()
 

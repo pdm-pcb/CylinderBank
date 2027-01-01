@@ -56,14 +56,14 @@ ImageDesc make_depth_image_desc(PhysicalDevice const &device,
 
 // ================================================================================================
 DepthTarget::DepthTarget(MemoryAllocator const &allocator,
-                         LogicalDevice const &device,
+                         LogicalDevice const &logical_device,
                          DepthConfig const &config)
     : _image {
         allocator,
-        make_depth_image_desc(device.physical_device(), config),
+        make_depth_image_desc(logical_device.physical_device(), config),
     },
     _view {
-        device,
+        logical_device,
         _image,
         full_subresource_range(_image.description(),
                             vk::ImageAspectFlagBits::eDepth),

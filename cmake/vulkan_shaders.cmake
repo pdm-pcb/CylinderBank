@@ -15,9 +15,15 @@ set(CB_COMPILED_SHADER_DIR "${PROJECT_BINARY_DIR}/shaders/")
 
 set(shader_outputs)
 
+set(CB_SANDBOX_SHADER_SOURCES
+    "04scene.vert"
+    "04scene.frag"
+)
+
 set(shader_sources
     "01triangle.vert"
     "01triangle.frag"
+    ${CB_SANDBOX_SHADER_SOURCES}
 )
 
 if(BUILD_TESTING AND CB_ENABLE_VULKAN_INTEGRATION_TESTS)
@@ -26,8 +32,6 @@ if(BUILD_TESTING AND CB_ENABLE_VULKAN_INTEGRATION_TESTS)
         "02depth_test.frag"
         "03procedural_mesh.vert"
         "03procedural_mesh.frag"
-        "04scene.vert"
-        "04scene.frag"
     )
 endif()
 
@@ -55,7 +59,7 @@ foreach(shader IN LISTS shader_sources)
 endforeach()
 
 add_custom_target(
-    cylinderbank_triangle_shaders
+    cylinderbank_shaders
     DEPENDS
         ${shader_outputs}
 )

@@ -12,12 +12,15 @@
 
 namespace cb::vulkan
 {
+
 struct RequestedExtensions;
 class Instance;
 class PhysicalDevice;
 class LogicalDevice;
 class Swapchain;
-}
+class DepthTarget;
+
+} // namespace cb::vulkan
 
 namespace cb::sandbox
 {
@@ -25,7 +28,7 @@ class SceneRenderer;
 
 // Desktop WSI regression checks; the caller owns all resources and drains
 // submitted commands before allowing any generation to unwind.
-void run_smoke_test(SDL_Window &window,
+void run_smoke_test(::SDL_Window &window,
                     cb::vulkan::RequestedExtensions const &required_extensions,
                     cb::vulkan::Instance const &instance,
                     vk::raii::SurfaceKHR const &surface,
@@ -33,6 +36,7 @@ void run_smoke_test(SDL_Window &window,
                     cb::vulkan::LogicalDevice const &logical_device,
                     cb::vulkan::Swapchain const &swapchain,
                     std::span<cb::vulkan::PresentationFrame> frames,
+                    std::span<std::optional<cb::vulkan::DepthTarget>> depth_targets,
                     std::size_t &presented_count,
                     SceneRenderer const &renderer);
 

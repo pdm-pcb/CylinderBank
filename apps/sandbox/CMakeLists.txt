@@ -42,7 +42,7 @@ cb_configure_target(cylinderbank_sandbox)
 
 add_dependencies(
     cylinderbank_sandbox
-    cylinderbank_triangle_shaders
+    cylinderbank_shaders
 )
 
 if(ANDROID)
@@ -50,17 +50,24 @@ if(ANDROID)
 else()
     set(sandbox_shader_dir "$<TARGET_FILE_DIR:cylinderbank_sandbox>/shaders")
 
+    set(sandbox_shader_files)
+
+    foreach(shader IN LISTS CB_SANDBOX_SHADER_SOURCES)
+        list(APPEND sandbox_shader_files
+            "${CB_COMPILED_SHADER_DIR}/${shader}.spv"
+        )
+    endforeach()
+
     add_custom_target(
         cylinderbank_sandbox_assets
         COMMAND "${CMAKE_COMMAND}" -E make_directory "${sandbox_shader_dir}"
         COMMAND "${CMAKE_COMMAND}" -E copy_if_different
-            "${CB_COMPILED_SHADER_DIR}/01triangle.vert.spv"
-            "${CB_COMPILED_SHADER_DIR}/01triangle.frag.spv"
+            ${sandbox_shader_files}
             "${sandbox_shader_dir}"
         VERBATIM
     )
 
-    add_dependencies(cylinderbank_sandbox_assets cylinderbank_triangle_shaders)
+    add_dependencies(cylinderbank_sandbox_assets cylinderbank_shaders)
     add_dependencies(cylinderbank_sandbox cylinderbank_sandbox_assets)
 endif()
 

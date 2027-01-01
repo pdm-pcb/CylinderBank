@@ -4,6 +4,7 @@
 #include "CylinderBank/vulkan/devices/PhysicalDevice.hpp"
 #include "CylinderBank/vulkan/devices/LogicalDevice.hpp"
 #include "CylinderBank/vulkan/presentation/present_frame.hpp"
+#include "CylinderBank/vulkan/images/DepthTarget.hpp"
 #include "SceneRenderer.hpp"
 #include "WindowLifecycle.hpp"
 
@@ -51,6 +52,7 @@ void run_smoke_test(::SDL_Window &window,
                     cb::vulkan::LogicalDevice const &logical_device,
                     cb::vulkan::Swapchain const &swapchain,
                     std::span<cb::vulkan::PresentationFrame> frames,
+                    std::span<std::optional<cb::vulkan::DepthTarget>> const depth_targets,
                     std::size_t &presented_count,
                     SceneRenderer const &renderer)
 {
@@ -165,12 +167,16 @@ void run_smoke_test(::SDL_Window &window,
     constexpr auto max_attempts = 128U;
     std::size_t frame_index = 0U;
 
-    auto const recorder = [&renderer](vk::CommandBuffer const cmd,
-                                      vk::ImageView const view,
-                                      vk::Extent2D const extent)
-    {
-        renderer.record(cmd, view, extent);
-    };
+    auto const &depth_target = depth_targets[frame_index].value();
+
+    auto const recorder =
+        [&renderer, &depth_target, frame_index](
+            vk::CommandBuffer const cmd,
+            vk::ImageView const view,
+            vk::Extent2D const extent)
+        {
+            renderer.record(cmd, view, extent, frame_index, depth_target);
+        };
 
     for(auto i = 0U; i < max_attempts && presented_count < frame_count; ++i)
     {

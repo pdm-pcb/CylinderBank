@@ -22,7 +22,7 @@ public:
     };
 
     DepthTarget(MemoryAllocator const &allocator,
-                LogicalDevice const &device,
+                LogicalDevice const &logical_device,
                 DepthConfig const &config);
 
     DepthTarget(MemoryAllocator const &&,
