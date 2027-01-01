@@ -5,6 +5,7 @@
 #include "CylinderBank/vulkan/memory/memory_access.hpp"
 #include "CylinderBank/vulkan/commands/record_and_wait.hpp"
 #include "fixtures/ValidatedVulkanMemory.hpp"
+#include "rendering/pixels.hpp"
 
 #include <gtest/gtest.h>
 #include <vulkan/vulkan.hpp>
@@ -12,7 +13,6 @@
 #include <cstdint>
 #include <span>
 #include <algorithm>
-#include <type_traits>
 
 namespace cb::vulkan
 {
@@ -153,16 +153,14 @@ TEST_F(ValidatedVulkanMemory, ClearsImageAndReadsBack)
 namespace
 {
 
-using Rgba8 = std::array<std::uint8_t, 4>;
-Rgba8 constexpr black {   0U,   0U,   0U, 255U };
-Rgba8 constexpr red   { 255U,   0U,   0U, 255U };
-Rgba8 constexpr green {   0U, 255U,   0U, 255U };
-Rgba8 constexpr blue  {   0U,   0U, 255U, 255U };
-Rgba8 constexpr white { 255U, 255U, 255U, 255U };
-Rgba8 constexpr padding {  17U,  34U,  51U,  68U };
+using test::Rgba8;
+using test::black;
+using test::blue;
+using test::green;
+using test::red;
+using test::white;
 
-static_assert(sizeof(Rgba8) == 4);
-static_assert(std::is_trivially_copyable_v<Rgba8>);
+Rgba8 constexpr padding { 17U, 34U, 51U, 68U };
 
 }
 

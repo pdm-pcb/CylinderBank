@@ -1,116 +1,38 @@
-#ifndef CB_RECORD_RGBA8_READBACK_HPP
-#define CB_RECORD_RGBA8_READBACK_HPP
+#ifndef CB_TEST_PIXELS_HPP
+#define CB_TEST_PIXELS_HPP
 
-#include "CylinderBank/vulkan/images/Image.hpp"
-#include "CylinderBank/vulkan/images/image_barriers.hpp"
-#include "CylinderBank/vulkan/images/image_subresource.hpp"
-#include "CylinderBank/vulkan/memory/Buffer.hpp"
+#include <gtest/gtest.h>
 
+#include <algorithm>
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <cstdlib>
 #include <filesystem>
 #include <fstream>
 #include <ios>
 #include <span>
 #include <stdexcept>
+#include <string>
 #include <type_traits>
 #include <vector>
 
-#include <vulkan/vulkan.hpp>
+namespace cb::vulkan::test
+{
 
 using Rgba8 = std::array<std::uint8_t, 4>;
 
-Rgba8 constexpr black      {   0U,   0U,   0U, 255U };
-Rgba8 constexpr red        { 255U,   0U,   0U, 255U };
-Rgba8 constexpr green      {   0U, 255U,   0U, 255U };
-Rgba8 constexpr blue       {   0U,   0U, 255U, 255U };
-Rgba8 constexpr magenta    { 255U,   0U, 255U, 255U };
-Rgba8 constexpr terracotta { 128U,  43U,  26U, 255U };
-Rgba8 constexpr teal       {  26U, 102U, 128U, 255U };
+inline constexpr Rgba8 black   {   0U,   0U,   0U, 255U };
+inline constexpr Rgba8 red     { 255U,   0U,   0U, 255U };
+inline constexpr Rgba8 green   {   0U, 255U,   0U, 255U };
+inline constexpr Rgba8 blue    {   0U,   0U, 255U, 255U };
+inline constexpr Rgba8 white   { 255U, 255U, 255U, 255U };
+inline constexpr Rgba8 magenta { 255U,   0U, 255U, 255U };
 
 static_assert(sizeof(Rgba8) == 4U);
 static_assert(std::is_trivially_copyable_v<Rgba8>);
 
-namespace cb::vulkan
-{
-static void record_image_readback_barriers(vk::CommandBuffer const cmd,
-                                           Image const &image,
-                                           Buffer const &readback,
-                                           vk::ImageAspectFlagBits aspect,
-                                           ImageAccessScope const &source)
-{
-    auto const full_range = full_subresource_range(image.description(), aspect);
-
-    auto const pre_readback = make_image_barrier(
-        image.handle(),
-        full_range,
-        source,
-        {
-            .layout   = vk::ImageLayout::eTransferSrcOptimal,
-            .stages   = vk::PipelineStageFlagBits2::eCopy,
-            .access = vk::AccessFlagBits2::eTransferRead,
-        }
-    );
-
-    record_image_barrier(cmd, pre_readback);
-
-    vk::ImageSubresourceLayers const subresource = {
-        .aspectMask = aspect,
-        .mipLevel = 0U,
-        .baseArrayLayer = 0U,
-        .layerCount = 1U,
-    };
-
-    vk::Extent3D const extent = {
-        .width = image.description().extent.width,
-        .height = image.description().extent.height,
-        .depth = 1U,
-    };
-
-    vk::BufferImageCopy2 const copy_region {
-        .bufferOffset = 0U,
-        .bufferRowLength = 0U,
-        .bufferImageHeight = 0U,
-        .imageSubresource = subresource,
-        .imageOffset = { .x = 0, .y = 0, .z = 0 },
-        .imageExtent = extent,
-    };
-
-    vk::CopyImageToBufferInfo2 const copy_info {
-        .srcImage= image.handle(),
-        .srcImageLayout = vk::ImageLayout::eTransferSrcOptimal,
-        .dstBuffer = readback.handle(),
-        .regionCount = 1U,
-        .pRegions = &copy_region,
-    };
-
-    cmd.copyImageToBuffer2(copy_info);
-
-    vk::BufferMemoryBarrier2 const pre_host_read {
-        .srcStageMask = vk::PipelineStageFlagBits2::eCopy,
-        .srcAccessMask = vk::AccessFlagBits2::eTransferWrite,
-
-        .dstStageMask = vk::PipelineStageFlagBits2::eHost,
-        .dstAccessMask = vk::AccessFlagBits2::eHostRead,
-
-        .srcQueueFamilyIndex=  vk::QueueFamilyIgnored,
-        .dstQueueFamilyIndex=  vk::QueueFamilyIgnored,
-
-        .buffer = readback.handle(),
-        .offset = 0U,
-        .size = readback.size(),
-    };
-
-    vk::DependencyInfo const dependency_info {
-        .bufferMemoryBarrierCount = 1U,
-        .pBufferMemoryBarriers = &pre_host_read,
-    };
-
-    cmd.pipelineBarrier2(dependency_info);
-}
-
-static void write_bmp(std::filesystem::path const &path,
+inline void write_bmp(std::filesystem::path const &path,
                       std::uint32_t const width,
                       std::uint32_t const height,
                       std::span<Rgba8 const> const pixels)
@@ -209,6 +131,51 @@ static void write_bmp(std::filesystem::path const &path,
     }
 }
 
-} // namespace cb::vulkan
+// Tolerance is in RGB code values. Alpha always compares exactly.
+inline void expect_pixel(std::span<Rgba8 const> const pixels,
+                         std::uint32_t const width,
+                         std::uint32_t const height,
+                         std::size_t const x,
+                         std::size_t const y,
+                         Rgba8 const &expected,
+                         int const tolerance = 0)
+{
+    ASSERT_GT(width, 0U);
+    ASSERT_GT(height, 0U);
+    ASSERT_EQ(pixels.size() % width, 0U);
+    ASSERT_EQ(pixels.size() / width, height);
+    ASSERT_LT(x, width);
+    ASSERT_LT(y, height);
+    ASSERT_GE(tolerance, 0);
 
-#endif // CB_RECORD_RGBA8_READBACK_HPP
+    auto const &actual = pixels[y * width + x];
+
+    bool matches = actual[3U] == expected[3U];
+
+    for(std::size_t i = 0U; i < 3U; ++i)
+    {
+        auto const difference =
+            std::abs(static_cast<int>(actual[i]) - static_cast<int>(expected[i]));
+
+        matches &= difference <= tolerance;
+    }
+
+    EXPECT_TRUE(matches) << "Pixel (" << x << ", " << y << ")"
+                         << "\nExpected: " << ::testing::PrintToString(expected)
+                         << "\nActual:   " << ::testing::PrintToString(actual)
+                         << "\nRGB tolerance: " << tolerance;
+
+    if(!matches && width <= 4096U && height <= 4096U)
+    {
+        auto const *info = ::testing::UnitTest::GetInstance()->current_test_info();
+        auto name = std::string { info->test_suite_name() } + "_" + info->name();
+
+        // Parameterized GoogleTest names contain '/', which is a path separator.
+        std::replace(name.begin(), name.end(), '/', '_');
+        write_bmp(name + "_failure.bmp", width, height, pixels);
+    }
+}
+
+} // namespace cb::vulkan::test
+
+#endif // CB_TEST_PIXELS_HPP

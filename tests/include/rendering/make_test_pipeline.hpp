@@ -12,7 +12,7 @@
 #include <string_view>
 #include <vulkan/vulkan.hpp>
 
-namespace cb::vulkan
+namespace cb::vulkan::test
 {
 
 [[nodiscard]] inline GraphicsPipeline
@@ -54,6 +54,6 @@ make_test_pipeline(LogicalDevice const &logical_device,
     };
 }
 
-} // namespace cb::vulkan
+} // namespace cb::vulkan::test
 
 #endif // CYLINDERBANK_MAKE_TEST_PIPELINE_HPP

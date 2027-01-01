@@ -3,13 +3,12 @@
 #include "CylinderBank/vulkan/images/image_barriers.hpp"
 #include "CylinderBank/vulkan/images/image_subresource.hpp"
 #include "CylinderBank/vulkan/pipelines/GraphicsPipeline.hpp"
-#include "CylinderBank/vulkan/memory/Buffer.hpp"
-#include "CylinderBank/vulkan/memory/memory_access.hpp"
 
 #include "CylinderBank/vulkan/commands/record_and_wait.hpp"
 #include "fixtures/ValidatedVulkanMemory.hpp"
-#include "make_triangle_pipeline.hpp"
-#include "render_helpers.hpp"
+#include "rendering/OffscreenColorTarget.hpp"
+#include "rendering/make_triangle_pipeline.hpp"
+#include "rendering/pixels.hpp"
 
 #include <array>
 #include <cstddef>
@@ -21,60 +20,35 @@
 namespace cb::vulkan
 {
 
+using test::OffscreenColorTarget;
+using test::Rgba8;
+using test::black;
+using test::expect_pixel;
+using test::green;
+using test::magenta;
+using test::make_triangle_pipeline;
+using test::red;
+using test::write_bmp;
+
 TEST_F(ValidatedVulkanMemory, ClearsColorAttachment)
 {
     std::uint32_t constexpr width = 64U;
     std::uint32_t constexpr height = 64U;
 
-    std::array<Rgba8, width * height> actual { };
-
-    Image const image {
+    OffscreenColorTarget const target {
+        *_logical_device,
         *_allocator,
-        {
-            .extent = { .width = width, .height = height },
-            .format = vk::Format::eR8G8B8A8Unorm,
-            .usage = vk::ImageUsageFlagBits::eColorAttachment
-                     | vk::ImageUsageFlagBits::eTransferSrc,
-        },
+        { .width = width, .height = height },
     };
-
-    Buffer const readback {
-        *_allocator,
-        {
-            .size = std::as_writable_bytes(std::span { actual }).size(),
-            .usage = vk::BufferUsageFlagBits::eTransferDst,
-            .access = MemoryAccess::Readback,
-        }
-    };
-
-    auto const range = full_subresource_range(image.description(),
-                                           vk::ImageAspectFlagBits::eColor);
-
-    ImageView const view { *_logical_device, image, range };
 
     record_and_wait(
         *_logical_device,
         [&](vk::CommandBuffer const cmd)
         {
-            auto const pre_render = make_image_barrier(
-                image.handle(),
-                range,
-                {
-                    .layout = vk::ImageLayout::eUndefined,
-                    .stages = { },
-                    .access = { },
-                },
-                {
-                    .layout = vk::ImageLayout::eColorAttachmentOptimal,
-                    .stages = vk::PipelineStageFlagBits2::eColorAttachmentOutput,
-                    .access = vk::AccessFlagBits2::eColorAttachmentWrite,
-                }
-            );
-
-            record_image_barrier(cmd, pre_render);
+            target.prepare_color(cmd);
 
             vk::RenderingAttachmentInfo const color_attachment_info {
-                .imageView = view.handle(),
+                .imageView = target.view.handle(),
                 .imageLayout = vk::ImageLayout::eColorAttachmentOptimal,
                 .loadOp = vk::AttachmentLoadOp::eClear,
                 .storeOp = vk::AttachmentStoreOp::eStore,
@@ -86,7 +60,7 @@ TEST_F(ValidatedVulkanMemory, ClearsColorAttachment)
             vk::RenderingInfo const rendering_info {
                 .renderArea = {
                     .offset = { .x = 0, .y = 0 },
-                    .extent = image.description().extent,
+                    .extent = target.image.description().extent,
                 },
                 .layerCount = 1U,
                 .colorAttachmentCount = 1U,
@@ -97,23 +71,13 @@ TEST_F(ValidatedVulkanMemory, ClearsColorAttachment)
 
             cmd.endRendering();
 
-            record_image_readback_barriers(
-                cmd,
-                image,
-                readback,
-                vk::ImageAspectFlagBits::eColor,
-                {
-                    .layout = vk::ImageLayout::eColorAttachmentOptimal,
-                    .stages = vk::PipelineStageFlagBits2::eColorAttachmentOutput,
-                    .access = vk::AccessFlagBits2::eColorAttachmentWrite,
-                }
-            );
+            target.record_readback(cmd);
         }
     );
 
-    readback.read_into(std::as_writable_bytes(std::span { actual }));
+    auto const actual = target.read_pixels();
 
-    for(auto i = 0U; i < actual.size(); ++i)
+    for(std::size_t i = 0U; i < actual.size(); ++i)
     {
         ASSERT_EQ(actual[i], green) << "Pixel index: " << i;
     }
@@ -124,39 +88,22 @@ TEST_F(ValidatedVulkanMemory, ClearsAssymetricPartialRenderArea)
     std::uint32_t constexpr width = 64U;
     std::uint32_t constexpr height = 64U;
 
-    std::array<Rgba8, width * height> actual { };
-
-    Image const image {
+    OffscreenColorTarget const target {
+        *_logical_device,
         *_allocator,
-        {
-            .extent = { .width = width, .height = height },
-            .format = vk::Format::eR8G8B8A8Unorm,
-            .usage = vk::ImageUsageFlagBits::eColorAttachment
-                     | vk::ImageUsageFlagBits::eTransferDst
-                     | vk::ImageUsageFlagBits::eTransferSrc,
-        },
+        { .width = width, .height = height },
+        vk::ImageUsageFlagBits::eTransferDst,
     };
 
-    Buffer const readback {
-        *_allocator,
-        {
-            .size = std::as_writable_bytes(std::span { actual }).size(),
-            .usage = vk::BufferUsageFlagBits::eTransferDst,
-            .access = MemoryAccess::Readback,
-        }
-    };
-
-    auto const range = full_subresource_range(image.description(),
-                                           vk::ImageAspectFlagBits::eColor);
-
-    ImageView const view { *_logical_device, image, range };
+    auto const range = full_subresource_range(target.image.description(),
+                                              vk::ImageAspectFlagBits::eColor);
 
     record_and_wait(
         *_logical_device,
         [&](vk::CommandBuffer const cmd)
         {
             auto const pre_clear = make_image_barrier(
-                image.handle(),
+                target.image.handle(),
                 range,
                 {
                     .layout = vk::ImageLayout::eUndefined,
@@ -177,14 +124,14 @@ TEST_F(ValidatedVulkanMemory, ClearsAssymetricPartialRenderArea)
             };
 
             cmd.clearColorImage(
-                image.handle(),
+                target.image.handle(),
                 vk::ImageLayout::eTransferDstOptimal,
                 clear_color,
                 range
             );
 
             auto const pre_render = make_image_barrier(
-                image.handle(),
+                target.image.handle(),
                 range,
                 {
                     .layout = vk::ImageLayout::eTransferDstOptimal,
@@ -201,7 +148,7 @@ TEST_F(ValidatedVulkanMemory, ClearsAssymetricPartialRenderArea)
             record_image_barrier(cmd, pre_render);
 
             vk::RenderingAttachmentInfo const color_attachment_info {
-                .imageView = view.handle(),
+                .imageView = target.view.handle(),
                 .imageLayout = vk::ImageLayout::eColorAttachmentOptimal,
                 .loadOp = vk::AttachmentLoadOp::eClear,
                 .storeOp = vk::AttachmentStoreOp::eStore,
@@ -224,21 +171,11 @@ TEST_F(ValidatedVulkanMemory, ClearsAssymetricPartialRenderArea)
 
             cmd.endRendering();
 
-            record_image_readback_barriers(
-                cmd,
-                image,
-                readback,
-                vk::ImageAspectFlagBits::eColor,
-                {
-                    .layout = vk::ImageLayout::eColorAttachmentOptimal,
-                    .stages = vk::PipelineStageFlagBits2::eColorAttachmentOutput,
-                    .access = vk::AccessFlagBits2::eColorAttachmentWrite,
-                }
-            );
+            target.record_readback(cmd);
         }
     );
 
-    readback.read_into(std::as_writable_bytes(std::span { actual }));
+    auto const actual = target.read_pixels();
 
     for(auto y = 0U; y < height; ++y)
     {
@@ -263,58 +200,23 @@ TEST_F(ValidatedVulkanMemory, DrawsTriangle)
     std::uint32_t constexpr width = 64U;
     std::uint32_t constexpr height = 64U;
 
-    std::array<Rgba8, width * height> actual { };
-
-    Image const image {
+    OffscreenColorTarget const target {
+        *_logical_device,
         *_allocator,
-        {
-            .extent = { .width = width, .height = height },
-            .format = vk::Format::eR8G8B8A8Unorm,
-            .usage = vk::ImageUsageFlagBits::eColorAttachment
-                     | vk::ImageUsageFlagBits::eTransferSrc,
-        },
+        { .width = width, .height = height },
     };
-
-    Buffer const readback {
-        *_allocator,
-        {
-            .size = std::as_writable_bytes(std::span { actual }).size(),
-            .usage = vk::BufferUsageFlagBits::eTransferDst,
-            .access = MemoryAccess::Readback,
-        }
-    };
-
-    auto const range = full_subresource_range(image.description(),
-                                           vk::ImageAspectFlagBits::eColor);
-
-    ImageView const view { *_logical_device, image, range };
 
     auto const pipeline = make_triangle_pipeline(*_logical_device,
-                                                 vk::Format::eR8G8B8A8Unorm);
+                                                 OffscreenColorTarget::format);
 
     record_and_wait(
         *_logical_device,
         [&](vk::CommandBuffer const cmd)
         {
-            auto const pre_render = make_image_barrier(
-                image.handle(),
-                range,
-                {
-                    .layout = vk::ImageLayout::eUndefined,
-                    .stages = { },
-                    .access = { },
-                },
-                {
-                    .layout = vk::ImageLayout::eColorAttachmentOptimal,
-                    .stages = vk::PipelineStageFlagBits2::eColorAttachmentOutput,
-                    .access = vk::AccessFlagBits2::eColorAttachmentWrite,
-                }
-            );
-
-            record_image_barrier(cmd, pre_render);
+            target.prepare_color(cmd);
 
             vk::RenderingAttachmentInfo const color_attachment {
-                .imageView = view.handle(),
+                .imageView = target.view.handle(),
                 .imageLayout = vk::ImageLayout::eColorAttachmentOptimal,
                 .loadOp = vk::AttachmentLoadOp::eClear,
                 .storeOp = vk::AttachmentStoreOp::eStore,
@@ -326,7 +228,7 @@ TEST_F(ValidatedVulkanMemory, DrawsTriangle)
             vk::RenderingInfo const rendering {
                 .renderArea = {
                     .offset = { .x = 0, .y = 0 },
-                    .extent = image.description().extent,
+                    .extent = target.image.description().extent,
                 },
                 .layerCount = 1U,
                 .colorAttachmentCount = 1U,
@@ -336,15 +238,15 @@ TEST_F(ValidatedVulkanMemory, DrawsTriangle)
             vk::Viewport const viewport {
                 .x = 0.0f,
                 .y = 0.0f,
-                .width = static_cast<float>(image.description().extent.width),
-                .height = static_cast<float>(image.description().extent.height),
+                .width = static_cast<float>(target.image.description().extent.width),
+                .height = static_cast<float>(target.image.description().extent.height),
                 .minDepth = 0.0f,
                 .maxDepth = 1.0f,
             };
 
             vk::Rect2D const scissor {
                 .offset = { .x = 0, .y = 0 },
-                .extent = image.description().extent,
+                .extent = target.image.description().extent,
             };
 
             cmd.beginRendering(rendering);
@@ -354,43 +256,27 @@ TEST_F(ValidatedVulkanMemory, DrawsTriangle)
             cmd.draw(3U,1U,0U,0U);
             cmd.endRendering();
 
-            record_image_readback_barriers(
-                cmd,
-                image,
-                readback,
-                vk::ImageAspectFlagBits::eColor,
-                {
-                    .layout = vk::ImageLayout::eColorAttachmentOptimal,
-                    .stages = vk::PipelineStageFlagBits2::eColorAttachmentOutput,
-                    .access = vk::AccessFlagBits2::eColorAttachmentWrite,
-                }
-            );
+            target.record_readback(cmd);
         });
 
-    readback.read_into(std::as_writable_bytes(std::span { actual }));
-
-    auto const pixel_at =
-        [&actual](std::size_t const x, std::size_t const y) -> Rgba8 const &
-        {
-            return actual.at(y * width + x);
-        };
+    auto const actual = target.read_pixels();
 
     // Pixels interior to the triangle
-    EXPECT_EQ(pixel_at(32U, 32U), magenta);
-    EXPECT_EQ(pixel_at(24U, 20U), magenta);
-    EXPECT_EQ(pixel_at(40U, 20U), magenta);
-    EXPECT_EQ(pixel_at(32U, 43U), magenta);
+    expect_pixel(actual, width, height, 32U, 32U, magenta);
+    expect_pixel(actual, width, height, 24U, 20U, magenta);
+    expect_pixel(actual, width, height, 40U, 20U, magenta);
+    expect_pixel(actual, width, height, 32U, 43U, magenta);
 
     // Pixels from the cleared background
-    EXPECT_EQ(pixel_at(0U,   0U), black);
-    EXPECT_EQ(pixel_at(63U,  0U), black);
-    EXPECT_EQ(pixel_at(0U,  63U), black);
-    EXPECT_EQ(pixel_at(63U, 63U), black);
+    expect_pixel(actual, width, height, 0U,   0U, black);
+    expect_pixel(actual, width, height, 63U,  0U, black);
+    expect_pixel(actual, width, height, 0U,  63U, black);
+    expect_pixel(actual, width, height, 63U, 63U, black);
 
     // Cleared background pixels nearer the triangle
-    EXPECT_EQ(pixel_at(20U, 40U), black);
-    EXPECT_EQ(pixel_at(24U, 43U), black);
-    EXPECT_EQ(pixel_at(32U, 52U), black);
+    expect_pixel(actual, width, height, 20U, 40U, black);
+    expect_pixel(actual, width, height, 24U, 43U, black);
+    expect_pixel(actual, width, height, 32U, 52U, black);
 
     // Run through and check that nothing else snuck in there, counting pixels for later
     uint32_t magenta_pixels = 0U;
@@ -399,7 +285,7 @@ TEST_F(ValidatedVulkanMemory, DrawsTriangle)
     {
         for (std::size_t x = 0U; x < width; ++x)
         {
-            auto const pixel = pixel_at(x, y);
+            auto const pixel = actual[y * width + x];
             ASSERT_TRUE(pixel == black || pixel == magenta)
                 << "Unexpected color at pixel at ( " << x << ", " << y << ")";
 
@@ -422,94 +308,25 @@ TEST_F(ValidatedVulkanMemory, DrawsTriangle)
 
 TEST_F(ValidatedVulkanMemory, ReusesPipelineAcrossRenderTargets)
 {
-    // First image byte array, image, and readback buffer
-    std::uint32_t constexpr width_a = 64U;
-    std::uint32_t constexpr height_a = 64U;
+    vk::Extent2D constexpr extent_a { .width = 64U, .height = 64U };
+    vk::Extent2D constexpr extent_b { .width = 128U, .height = 64U };
 
-    std::array<Rgba8, width_a * height_a> actual_a { };
-
-    Image const image_a {
-        *_allocator,
-        {
-            .extent = { .width = width_a, .height = height_a },
-            .format = vk::Format::eR8G8B8A8Unorm,
-            .usage = vk::ImageUsageFlagBits::eColorAttachment
-                     | vk::ImageUsageFlagBits::eTransferSrc,
-        },
-    };
-
-    auto const range_a = full_subresource_range(image_a.description(),
-                                             vk::ImageAspectFlagBits::eColor);
-    ImageView const view_a { *_logical_device, image_a, range_a };
-
-    Buffer const readback_a {
-        *_allocator,
-        {
-            .size = std::as_writable_bytes(std::span { actual_a }).size(),
-            .usage = vk::BufferUsageFlagBits::eTransferDst,
-            .access = MemoryAccess::Readback,
-        }
-    };
-
-    // Second image byte array, image, and readback buffer
-    std::uint32_t constexpr width_b = 128U;
-    std::uint32_t constexpr height_b = 64U;
-
-    std::array<Rgba8, width_b * height_b> actual_b { };
-
-    Image const image_b {
-        *_allocator,
-        {
-            .extent = { .width = width_b, .height = height_b },
-            .format = vk::Format::eR8G8B8A8Unorm,
-            .usage = vk::ImageUsageFlagBits::eColorAttachment
-                     | vk::ImageUsageFlagBits::eTransferSrc,
-        },
-    };
-
-    auto const range_b = full_subresource_range(image_b.description(),
-                                             vk::ImageAspectFlagBits::eColor);
-    ImageView const view_b { *_logical_device, image_b, range_b };
-
-    Buffer const readback_b {
-        *_allocator,
-        {
-            .size = std::as_writable_bytes(std::span { actual_b }).size(),
-            .usage = vk::BufferUsageFlagBits::eTransferDst,
-            .access = MemoryAccess::Readback,
-        }
-    };
+    OffscreenColorTarget const target_a { *_logical_device, *_allocator, extent_a };
+    OffscreenColorTarget const target_b { *_logical_device, *_allocator, extent_b };
 
     // Pipeline
     auto const pipeline = make_triangle_pipeline(*_logical_device,
-                                                 vk::Format::eR8G8B8A8Unorm);
+                                                 OffscreenColorTarget::format);
 
     // Lambda for recording the draw call while sharing the pipeline
     auto const record_triangle_into_target =
         [&pipeline](vk::CommandBuffer const cmd,
-                    Image const &image,
-                    vk::ImageSubresourceRange const &range,
-                    ImageView const &view)
+                    OffscreenColorTarget const &target)
         {
-            auto const pre_render = make_image_barrier(
-                image.handle(),
-                range,
-                {
-                    .layout = vk::ImageLayout::eUndefined,
-                    .stages = { },
-                    .access = { },
-                },
-                {
-                    .layout = vk::ImageLayout::eColorAttachmentOptimal,
-                    .stages = vk::PipelineStageFlagBits2::eColorAttachmentOutput,
-                    .access = vk::AccessFlagBits2::eColorAttachmentWrite,
-                }
-            );
-
-            record_image_barrier(cmd, pre_render);
+            target.prepare_color(cmd);
 
             vk::RenderingAttachmentInfo const color_attachment {
-                .imageView = view.handle(),
+                .imageView = target.view.handle(),
                 .imageLayout = vk::ImageLayout::eColorAttachmentOptimal,
                 .loadOp = vk::AttachmentLoadOp::eClear,
                 .storeOp = vk::AttachmentStoreOp::eStore,
@@ -521,7 +338,7 @@ TEST_F(ValidatedVulkanMemory, ReusesPipelineAcrossRenderTargets)
             vk::RenderingInfo const rendering {
                 .renderArea = {
                     .offset = { .x = 0, .y = 0 },
-                    .extent = image.description().extent,
+                    .extent = target.image.description().extent,
                 },
                 .layerCount = 1U,
                 .colorAttachmentCount = 1U,
@@ -531,15 +348,15 @@ TEST_F(ValidatedVulkanMemory, ReusesPipelineAcrossRenderTargets)
             vk::Viewport const viewport {
                 .x = 0.0f,
                 .y = 0.0f,
-                .width = static_cast<float>(image.description().extent.width),
-                .height = static_cast<float>(image.description().extent.height),
+                .width = static_cast<float>(target.image.description().extent.width),
+                .height = static_cast<float>(target.image.description().extent.height),
                 .minDepth = 0.0f,
                 .maxDepth = 1.0f,
             };
 
             vk::Rect2D const scissor {
                 .offset = { .x = 0, .y = 0 },
-                .extent = image.description().extent,
+                .extent = target.image.description().extent,
             };
 
             cmd.beginRendering(rendering);
@@ -583,46 +400,26 @@ TEST_F(ValidatedVulkanMemory, ReusesPipelineAcrossRenderTargets)
         *_logical_device,
         [&](vk::CommandBuffer const cmd)
         {
-            record_triangle_into_target(cmd, image_a, range_a, view_a);
+            record_triangle_into_target(cmd, target_a);
 
-            record_image_readback_barriers(
-                cmd,
-                image_a,
-                readback_a,
-                vk::ImageAspectFlagBits::eColor,
-                {
-                    .layout = vk::ImageLayout::eColorAttachmentOptimal,
-                    .stages = vk::PipelineStageFlagBits2::eColorAttachmentOutput,
-                    .access = vk::AccessFlagBits2::eColorAttachmentWrite,
-                }
-            );
+            target_a.record_readback(cmd);
         });
 
-    readback_a.read_into(std::as_writable_bytes(std::span { actual_a }));
-    test_pixels(actual_a, width_a, height_a);
+    auto const actual_a = target_a.read_pixels();
+    test_pixels(actual_a, extent_a.width, extent_a.height);
 
     // Second draw call and readback
     record_and_wait(
         *_logical_device,
         [&](vk::CommandBuffer const cmd)
         {
-            record_triangle_into_target(cmd, image_b, range_b, view_b);
+            record_triangle_into_target(cmd, target_b);
 
-            record_image_readback_barriers(
-                cmd,
-                image_b,
-                readback_b,
-                vk::ImageAspectFlagBits::eColor,
-                {
-                    .layout = vk::ImageLayout::eColorAttachmentOptimal,
-                    .stages = vk::PipelineStageFlagBits2::eColorAttachmentOutput,
-                    .access = vk::AccessFlagBits2::eColorAttachmentWrite,
-                }
-            );
+            target_b.record_readback(cmd);
         });
 
-    readback_b.read_into(std::as_writable_bytes(std::span { actual_b }));
-    test_pixels(actual_b, width_b, height_b);
+    auto const actual_b = target_b.read_pixels();
+    test_pixels(actual_b, extent_b.width, extent_b.height);
 }
 
 } // namespace cb::vulkan

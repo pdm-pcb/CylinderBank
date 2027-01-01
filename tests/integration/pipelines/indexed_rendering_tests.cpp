@@ -1,23 +1,16 @@
 #include "CylinderBank/vulkan/commands/record_and_wait.hpp"
-#include "CylinderBank/vulkan/images/Image.hpp"
-#include "CylinderBank/vulkan/images/ImageView.hpp"
-#include "CylinderBank/vulkan/images/image_barriers.hpp"
-#include "CylinderBank/vulkan/images/image_subresource.hpp"
-#include "CylinderBank/vulkan/memory/Buffer.hpp"
-#include "CylinderBank/vulkan/memory/memory_access.hpp"
 #include "GPUMesh.hpp"
 #include "MeshData.hpp"
 #include "MeshVertexFormat.hpp"
 #include "fixtures/ValidatedVulkanMemory.hpp"
-#include "make_test_pipeline.hpp"
-#include "render_helpers.hpp"
+#include "rendering/OffscreenColorTarget.hpp"
+#include "rendering/make_test_pipeline.hpp"
+#include "rendering/pixels.hpp"
 
 #include <gtest/gtest.h>
 
 #include <type_traits>
 #include <array>
-#include <cstddef>
-#include <span>
 #include <utility>
 #include <vulkan/vulkan.hpp>
 
@@ -33,6 +26,13 @@ static_assert(std::is_nothrow_destructible_v<cb::sandbox::GPUMesh>);
 
 namespace cb::vulkan
 {
+
+using test::OffscreenColorTarget;
+using test::Rgba8;
+using test::black;
+using test::expect_pixel;
+using test::make_test_pipeline;
+using test::write_bmp;
 
 TEST_F(ValidatedVulkanMemory, UploadsAndTransfersMeshOwnershipWithoutLeaking)
 {
@@ -100,43 +100,10 @@ TEST_F(ValidatedVulkanMemory, DrawsIndexed)
 {
     vk::Extent2D constexpr extent { .width = 64U, .height = 64U };
 
-    // --------------------------------------------------------------------------------------------
-    // readback buffer and bytes
-    std::array<Rgba8, extent.width * extent.height> color_bytes { };
-
-    Buffer const color_readback {
-        *_allocator,
-        {
-            .size = std::as_writable_bytes(std::span { color_bytes }).size(),
-            .usage = vk::BufferUsageFlagBits::eTransferDst,
-            .access = MemoryAccess::Readback,
-        },
-    };
-
-    // --------------------------------------------------------------------------------------------
-    // build the color attachment
-
-    Image const color_image {
-        *_allocator,
-        {
-            .extent = extent,
-            .format = vk::Format::eR8G8B8A8Unorm,
-            .usage =
-                vk::ImageUsageFlagBits::eColorAttachment | vk::ImageUsageFlagBits::eTransferSrc,
-        },
-    };
-
-    auto const color_range =
-        full_subresource_range(color_image.description(), vk::ImageAspectFlagBits::eColor);
-
-    ImageView const color_view {
-        *_logical_device,
-        color_image,
-        color_range,
-    };
+    OffscreenColorTarget const target { *_logical_device, *_allocator, extent };
 
     vk::RenderingAttachmentInfo const color_attachment {
-        .imageView = color_view.handle(),
+        .imageView = target.view.handle(),
         .imageLayout = vk::ImageLayout::eColorAttachmentOptimal,
         .loadOp = vk::AttachmentLoadOp::eClear,
         .storeOp = vk::AttachmentStoreOp::eStore,
@@ -144,12 +111,12 @@ TEST_F(ValidatedVulkanMemory, DrawsIndexed)
             vk::ClearValue {
             vk::ClearColorValue { std::array<float, 4U> { 0.0f, 0.0f, 0.0f, 1.0f } },
         },
-};
+    };
 
     // --------------------------------------------------------------------------------------------
     // build the pipeline
     auto const pipeline = make_test_pipeline(*_logical_device,
-                                              color_image.description().format,
+                                              OffscreenColorTarget::format,
                                               vk::Format::eUndefined,
                                               "03procedural_mesh.vert.spv",
                                               "03procedural_mesh.frag.spv",
@@ -196,21 +163,7 @@ TEST_F(ValidatedVulkanMemory, DrawsIndexed)
         *_logical_device,
         [&](vk::CommandBuffer const cmd)
         {
-            auto const pre_render =
-                make_image_barrier(color_image.handle(),
-                                   color_range,
-                                   {
-                                       .layout = vk::ImageLayout::eUndefined,
-                                       .stages = { },
-                                       .access = { },
-                                   },
-                                   {
-                                       .layout = vk::ImageLayout::eColorAttachmentOptimal,
-                                       .stages = vk::PipelineStageFlagBits2::eColorAttachmentOutput,
-                                       .access = vk::AccessFlagBits2::eColorAttachmentWrite,
-                                   });
-
-            record_image_barrier(cmd, pre_render);
+            target.prepare_color(cmd);
 
             vk::RenderingInfo const rendering {
                 .renderArea = {
@@ -246,46 +199,22 @@ TEST_F(ValidatedVulkanMemory, DrawsIndexed)
 
             cmd.endRendering();
 
-            record_image_readback_barriers(
-                cmd,
-                color_image,
-                color_readback,
-                vk::ImageAspectFlagBits::eColor,
-                {
-                    .layout = vk::ImageLayout::eColorAttachmentOptimal,
-                    .stages = vk::PipelineStageFlagBits2::eColorAttachmentOutput,
-                    .access = vk::AccessFlagBits2::eColorAttachmentWrite,
-                });
+            target.record_readback(cmd);
         });
 
-    color_readback.read_into(std::as_writable_bytes(std::span { color_bytes }));
+    auto const color_bytes = target.read_pixels();
 
-    auto const pixel_at =
-        [&color_bytes](std::size_t const x, std::size_t const y) -> Rgba8 const &
-        {
-            return color_bytes.at(y * extent.width + x);
-        };
+    expect_pixel(color_bytes, extent.width, extent.height, 8U, 13U, black);
+    expect_pixel(color_bytes, extent.width, extent.height, 52U, 61U, black);
 
-    EXPECT_EQ(pixel_at(8U, 13U), black);
-    EXPECT_EQ(pixel_at(52U, 61U), black);
-
-    auto const expect_pixel_near =
-        [](Rgba8 const &actual, Rgba8 const &expected, int const tolerance = 2)
-        {
-            auto const [ar, ag, ab, aa] = actual;
-            auto const [er, eg, eb, ea] = expected;
-
-            EXPECT_NEAR(static_cast<int>(ar), static_cast<int>(er), tolerance);
-            EXPECT_NEAR(static_cast<int>(ag), static_cast<int>(eg), tolerance);
-            EXPECT_NEAR(static_cast<int>(ab), static_cast<int>(eb), tolerance);
-            EXPECT_EQ(aa, ea);
-        };
-
-    expect_pixel_near(pixel_at(16U, 16U), Rgba8 { 188,   0, 3, 255 });
-    expect_pixel_near(pixel_at(47U, 16U), Rgba8 {   3, 185, 3, 255 });
-
-    expect_pixel_near(pixel_at(40U, 24U), Rgba8 { 45, 96, 51, 255 });
-    expect_pixel_near(pixel_at(22U, 35U), Rgba8 { 101, 26, 65, 255 });
+    expect_pixel(color_bytes, extent.width, extent.height, 16U, 16U,
+                 Rgba8 { 188U, 0U, 3U, 255U }, 2);
+    expect_pixel(color_bytes, extent.width, extent.height, 47U, 16U,
+                 Rgba8 { 3U, 185U, 3U, 255U }, 2);
+    expect_pixel(color_bytes, extent.width, extent.height, 40U, 24U,
+                 Rgba8 { 45U, 96U, 51U, 255U }, 2);
+    expect_pixel(color_bytes, extent.width, extent.height, 22U, 35U,
+                 Rgba8 { 101U, 26U, 65U, 255U }, 2);
 
     write_bmp("indexed_quad.bmp", extent.width, extent.height, color_bytes);
 }

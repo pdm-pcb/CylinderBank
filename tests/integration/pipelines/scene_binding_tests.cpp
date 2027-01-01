@@ -3,12 +3,6 @@
 #include "CylinderBank/vulkan/commands/submit_and_wait.hpp"
 #include "CylinderBank/vulkan/devices/LogicalDevice.hpp"
 #include "CylinderBank/vulkan/images/DepthTarget.hpp"
-#include "CylinderBank/vulkan/images/Image.hpp"
-#include "CylinderBank/vulkan/images/ImageView.hpp"
-#include "CylinderBank/vulkan/images/image_barriers.hpp"
-#include "CylinderBank/vulkan/images/image_subresource.hpp"
-#include "CylinderBank/vulkan/memory/Buffer.hpp"
-#include "CylinderBank/vulkan/memory/memory_access.hpp"
 #include "CylinderBank/vulkan/pipelines/GraphicsPipeline.hpp"
 #include "CylinderBank/vulkan/pipelines/PipelineLayout.hpp"
 #include "CylinderBank/vulkan/shaders/ShaderModule.hpp"
@@ -21,19 +15,17 @@
 #include "SceneRenderer.hpp"
 
 #include "fixtures/ValidatedVulkanMemory.hpp"
-#include "render_helpers.hpp"
+#include "rendering/OffscreenColorTarget.hpp"
+#include "rendering/pixels.hpp"
 
 #include <gtest/gtest.h>
 
 #include <array>
 #include <cstddef>
 #include <cstdint>
-#include <cstdlib>
 #include <exception>
 #include <filesystem>
-#include <span>
 #include <stdexcept>
-#include <string>
 
 #include <vulkan/vulkan_raii.hpp>
 
@@ -50,12 +42,23 @@ using cb::sandbox::SceneBindings;
 using cb::sandbox::SceneRenderer;
 using cb::sandbox::SceneShaders;
 
+using test::OffscreenColorTarget;
+using test::Rgba8;
+using test::black;
+using test::blue;
+using test::expect_pixel;
+using test::green;
+using test::red;
+
 constexpr vk::Extent2D extent {
     .width = 64U,
     .height = 64U,
 };
 
-constexpr auto color_format = vk::Format::eR8G8B8A8Unorm;
+constexpr auto color_format = OffscreenColorTarget::format;
+
+constexpr Rgba8 terracotta { 128U, 43U, 26U, 255U };
+constexpr Rgba8 teal       {  26U, 102U, 128U, 255U };
 
 constexpr FrameUniforms white_uniform { .tint = { 1.0f, 1.0f, 1.0f, 1.0f } };
 constexpr FrameUniforms red_uniform   { .tint = { 1.0f, 0.0f, 0.0f, 1.0f } };
@@ -66,8 +69,6 @@ constexpr DrawConstants centered_draw {
     .offset = { 0.0f, 0.0f, 0.0f, 0.0f },
     .tint = { 1.0f, 1.0f, 1.0f, 1.0f },
 };
-
-using Pixels = std::array<Rgba8, extent.width * extent.height>;
 
 // ================================================================================================
 // Geometry
@@ -161,126 +162,11 @@ struct SceneResources final
 };
 
 // ================================================================================================
-// Offscreen resources
-
-struct OffscreenTarget final
-{
-    OffscreenTarget(LogicalDevice const &device, MemoryAllocator const &allocator)
-        : image {
-              allocator,
-              {
-                  .extent = extent,
-                  .format = color_format,
-                  .usage = vk::ImageUsageFlagBits::eColorAttachment
-                         | vk::ImageUsageFlagBits::eTransferSrc,
-              },
-          },
-          view {
-              device,
-              image,
-              full_subresource_range(image.description(), vk::ImageAspectFlagBits::eColor),
-          },
-          readback {
-              allocator,
-              {
-                  .size = extent.width * extent.height * sizeof(Rgba8),
-                  .usage = vk::BufferUsageFlagBits::eTransferDst,
-                  .access = MemoryAccess::Readback,
-              },
-          }
-    {
-    }
-
-    void prepare_color(vk::CommandBuffer const cmd) const
-    {
-        auto const color_range =
-            full_subresource_range(image.description(), vk::ImageAspectFlagBits::eColor);
-
-        auto const pre_render =
-            make_image_barrier(image.handle(),
-                               color_range,
-                               {
-                                   .layout = vk::ImageLayout::eUndefined,
-                                   .stages = { },
-                                   .access = { },
-                               },
-                               {
-                                   .layout = vk::ImageLayout::eColorAttachmentOptimal,
-                                   .stages = vk::PipelineStageFlagBits2::eColorAttachmentOutput,
-                                   .access = vk::AccessFlagBits2::eColorAttachmentWrite,
-                               });
-
-        record_image_barrier(cmd, pre_render);
-    }
-
-    void record_readback(vk::CommandBuffer const cmd) const
-    {
-        record_image_readback_barriers(cmd,
-                                       image,
-                                       readback,
-                                       vk::ImageAspectFlagBits::eColor,
-                                       {
-                                           .layout = vk::ImageLayout::eColorAttachmentOptimal,
-                                           .stages = vk::PipelineStageFlagBits2::eColorAttachmentOutput,
-                                           .access = vk::AccessFlagBits2::eColorAttachmentWrite,
-                                       });
-    }
-
-    [[nodiscard]]
-    Pixels read_pixels() const
-    {
-        Pixels pixels { };
-
-        readback.read_into(std::as_writable_bytes(std::span { pixels }));
-
-        return pixels;
-    }
-
-    Image image;
-    ImageView view;
-    Buffer readback;
-};
-
-// ================================================================================================
-// Pixel verification
-
-void expect_pixel(Pixels const &pixels,
-                  std::size_t const x,
-                  std::size_t const y,
-                  Rgba8 const &expected,
-                  int const tolerance = 0)
-{
-    auto const &actual = pixels.at(y * extent.width + x);
-
-    bool matches = actual[3U] == expected[3U];
-
-    for(std::size_t i = 0U; i < 3U; ++i)
-    {
-        auto const difference =
-            std::abs(static_cast<int>(actual[i]) - static_cast<int>(expected[i]));
-
-        matches &= difference <= tolerance;
-    }
-
-    EXPECT_TRUE(matches) << "Pixel (" << x << ", " << y << ")"
-                         << "\nExpected: " << ::testing::PrintToString(expected)
-                         << "\nActual:   " << ::testing::PrintToString(actual);
-
-    if(!matches)
-    {
-        auto const name =
-            std::string { ::testing::UnitTest::GetInstance()->current_test_info()->name() };
-
-        write_bmp(name + "_failure.bmp", extent.width, extent.height, pixels);
-    }
-}
-
-// ================================================================================================
 // Command recording
 
 void record_binding_probe(vk::raii::CommandBuffer const &command_buffer,
                           SceneResources const &scene,
-                          OffscreenTarget const &target,
+                          OffscreenColorTarget const &target,
                           std::uint32_t const slot)
 {
     command_buffer.begin(vk::CommandBufferBeginInfo { });
@@ -431,8 +317,8 @@ TEST_F(ValidatedVulkanMemory, AllocatesEachSlotItsOwnSetAndBuffer)
 TEST_F(ValidatedVulkanMemory, TwoSubmittedSlotsHaveIndependentUniformsWithoutDescriptorRewrite)
 {
     SceneResources  const scene    { *_logical_device, *_allocator, 2U };
-    OffscreenTarget const target_a { *_logical_device, *_allocator };
-    OffscreenTarget const target_b { *_logical_device, *_allocator };
+    OffscreenColorTarget const target_a { *_logical_device, *_allocator, extent };
+    OffscreenColorTarget const target_b { *_logical_device, *_allocator, extent };
 
     CommandPool pool {
         *_logical_device,
@@ -541,11 +427,11 @@ TEST_F(ValidatedVulkanMemory, TwoSubmittedSlotsHaveIndependentUniformsWithoutDes
     auto const first_a = target_a.read_pixels();
     auto const first_b = target_b.read_pixels();
 
-    expect_pixel(first_a, 32U, 29U, red);
-    expect_pixel(first_b, 32U, 29U, green);
+    expect_pixel(first_a, extent.width, extent.height, 32U, 29U, red);
+    expect_pixel(first_b, extent.width, extent.height, 32U, 29U, green);
 
-    expect_pixel(first_a, 4U, 29U, black);
-    expect_pixel(first_b, 4U, 29U, black);
+    expect_pixel(first_a, extent.width, extent.height, 4U, 29U, black);
+    expect_pixel(first_b, extent.width, extent.height, 4U, 29U, black);
 
     // Recycle slot 0 with a different uniform value.
     scene.bindings.update_frame(0U, blue_uniform);
@@ -564,8 +450,8 @@ TEST_F(ValidatedVulkanMemory, TwoSubmittedSlotsHaveIndependentUniformsWithoutDes
     auto const second_a = target_a.read_pixels();
     auto const second_b = target_b.read_pixels();
 
-    expect_pixel(second_a, 32U, 29U, blue);
-    expect_pixel(second_b, 32U, 29U, green);
+    expect_pixel(second_a, extent.width, extent.height, 32U, 29U, blue);
+    expect_pixel(second_b, extent.width, extent.height, 32U, 29U, green);
 }
 
 // ================================================================================================
@@ -573,7 +459,7 @@ TEST_F(ValidatedVulkanMemory, TwoSubmittedSlotsHaveIndependentUniformsWithoutDes
 
 TEST_F(ValidatedVulkanMemory, RendersReferenceSceneOffscreen)
 {
-    OffscreenTarget const target { *_logical_device, *_allocator };
+    OffscreenColorTarget const target { *_logical_device, *_allocator, extent };
     DepthTarget const depth_target {
         *_allocator,
         *_logical_device,
@@ -606,10 +492,10 @@ TEST_F(ValidatedVulkanMemory, RendersReferenceSceneOffscreen)
 
     auto const pixels = target.read_pixels();
 
-    expect_pixel(pixels, 4U,  4U,  black);
-    expect_pixel(pixels, 16U, 32U, terracotta, 1);
-    expect_pixel(pixels, 32U, 32U, teal, 1);
-    expect_pixel(pixels, 48U, 32U, teal, 1);
+    expect_pixel(pixels, extent.width, extent.height, 4U,  4U,  black);
+    expect_pixel(pixels, extent.width, extent.height, 16U, 32U, terracotta, 1);
+    expect_pixel(pixels, extent.width, extent.height, 32U, 32U, teal, 1);
+    expect_pixel(pixels, extent.width, extent.height, 48U, 32U, teal, 1);
 }
 
 } // namespace cb::vulkan
