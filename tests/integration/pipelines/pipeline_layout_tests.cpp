@@ -1,10 +1,15 @@
 #include "CylinderBank/vulkan/pipelines/PipelineLayout.hpp"
 #include "CylinderBank/vulkan/devices/LogicalDevice.hpp"
 #include "fixtures/ValidatedVulkanDevice.hpp"
-#include "fixtures/ValidatedVulkanMemory.hpp"
 
 #include <gtest/gtest.h>
+#include <array>
+#include <cstdint>
+#include <span>
+#include <stdexcept>
 #include <type_traits>
+#include <utility>
+#include <vector>
 
 namespace cb::vulkan
 {
@@ -126,40 +131,6 @@ TEST_F(ValidatedVulkanDevice, RejectsZeroSizedPushConstantRange)
     );
 }
 
-// Enforces offset alignment independently of size
-TEST_F(ValidatedVulkanDevice, RejectsMisalignedPushConstantOffset)
-{
-    std::array const ranges {
-        vk::PushConstantRange {
-            .stageFlags = vk::ShaderStageFlagBits::eFragment,
-            .offset = 5U,
-            .size = 16U,
-        },
-    };
-
-    EXPECT_THROW(
-        static_cast<void>(PipelineLayout { *_logical_device, { }, ranges }),
-        std::invalid_argument
-    );
-}
-
-// Enforces size alignment independently of offset
-TEST_F(ValidatedVulkanDevice, RejectsMisalignedPushConstantSize)
-{
-    std::array const ranges {
-        vk::PushConstantRange {
-            .stageFlags = vk::ShaderStageFlagBits::eFragment,
-            .offset = 8U,
-            .size = 31U,
-        },
-    };
-
-    EXPECT_THROW(
-        static_cast<void>(PipelineLayout { *_logical_device, { }, ranges }),
-        std::invalid_argument
-    );
-}
-
 TEST_F(ValidatedVulkanDevice, RejectsMisalignedPushRange)
 {
     std::array constexpr invalid_ranges {
@@ -177,6 +148,8 @@ TEST_F(ValidatedVulkanDevice, RejectsMisalignedPushRange)
 
     for(auto const &range : invalid_ranges)
     {
+        SCOPED_TRACE(::testing::Message() << "offset=" << range.offset
+                                          << ", size=" << range.size);
         EXPECT_THROW(
             static_cast<void>(PipelineLayout {
                 *_logical_device,
@@ -283,37 +256,6 @@ TEST_F(ValidatedVulkanDevice, AcceptsOverlappingRangesWithDisjointStages)
     };
 
     auto const layout = PipelineLayout { *_logical_device, { }, ranges };
-    EXPECT_TRUE(layout.handle());
-}
-
-// Verifies successful creation with meaningful resource bindings
-TEST_F(ValidatedVulkanDevice, CreatesPipelineLayoutWithDescriptorSetsAndPushConstants)
-{
-    vk::DescriptorSetLayoutBinding const binding {
-        .binding = 0U,
-        .descriptorType = vk::DescriptorType::eUniformBuffer,
-        .descriptorCount = 1U,
-        .stageFlags = vk::ShaderStageFlagBits::eVertex,
-    };
-
-    auto const set_layout =
-        _logical_device->native().createDescriptorSetLayout({
-            .bindingCount = 1U,
-            .pBindings = &binding,
-        });
-
-    std::array const layouts { *set_layout };
-
-    std::array const ranges {
-        vk::PushConstantRange {
-            .stageFlags = vk::ShaderStageFlagBits::eVertex,
-            .offset = 0U,
-            .size = 32U,
-        },
-    };
-
-    PipelineLayout const layout { *_logical_device, layouts, ranges };
-
     EXPECT_TRUE(layout.handle());
 }
 

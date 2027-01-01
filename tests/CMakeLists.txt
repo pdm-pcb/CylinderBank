@@ -115,8 +115,9 @@ if(CB_ENABLE_VULKAN)
 
                 # Will eventually move into an engine subsystem
                 "${PROJECT_SOURCE_DIR}/apps/sandbox/src/MeshData.cpp"
-            "${PROJECT_SOURCE_DIR}/apps/sandbox/src/GPUMesh.cpp"
-            "${PROJECT_SOURCE_DIR}/apps/sandbox/src/SceneBindings.cpp"
+                "${PROJECT_SOURCE_DIR}/apps/sandbox/src/GPUMesh.cpp"
+                "${PROJECT_SOURCE_DIR}/apps/sandbox/src/SceneBindings.cpp"
+                "${PROJECT_SOURCE_DIR}/apps/sandbox/src/SceneRenderer.cpp"
         )
 
         target_link_libraries(

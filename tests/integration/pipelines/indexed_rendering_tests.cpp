@@ -34,85 +34,66 @@ static_assert(std::is_nothrow_destructible_v<cb::sandbox::GPUMesh>);
 namespace cb::vulkan
 {
 
-TEST_F(ValidatedVulkanMemory, ReleasesStagingResourcesAfterUpload)
+TEST_F(ValidatedVulkanMemory, UploadsAndTransfersMeshOwnershipWithoutLeaking)
 {
     auto const baseline = allocation_count();
 
     {
-        auto const mesh = cb::sandbox::upload_mesh(*_logical_device,
-                                                   *_allocator,
-                                                   cb::sandbox::make_cube());
+        auto mesh_a = cb::sandbox::upload_mesh(*_logical_device,
+                                               *_allocator,
+                                               cb::sandbox::make_plane());
+
+        // Only the GPU vertex and index buffers survive upload.
+        EXPECT_EQ(allocation_count(), baseline + 2U);
+
+        auto const vertex_handle = mesh_a.vertex_buffer().handle();
+        auto const index_handle = mesh_a.index_buffer().handle();
+        auto const index_count = mesh_a.index_count();
+
+        ASSERT_TRUE(vertex_handle);
+        ASSERT_TRUE(index_handle);
+        ASSERT_GT(index_count, 0U);
+
+        auto const expect_original = [&](cb::sandbox::GPUMesh const &mesh)
+        {
+            EXPECT_EQ(mesh.vertex_buffer().handle(), vertex_handle);
+            EXPECT_EQ(mesh.index_buffer().handle(), index_handle);
+            EXPECT_EQ(mesh.index_count(), index_count);
+        };
+
+        auto const expect_moved_from = [](cb::sandbox::GPUMesh const &mesh)
+        {
+            EXPECT_FALSE(mesh.vertex_buffer().handle());
+            EXPECT_FALSE(mesh.index_buffer().handle());
+            EXPECT_EQ(mesh.index_count(), 0U);
+        };
+
+        auto mesh_b { std::move(mesh_a) };
+
+        expect_moved_from(mesh_a);
+        expect_original(mesh_b);
+        EXPECT_EQ(allocation_count(), baseline + 2U);
+
+        auto mesh_c = cb::sandbox::upload_mesh(*_logical_device,
+                                               *_allocator,
+                                               cb::sandbox::make_cube());
+
+        EXPECT_EQ(allocation_count(), baseline + 4U);
+
+        mesh_c = std::move(mesh_b);
+
+        // Move assignment releases the destination's previous resources.
+        expect_moved_from(mesh_b);
+        expect_original(mesh_c);
+        EXPECT_EQ(allocation_count(), baseline + 2U);
+
+        mesh_c.operator=(std::move(mesh_c));
+
+        expect_original(mesh_c);
         EXPECT_EQ(allocation_count(), baseline + 2U);
     }
 
     EXPECT_EQ(allocation_count(), baseline);
-}
-
-TEST_F(ValidatedVulkanMemory, MoveConstructsGPUMesh)
-{
-    auto mesh_a = cb::sandbox::upload_mesh(*_logical_device,
-                                           *_allocator,
-                                           cb::sandbox::make_plane());
-
-    auto const original_vertex_buffer_handle = mesh_a.vertex_buffer().handle();
-    auto const original_index_buffer_handle = mesh_a.index_buffer().handle();
-    auto const original_index_count = mesh_a.index_count();
-
-    auto const mesh_b { std::move(mesh_a) };
-
-    EXPECT_EQ(mesh_a.vertex_buffer().handle(), nullptr);
-    EXPECT_EQ(mesh_a.index_buffer().handle(), nullptr);
-    EXPECT_EQ(mesh_a.index_count(), 0U);
-
-    EXPECT_EQ(original_vertex_buffer_handle, mesh_b.vertex_buffer().handle());
-    EXPECT_EQ(original_index_buffer_handle, mesh_b.index_buffer().handle());
-    EXPECT_EQ(original_index_count, mesh_b.index_count());
-}
-
-TEST_F(ValidatedVulkanMemory, MoveAssignsGPUMesh)
-{
-    auto mesh_a = cb::sandbox::upload_mesh(*_logical_device,
-                                           *_allocator,
-                                           cb::sandbox::make_plane());
-
-    auto const original_vertex_buffer_handle = mesh_a.vertex_buffer().handle();
-    auto const original_index_buffer_handle = mesh_a.index_buffer().handle();
-    auto const original_index_count = mesh_a.index_count();
-
-    auto mesh_b = cb::sandbox::upload_mesh(*_logical_device,
-                                           *_allocator,
-                                           cb::sandbox::make_cube());
-
-    auto const before_move = allocation_count();
-
-    mesh_b = std::move(mesh_a);
-
-    EXPECT_EQ(allocation_count(), before_move - 2U);
-
-    EXPECT_EQ(mesh_a.vertex_buffer().handle(), nullptr);
-    EXPECT_EQ(mesh_a.index_buffer().handle(), nullptr);
-    EXPECT_EQ(mesh_a.index_count(), 0U);
-
-    EXPECT_EQ(original_vertex_buffer_handle, mesh_b.vertex_buffer().handle());
-    EXPECT_EQ(original_index_buffer_handle, mesh_b.index_buffer().handle());
-    EXPECT_EQ(original_index_count, mesh_b.index_count());
-}
-
-TEST_F(ValidatedVulkanMemory, SelfMoveAssignsGPUMesh)
-{
-    auto mesh_a = cb::sandbox::upload_mesh(*_logical_device,
-                                           *_allocator,
-                                           cb::sandbox::make_plane());
-
-    auto const original_vertex_buffer_handle = mesh_a.vertex_buffer().handle();
-    auto const original_index_buffer_handle = mesh_a.index_buffer().handle();
-    auto const original_index_count = mesh_a.index_count();
-
-    mesh_a.operator=(std::move(mesh_a));
-
-    EXPECT_EQ(original_vertex_buffer_handle, mesh_a.vertex_buffer().handle());
-    EXPECT_EQ(original_index_buffer_handle, mesh_a.index_buffer().handle());
-    EXPECT_EQ(original_index_count, mesh_a.index_count());
 }
 
 TEST_F(ValidatedVulkanMemory, DrawsIndexed)
@@ -301,7 +282,7 @@ TEST_F(ValidatedVulkanMemory, DrawsIndexed)
         };
 
     expect_pixel_near(pixel_at(16U, 16U), Rgba8 { 188,   0, 3, 255 });
-    expect_pixel_near(pixel_at(47U, 16U), Rgba8 {   3, 185, 3, 255 });std::swap(plane_cpu.vertices[0U], plane_cpu.vertices[1U]);
+    expect_pixel_near(pixel_at(47U, 16U), Rgba8 {   3, 185, 3, 255 });
 
     expect_pixel_near(pixel_at(40U, 24U), Rgba8 { 45, 96, 51, 255 });
     expect_pixel_near(pixel_at(22U, 35U), Rgba8 { 101, 26, 65, 255 });

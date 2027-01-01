@@ -67,6 +67,7 @@ private:
     cb::vulkan::PipelineLayout _layout;
     std::optional<cb::vulkan::GraphicsPipeline> _pipeline;
     vk::SurfaceFormatKHR _color_format { };
+    vk::Format _depth_format { vk::Format::eUndefined };
     GPUMesh _mesh;
 };
 

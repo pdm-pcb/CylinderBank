@@ -21,10 +21,12 @@
 
 using Rgba8 = std::array<std::uint8_t, 4>;
 
-Rgba8 constexpr black   {   0U,   0U,   0U, 255U };
-Rgba8 constexpr red     { 255U,   0U,   0U, 255U };
-Rgba8 constexpr green   {   0U, 255U,   0U, 255U };
-Rgba8 constexpr magenta { 255U,   0U, 255U, 255U };
+Rgba8 constexpr black      {   0U,   0U,   0U, 255U };
+Rgba8 constexpr red        { 255U,   0U,   0U, 255U };
+Rgba8 constexpr green      {   0U, 255U,   0U, 255U };
+Rgba8 constexpr magenta    { 255U,   0U, 255U, 255U };
+Rgba8 constexpr terracotta { 128U, 43U, 26U, 255U };
+Rgba8 constexpr teal       {  26U, 102U, 128U, 255U };
 
 static_assert(sizeof(Rgba8) == 4U);
 static_assert(std::is_trivially_copyable_v<Rgba8>);

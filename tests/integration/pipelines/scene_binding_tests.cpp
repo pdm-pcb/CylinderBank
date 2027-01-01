@@ -2,6 +2,7 @@
 #include "CylinderBank/vulkan/commands/record_and_wait.hpp"
 #include "CylinderBank/vulkan/commands/submit_and_wait.hpp"
 #include "CylinderBank/vulkan/devices/LogicalDevice.hpp"
+#include "CylinderBank/vulkan/images/DepthTarget.hpp"
 #include "CylinderBank/vulkan/images/Image.hpp"
 #include "CylinderBank/vulkan/images/ImageView.hpp"
 #include "CylinderBank/vulkan/images/image_barriers.hpp"
@@ -17,6 +18,7 @@
 #include "MeshData.hpp"
 #include "MeshVertexFormat.hpp"
 #include "SceneBindings.hpp"
+#include "SceneRenderer.hpp"
 
 #include "fixtures/ValidatedVulkanMemory.hpp"
 #include "render_helpers.hpp"
@@ -26,9 +28,11 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <cstdlib>
 #include <exception>
 #include <filesystem>
 #include <span>
+#include <stdexcept>
 #include <string>
 
 #include <vulkan/vulkan_raii.hpp>
@@ -43,6 +47,8 @@ using cb::sandbox::DrawConstants;
 using cb::sandbox::FrameUniforms;
 using cb::sandbox::GPUMesh;
 using cb::sandbox::SceneBindings;
+using cb::sandbox::SceneRenderer;
+using cb::sandbox::SceneShaders;
 
 constexpr vk::Extent2D extent {
     .width = 64U,
@@ -116,14 +122,22 @@ PipelineLayout make_scene_layout(LogicalDevice const &device,
 }
 
 [[nodiscard]]
-GraphicsPipeline make_scene_pipeline(LogicalDevice const &device, PipelineLayout const &layout)
+SceneShaders reference_shaders()
 {
     auto const shader_dir = std::filesystem::path { CB_COMPILED_SHADER_DIR };
-    auto const vertex_code = load_spirv(shader_dir / "04scene.vert.spv");
-    auto const fragment_code = load_spirv(shader_dir / "04scene.frag.spv");
+    return {
+        .vertex = load_spirv(shader_dir / "04scene.vert.spv"),
+        .fragment = load_spirv(shader_dir / "04scene.frag.spv"),
+    };
+}
 
-    ShaderModule const vertex { device, vertex_code };
-    ShaderModule const fragment { device, fragment_code };
+[[nodiscard]]
+GraphicsPipeline make_scene_pipeline(LogicalDevice const &device, PipelineLayout const &layout)
+{
+    auto const shaders = reference_shaders();
+
+    ShaderModule const vertex { device, shaders.vertex };
+    ShaderModule const fragment { device, shaders.fragment };
 
     return {
         device,
@@ -190,6 +204,41 @@ struct OffscreenTarget final
     {
     }
 
+    void prepare_color(vk::CommandBuffer const cmd) const
+    {
+        auto const color_range =
+            full_subresource_range(image.description(), vk::ImageAspectFlagBits::eColor);
+
+        auto const pre_render =
+            make_image_barrier(image.handle(),
+                               color_range,
+                               {
+                                   .layout = vk::ImageLayout::eUndefined,
+                                   .stages = { },
+                                   .access = { },
+                               },
+                               {
+                                   .layout = vk::ImageLayout::eColorAttachmentOptimal,
+                                   .stages = vk::PipelineStageFlagBits2::eColorAttachmentOutput,
+                                   .access = vk::AccessFlagBits2::eColorAttachmentWrite,
+                               });
+
+        record_image_barrier(cmd, pre_render);
+    }
+
+    void record_readback(vk::CommandBuffer const cmd) const
+    {
+        record_image_readback_barriers(cmd,
+                                       image,
+                                       readback,
+                                       vk::ImageAspectFlagBits::eColor,
+                                       {
+                                           .layout = vk::ImageLayout::eColorAttachmentOptimal,
+                                           .stages = vk::PipelineStageFlagBits2::eColorAttachmentOutput,
+                                           .access = vk::AccessFlagBits2::eColorAttachmentWrite,
+                                       });
+    }
+
     [[nodiscard]]
     Pixels read_pixels() const
     {
@@ -211,13 +260,26 @@ struct OffscreenTarget final
 void expect_pixel(Pixels const &pixels,
                   std::size_t const x,
                   std::size_t const y,
-                  Rgba8 const &expected)
+                  Rgba8 const &expected,
+                  int const tolerance = 0)
 {
     auto const &actual = pixels.at(y * extent.width + x);
 
-    EXPECT_EQ(actual, expected) << "Pixel (" << x << ", " << y << ")";
+    bool matches = actual[3U] == expected[3U];
 
-    if(actual != expected)
+    for(std::size_t i = 0U; i < 3U; ++i)
+    {
+        auto const difference =
+            std::abs(static_cast<int>(actual[i]) - static_cast<int>(expected[i]));
+
+        matches &= difference <= tolerance;
+    }
+
+    EXPECT_TRUE(matches) << "Pixel (" << x << ", " << y << ")"
+                         << "\nExpected: " << ::testing::PrintToString(expected)
+                         << "\nActual:   " << ::testing::PrintToString(actual);
+
+    if(!matches)
     {
         auto const name =
             std::string { ::testing::UnitTest::GetInstance()->current_test_info()->name() };
@@ -229,30 +291,15 @@ void expect_pixel(Pixels const &pixels,
 // ================================================================================================
 // Command recording
 
-void record_scene(vk::CommandBuffer const cmd,
-                  SceneResources const &scene,
-                  OffscreenTarget const &target,
-                  std::size_t const slot,
-                  std::span<DrawConstants const> const draws)
+void record_binding_probe(vk::raii::CommandBuffer const &command_buffer,
+                          SceneResources const &scene,
+                          OffscreenTarget const &target,
+                          std::uint32_t const slot)
 {
-    auto const color_range =
-        full_subresource_range(target.image.description(), vk::ImageAspectFlagBits::eColor);
+    command_buffer.begin(vk::CommandBufferBeginInfo { });
+    auto const cmd = *command_buffer;
 
-    auto const pre_render =
-        make_image_barrier(target.image.handle(),
-                           color_range,
-                           {
-                               .layout = vk::ImageLayout::eUndefined,
-                               .stages = { },
-                               .access = { },
-                           },
-                           {
-                               .layout = vk::ImageLayout::eColorAttachmentOptimal,
-                               .stages = vk::PipelineStageFlagBits2::eColorAttachmentOutput,
-                               .access = vk::AccessFlagBits2::eColorAttachmentWrite,
-                           });
-
-    record_image_barrier(cmd, pre_render);
+    target.prepare_color(cmd);
 
     vk::RenderingAttachmentInfo const attachment {
         .imageView = target.view.handle(),
@@ -308,40 +355,16 @@ void record_scene(vk::CommandBuffer const cmd,
 
     cmd.bindIndexBuffer(scene.mesh.index_buffer().handle(), 0U, cb::sandbox::GPUMesh::index_type());
 
-    for(auto const &draw : draws)
-    {
-        cmd.pushConstants<DrawConstants>(scene.layout.handle(),
-                                         vk::ShaderStageFlagBits::eVertex,
-                                         0U,
-                                         draw);
+    cmd.pushConstants<DrawConstants>(scene.layout.handle(),
+                                     vk::ShaderStageFlagBits::eVertex,
+                                     0U,
+                                     centered_draw);
 
-        cmd.drawIndexed(scene.mesh.index_count(), 1U, 0U, 0, 0U);
-    }
-
+    cmd.drawIndexed(scene.mesh.index_count(), 1U, 0U, 0, 0U);
     cmd.endRendering();
 
-    record_image_readback_barriers(cmd,
-                                   target.image,
-                                   target.readback,
-                                   vk::ImageAspectFlagBits::eColor,
-                                   {
-                                       .layout = vk::ImageLayout::eColorAttachmentOptimal,
-                                       .stages = vk::PipelineStageFlagBits2::eColorAttachmentOutput,
-                                       .access = vk::AccessFlagBits2::eColorAttachmentWrite,
-                                   });
-}
-
-void record_reusable_scene(vk::raii::CommandBuffer const &cmd,
-                           SceneResources const &scene,
-                           OffscreenTarget const &target,
-                           std::size_t const slot,
-                           std::span<DrawConstants const> const draws)
-{
-    cmd.begin(vk::CommandBufferBeginInfo { });
-
-    record_scene(*cmd, scene, target, slot, draws);
-
-    cmd.end();
+    target.record_readback(cmd);
+    command_buffer.end();
 }
 
 } // namespace
@@ -418,88 +441,7 @@ TEST_F(ValidatedVulkanMemory, AllocatesEachSlotItsOwnSetAndBuffer)
 
 // ================================================================================================
 
-TEST_F(ValidatedVulkanMemory, UniformChangesPixelWithoutDescriptorRewrite)
-{
-    SceneResources  const scene  { *_logical_device, *_allocator, 1U };
-    OffscreenTarget const target { *_logical_device, *_allocator };
-
-    CommandPool pool {
-        *_logical_device,
-        _logical_device->graphics_queue_family_index(),
-    };
-
-    auto const buffers = pool.allocate_primary_buffers();
-    auto const &cmd = buffers.front();
-
-    std::array constexpr draws { centered_draw };
-
-    auto const original_set = scene.bindings.descriptor_set(0U);
-
-    auto const original_buffer = scene.bindings.uniform_buffer_handle(0U);
-
-    // First submission: red.
-    scene.bindings.update_frame(0U, red_uniform);
-
-    record_reusable_scene(cmd, scene, target, 0U, draws);
-
-    ASSERT_EQ(submit_and_wait(*_logical_device, cmd), vk::Result::eSuccess);
-
-    auto const first = target.read_pixels();
-
-    expect_pixel(first, 32U, 29U, red);
-    expect_pixel(first, 4U, 29U, black);
-
-    // Change only the buffer contents.
-    scene.bindings.update_frame(0U, green_uniform);
-
-    EXPECT_EQ(scene.bindings.descriptor_set(0U), original_set);
-    EXPECT_EQ(scene.bindings.uniform_buffer_handle(0U), original_buffer);
-
-    // Submit the same recorded command buffer.
-    ASSERT_EQ(submit_and_wait(*_logical_device, cmd), vk::Result::eSuccess);
-
-    auto const second = target.read_pixels();
-
-    expect_pixel(second, 32U, 29U, green);
-    expect_pixel(second, 4U, 29U, black);
-}
-
-// ================================================================================================
-
-TEST_F(ValidatedVulkanMemory, PushConstantsChangeDrawPositionAndColor)
-{
-    SceneResources  const scene  { *_logical_device, *_allocator, 1U };
-    OffscreenTarget const target { *_logical_device, *_allocator };
-
-    scene.bindings.update_frame(0U, white_uniform);
-
-    std::array constexpr draws {
-        DrawConstants {
-            .offset = { -0.5f, 0.0f, 0.0f, 0.0f },
-            .tint = { 1.0f, 0.0f, 0.0f, 1.0f },
-        },
-        DrawConstants {
-            .offset = { 0.5f, 0.0f, 0.0f, 0.0f },
-            .tint = { 0.0f, 1.0f, 0.0f, 1.0f },
-        },
-    };
-
-    record_and_wait(*_logical_device,
-                    [&](vk::CommandBuffer const cmd)
-                    { record_scene(cmd, scene, target, 0U, draws); });
-
-    auto const pixels = target.read_pixels();
-
-    expect_pixel(pixels, 4U, 29U, black);
-    expect_pixel(pixels, 16U, 29U, red);
-    expect_pixel(pixels, 32U, 29U, black);
-    expect_pixel(pixels, 48U, 29U, green);
-    expect_pixel(pixels, 60U, 29U, black);
-}
-
-// ================================================================================================
-
-TEST_F(ValidatedVulkanMemory, TwoSubmittedSlotsHaveIndependentUniforms)
+TEST_F(ValidatedVulkanMemory, TwoSubmittedSlotsHaveIndependentUniformsWithoutDescriptorRewrite)
 {
     SceneResources  const scene    { *_logical_device, *_allocator, 2U };
     OffscreenTarget const target_a { *_logical_device, *_allocator };
@@ -527,14 +469,17 @@ TEST_F(ValidatedVulkanMemory, TwoSubmittedSlotsHaveIndependentUniforms)
         vk::FenceCreateInfo { },
     };
 
-    // Record both command buffers with their respective sets.
-    std::array constexpr draws { centered_draw };
+    // Keep both descriptor sets and buffer identities stable through UBO updates.
+    auto const set_a = scene.bindings.descriptor_set(0U);
+    auto const set_b = scene.bindings.descriptor_set(1U);
+    auto const buffer_a = scene.bindings.uniform_buffer_handle(0U);
+    auto const buffer_b = scene.bindings.uniform_buffer_handle(1U);
 
     scene.bindings.update_frame(0U, red_uniform);
 
-    record_reusable_scene(cmd_a, scene, target_a, 0U, draws);
+    record_binding_probe(cmd_a, scene, target_a, 0U);
 
-    record_reusable_scene(cmd_b, scene, target_b, 1U, draws);
+    record_binding_probe(cmd_b, scene, target_b, 1U);
 
     auto const submit = [&queue](vk::CommandBuffer const cmd, vk::Fence const fence)
     {
@@ -618,6 +563,12 @@ TEST_F(ValidatedVulkanMemory, TwoSubmittedSlotsHaveIndependentUniforms)
     // Recycle slot 0 with a different uniform value.
     scene.bindings.update_frame(0U, blue_uniform);
 
+    ASSERT_EQ(scene.bindings.descriptor_set(0U), set_a);
+    ASSERT_EQ(scene.bindings.descriptor_set(1U), set_b);
+    ASSERT_EQ(scene.bindings.uniform_buffer_handle(0U), buffer_a);
+    ASSERT_EQ(scene.bindings.uniform_buffer_handle(1U), buffer_b);
+
+    // Replay the original command buffers, without re-recording any bindings.
     ASSERT_EQ(submit_and_wait(*_logical_device, cmd_a), vk::Result::eSuccess);
 
     // Render slot 1 again WITHOUT updating its uniform.
@@ -628,6 +579,50 @@ TEST_F(ValidatedVulkanMemory, TwoSubmittedSlotsHaveIndependentUniforms)
 
     expect_pixel(second_a, 32U, 29U, blue);
     expect_pixel(second_b, 32U, 29U, green);
+}
+
+// ================================================================================================
+// Verifies the production scene recording path rather than a test-only draw recipe.
+
+TEST_F(ValidatedVulkanMemory, RendersReferenceSceneOffscreen)
+{
+    OffscreenTarget const target { *_logical_device, *_allocator };
+    DepthTarget const depth_target {
+        *_allocator,
+        *_logical_device,
+        {
+            .extent = extent,
+            .enable_readback = false,
+        },
+    };
+
+    SceneRenderer renderer { *_logical_device, *_allocator, 2U };
+
+    renderer.prepare_swapchain(
+        {
+            .format = color_format,
+            .colorSpace = vk::ColorSpaceKHR::eSrgbNonlinear,
+        },
+        depth_target.format(),
+        reference_shaders());
+
+    record_and_wait(
+        *_logical_device,
+        [&](vk::CommandBuffer const cmd)
+        {
+            target.prepare_color(cmd);
+
+            renderer.record(cmd, target.view.handle(), extent, 1U, depth_target);
+
+            target.record_readback(cmd);
+        });
+
+    auto const pixels = target.read_pixels();
+
+    expect_pixel(pixels, 4U,  4U,  black);
+    expect_pixel(pixels, 16U, 32U, terracotta, 1);
+    expect_pixel(pixels, 32U, 32U, teal, 1);
+    expect_pixel(pixels, 48U, 32U, teal, 1);
 }
 
 } // namespace cb::vulkan

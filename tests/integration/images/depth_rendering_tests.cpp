@@ -12,6 +12,7 @@
 #include "CylinderBank/vulkan/pipelines/PipelineLayout.hpp"
 #include "CylinderBank/vulkan/shaders/ShaderModule.hpp"
 #include "CylinderBank/vulkan/shaders/spirv.hpp"
+#include "fixtures/ValidatedVulkanDevice.hpp"
 #include "fixtures/ValidatedVulkanMemory.hpp"
 #include "make_test_pipeline.hpp"
 #include "render_helpers.hpp"
@@ -62,37 +63,8 @@ TEST_F(ValidatedVulkanMemory, CreatesSupportedDepthImageAndView)
 }
 
 // Enforces the pipeline configuration contract before Vulkan creation
-TEST_F(ValidatedVulkanMemory, RejectsDepthTestWithoutDepthFormat)
+TEST_F(ValidatedVulkanDevice, RejectsDepthTestWithoutDepthFormat)
 {
-    vk::Extent2D constexpr extent { .width = 64U, .height = 64U };
-
-    // --------------------------------------------------------------------------------------------
-    // build the color attachment
-
-    Image const color_image {
-        *_allocator,
-        {
-            .extent = extent,
-            .format = vk::Format::eR8G8B8A8Unorm,
-            .usage =
-                vk::ImageUsageFlagBits::eColorAttachment | vk::ImageUsageFlagBits::eTransferSrc,
-        },
-    };
-
-    auto const color_range =
-        full_subresource_range(color_image.description(), vk::ImageAspectFlagBits::eColor);
-
-    ImageView const color_view {
-        *_logical_device,
-        color_image,
-        color_range,
-    };
-
-    // --------------------------------------------------------------------------------------------
-    // skip the depth attachment
-
-    // --------------------------------------------------------------------------------------------
-    // fail to build the pipeline
     auto const shader_dir = std::filesystem::path { CB_COMPILED_SHADER_DIR };
 
     auto const vertex_code = load_spirv(shader_dir / "02depth_test.vert.spv");
@@ -108,7 +80,7 @@ TEST_F(ValidatedVulkanMemory, RejectsDepthTestWithoutDepthFormat)
         .layout = pipeline_layout.handle(),
         .vertex_shader = vertex.handle(),
         .fragment_shader = fragment.handle(),
-        .color_format = color_image.description().format,
+        .color_format = vk::Format::eR8G8B8A8Unorm,
         .depth_test_enabled = true,
         .depth_format = { },
     };

@@ -5,7 +5,6 @@
 #include "CylinderBank/vulkan/shaders/ShaderModule.hpp"
 #include "MeshData.hpp"
 #include "MeshVertexFormat.hpp"
-#include "ShaderAssets.hpp"
 
 #include <array>
 #include <stdexcept>
@@ -13,15 +12,6 @@
 
 namespace cb::sandbox
 {
-
-// ================================================================================================
-SceneShaders load_scene_shaders()
-{
-    return {
-        .vertex = load_shader_asset("shaders/04scene.vert.spv"),
-        .fragment = load_shader_asset("shaders/04scene.frag.spv"),
-    };
-}
 
 // ================================================================================================
 namespace
@@ -76,7 +66,7 @@ void SceneRenderer::prepare_swapchain(vk::SurfaceFormatKHR const color_format,
                                       vk::Format const depth_format,
                                       SceneShaders const &shaders)
 {
-    if(_pipeline && _color_format == color_format)
+    if(_pipeline && _color_format == color_format && _depth_format == depth_format)
     {
         return;
     }
@@ -97,7 +87,9 @@ void SceneRenderer::prepare_swapchain(vk::SurfaceFormatKHR const color_format,
             .vertex_attributes = cb::sandbox::vertex_attributes,
         },
     };
+
     _color_format = color_format;
+    _depth_format = depth_format;
 }
 
 // ================================================================================================
@@ -165,14 +157,16 @@ void SceneRenderer::record(vk::CommandBuffer const cmd,
         .tint = { 1.0f, 1.0f, 1.0f, 1.0f },
     };
 
+    // Draw the near quad first so occlusion depends on depth testing,
+    // rather than the order in which the quads are drawn.
     std::array constexpr draws {
         DrawConstants {
-            .offset = { -0.25f, 0.0f, 0.75f, 0.0f },
-            .tint = { 1.0f, 0.0f, 0.0f, 1.0f },
+            .offset = { 0.25f, 0.0f, 0.25f, 0.0f },
+            .tint = { 0.10f, 0.40f, 0.50f, 1.0f },
         },
         DrawConstants {
-            .offset = { 0.25f, 0.0f, 0.25f, 0.0f },
-            .tint = { 0.0f, 1.0f, 0.0f, 1.0f },
+            .offset = { -0.25f, 0.0f, 0.75f, 0.0f },
+            .tint = { 0.50f, 0.17f, 0.10f, 1.0f },
         },
     };
 

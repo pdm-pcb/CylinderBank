@@ -1,4 +1,5 @@
 #include "ShaderAssets.hpp"
+#include "SceneRenderer.hpp"
 
 #include "CylinderBank/vulkan/shaders/spirv.hpp"
 
@@ -77,6 +78,15 @@ std::vector<std::uint32_t> load_shader_asset(std::string const &relative_path)
 #else
     return cb::vulkan::load_spirv(application_directory() / relative_path);
 #endif
+}
+
+// ================================================================================================
+SceneShaders load_scene_shaders()
+{
+    return {
+        .vertex = load_shader_asset("shaders/04scene.vert.spv"),
+        .fragment = load_shader_asset("shaders/04scene.frag.spv"),
+    };
 }
 
 } // namespace cb::sandbox
