@@ -13,6 +13,7 @@
 
 #include <algorithm>
 #include <array>
+#include <cstdint>
 #include <stdexcept>
 #include <string>
 #include <string_view>
@@ -160,26 +161,31 @@ void run_smoke_test(::SDL_Window &window,
     require(swapchain.config().surface_format.format != vk::Format::eUndefined,
             "Invalid swapchain format");
 
-    require(frames.size() == 2U, "Expected two frames in flight");
-    std::array<std::size_t, 2U> presented_per_slot { };
+    constexpr std::uint32_t frames_in_flight = 2U;
+    require(frames.size() == frames_in_flight, "Expected two frames in flight");
+    require(depth_targets.size() == frames.size(), "Expected one depth target per frame slot");
+
+    std::array<std::size_t, frames_in_flight> presented_per_slot { };
+    std::array<std::size_t, frames_in_flight> recorded_per_slot { };
 
     constexpr auto frame_count = 32U;
     constexpr auto max_attempts = 128U;
-    std::size_t frame_index = 0U;
-
-    auto const &depth_target = depth_targets[frame_index].value();
-
-    auto const recorder =
-        [&renderer, &depth_target, frame_index](
-            vk::CommandBuffer const cmd,
-            vk::ImageView const view,
-            vk::Extent2D const extent)
-        {
-            renderer.record(cmd, view, extent, frame_index, depth_target);
-        };
+    std::uint32_t frame_index = 0U;
 
     for(auto i = 0U; i < max_attempts && presented_count < frame_count; ++i)
     {
+        auto const &depth_target = depth_targets[frame_index].value();
+
+        auto const recorder =
+            [&renderer, &depth_target, &recorded_per_slot, slot = frame_index](
+                vk::CommandBuffer const cmd,
+                vk::ImageView const view,
+                vk::Extent2D const extent)
+            {
+                renderer.record(cmd, view, extent, slot, depth_target);
+                ++recorded_per_slot[slot];
+            };
+
         auto const result =
             present_frame(logical_device, swapchain, frames[frame_index], recorder);
 
@@ -188,12 +194,17 @@ void run_smoke_test(::SDL_Window &window,
         {
             ++presented_per_slot[frame_index];
             ++presented_count;
-            frame_index = (frame_index + 1U) % frames.size();
+            frame_index = (frame_index + 1U) % frames_in_flight;
         }
         else if(result != cb::vulkan::FrameResult::TryAgain)
         {
             break;
         }
+
+        // Compare the slot actually passed to SceneRenderer with the frame
+        // selected for presentation on each successful frame or acquire retry.
+        require(recorded_per_slot == presented_per_slot,
+                "Scene recording slots do not match presented frame slots");
     }
 
     require(presented_count == frame_count, "Failed to present all smoke test frames");

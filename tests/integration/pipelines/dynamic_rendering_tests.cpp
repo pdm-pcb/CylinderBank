@@ -20,22 +20,12 @@
 namespace cb::vulkan
 {
 
-using test::OffscreenColorTarget;
-using test::Rgba8;
-using test::black;
-using test::expect_pixel;
-using test::green;
-using test::magenta;
-using test::make_triangle_pipeline;
-using test::red;
-using test::write_bmp;
-
 TEST_F(ValidatedVulkanMemory, ClearsColorAttachment)
 {
     std::uint32_t constexpr width = 64U;
     std::uint32_t constexpr height = 64U;
 
-    OffscreenColorTarget const target {
+    test::OffscreenColorTarget const target {
         *_logical_device,
         *_allocator,
         { .width = width, .height = height },
@@ -79,7 +69,7 @@ TEST_F(ValidatedVulkanMemory, ClearsColorAttachment)
 
     for(std::size_t i = 0U; i < actual.size(); ++i)
     {
-        ASSERT_EQ(actual[i], green) << "Pixel index: " << i;
+        ASSERT_EQ(actual[i], test::green) << "Pixel index: " << i;
     }
 }
 
@@ -88,7 +78,7 @@ TEST_F(ValidatedVulkanMemory, ClearsAssymetricPartialRenderArea)
     std::uint32_t constexpr width = 64U;
     std::uint32_t constexpr height = 64U;
 
-    OffscreenColorTarget const target {
+    test::OffscreenColorTarget const target {
         *_logical_device,
         *_allocator,
         { .width = width, .height = height },
@@ -185,11 +175,11 @@ TEST_F(ValidatedVulkanMemory, ClearsAssymetricPartialRenderArea)
 
             if((x >= 8U && x <= 47U) && (y >= 20U && y <= 35U))
             {
-                ASSERT_EQ(pixel, red) << "Pixel (" << x << ", " << y << ")";
+                ASSERT_EQ(pixel, test::red) << "Pixel (" << x << ", " << y << ")";
             }
             else
             {
-                ASSERT_EQ(pixel, black) << "Pixel (" << x << ", " << y << ")";
+                ASSERT_EQ(pixel, test::black) << "Pixel (" << x << ", " << y << ")";
             }
         }
     }
@@ -200,14 +190,21 @@ TEST_F(ValidatedVulkanMemory, DrawsTriangle)
     std::uint32_t constexpr width = 64U;
     std::uint32_t constexpr height = 64U;
 
-    OffscreenColorTarget const target {
+    test::OffscreenColorTarget const target {
         *_logical_device,
         *_allocator,
         { .width = width, .height = height },
     };
 
-    auto const pipeline = make_triangle_pipeline(*_logical_device,
-                                                 OffscreenColorTarget::format);
+    auto const pipeline = test::make_test_pipeline(*_logical_device,
+                                                   test::OffscreenColorTarget::format,
+                                                   vk::Format::eUndefined,
+                                                   "01triangle.vert.spv",
+                                                   "01triangle.frag.spv",
+                                                   { },
+                                                   { },
+                                                   { },
+                                                   { });
 
     record_and_wait(
         *_logical_device,
@@ -262,21 +259,21 @@ TEST_F(ValidatedVulkanMemory, DrawsTriangle)
     auto const actual = target.read_pixels();
 
     // Pixels interior to the triangle
-    expect_pixel(actual, width, height, 32U, 32U, magenta);
-    expect_pixel(actual, width, height, 24U, 20U, magenta);
-    expect_pixel(actual, width, height, 40U, 20U, magenta);
-    expect_pixel(actual, width, height, 32U, 43U, magenta);
+    test::expect_pixel(actual, width, height, 32U, 32U, test::magenta);
+    test::expect_pixel(actual, width, height, 24U, 20U, test::magenta);
+    test::expect_pixel(actual, width, height, 40U, 20U, test::magenta);
+    test::expect_pixel(actual, width, height, 32U, 43U, test::magenta);
 
     // Pixels from the cleared background
-    expect_pixel(actual, width, height, 0U,   0U, black);
-    expect_pixel(actual, width, height, 63U,  0U, black);
-    expect_pixel(actual, width, height, 0U,  63U, black);
-    expect_pixel(actual, width, height, 63U, 63U, black);
+    test::expect_pixel(actual, width, height, 0U,   0U, test::black);
+    test::expect_pixel(actual, width, height, 63U,  0U, test::black);
+    test::expect_pixel(actual, width, height, 0U,  63U, test::black);
+    test::expect_pixel(actual, width, height, 63U, 63U, test::black);
 
     // Cleared background pixels nearer the triangle
-    expect_pixel(actual, width, height, 20U, 40U, black);
-    expect_pixel(actual, width, height, 24U, 43U, black);
-    expect_pixel(actual, width, height, 32U, 52U, black);
+    test::expect_pixel(actual, width, height, 20U, 40U, test::black);
+    test::expect_pixel(actual, width, height, 24U, 43U, test::black);
+    test::expect_pixel(actual, width, height, 32U, 52U, test::black);
 
     // Run through and check that nothing else snuck in there, counting pixels for later
     uint32_t magenta_pixels = 0U;
@@ -286,10 +283,10 @@ TEST_F(ValidatedVulkanMemory, DrawsTriangle)
         for (std::size_t x = 0U; x < width; ++x)
         {
             auto const pixel = actual[y * width + x];
-            ASSERT_TRUE(pixel == black || pixel == magenta)
+            ASSERT_TRUE(pixel == test::black || pixel == test::magenta)
                 << "Unexpected color at pixel at ( " << x << ", " << y << ")";
 
-            if(pixel == magenta)
+            if(pixel == test::magenta)
             {
                 magenta_pixels += 1U;
             }
@@ -303,7 +300,7 @@ TEST_F(ValidatedVulkanMemory, DrawsTriangle)
         static_cast<float>(magenta_pixels) / static_cast<float>(actual.size());
     EXPECT_NEAR(pixel_ratio, 0.125f, 0.01f);
 
-    write_bmp("triangle.bmp", width, height, actual);
+    test::write_bmp("triangle.bmp", width, height, actual);
 }
 
 TEST_F(ValidatedVulkanMemory, ReusesPipelineAcrossRenderTargets)
@@ -311,17 +308,24 @@ TEST_F(ValidatedVulkanMemory, ReusesPipelineAcrossRenderTargets)
     vk::Extent2D constexpr extent_a { .width = 64U, .height = 64U };
     vk::Extent2D constexpr extent_b { .width = 128U, .height = 64U };
 
-    OffscreenColorTarget const target_a { *_logical_device, *_allocator, extent_a };
-    OffscreenColorTarget const target_b { *_logical_device, *_allocator, extent_b };
+    test::OffscreenColorTarget const target_a { *_logical_device, *_allocator, extent_a };
+    test::OffscreenColorTarget const target_b { *_logical_device, *_allocator, extent_b };
 
     // Pipeline
-    auto const pipeline = make_triangle_pipeline(*_logical_device,
-                                                 OffscreenColorTarget::format);
+    auto const pipeline = test::make_test_pipeline(*_logical_device,
+                                             test::OffscreenColorTarget::format,
+                                             vk::Format::eUndefined,
+                                             "01triangle.vert.spv",
+                                             "01triangle.frag.spv",
+                                             { },
+                                             { },
+                                             { },
+                                             { });
 
     // Lambda for recording the draw call while sharing the pipeline
     auto const record_triangle_into_target =
         [&pipeline](vk::CommandBuffer const cmd,
-                    OffscreenColorTarget const &target)
+                    test::OffscreenColorTarget const &target)
         {
             target.prepare_color(cmd);
 
@@ -369,7 +373,7 @@ TEST_F(ValidatedVulkanMemory, ReusesPipelineAcrossRenderTargets)
 
     // Preparing a lambda to capture everything as in DrawsTriangle, but we're
     // only concerned about the ratio of pixel colors this time
-    auto const test_pixels = [](std::span<Rgba8 const> const actual,
+    auto const test_pixels = [](std::span<test::Rgba8 const> const actual,
                                 std::size_t const width,
                                 std::size_t const height)
     {
@@ -380,10 +384,10 @@ TEST_F(ValidatedVulkanMemory, ReusesPipelineAcrossRenderTargets)
             for (std::size_t x = 0U; x < width; ++x)
             {
                 auto const pixel = actual[y * width + x];
-                ASSERT_TRUE(pixel == black || pixel == magenta)
+                ASSERT_TRUE(pixel == test::black || pixel == test::magenta)
                     << "Unexpected color in target a at pixel at ( " << x << ", " << y << ")";
 
-                if(pixel == magenta)
+                if(pixel == test::magenta)
                 {
                     magenta_pixels += 1U;
                 }

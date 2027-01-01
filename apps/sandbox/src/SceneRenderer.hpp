@@ -42,7 +42,11 @@ public:
 
     SceneRenderer(cb::vulkan::LogicalDevice const &&,
                   cb::vulkan::MemoryAllocator const &,
-                  std::size_t) = delete;
+                  std::uint32_t) = delete;
+
+    SceneRenderer(cb::vulkan::LogicalDevice const &,
+                  cb::vulkan::MemoryAllocator const &&,
+                  std::uint32_t) = delete;
 
     SceneRenderer(SceneRenderer const &) = delete;
     SceneRenderer(SceneRenderer &&) = delete;
@@ -58,7 +62,7 @@ public:
     void record(vk::CommandBuffer cmd,
                 vk::ImageView view,
                 vk::Extent2D extent,
-                std::size_t slot,
+                std::uint32_t slot,
                 cb::vulkan::DepthTarget const &depth_target) const;
 
 private:

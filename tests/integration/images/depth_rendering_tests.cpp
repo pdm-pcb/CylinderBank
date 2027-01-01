@@ -33,16 +33,6 @@
 namespace cb::vulkan
 {
 
-using test::OffscreenColorTarget;
-using test::Rgba8;
-using test::black;
-using test::expect_pixel;
-using test::green;
-using test::make_test_pipeline;
-using test::record_image_readback_barriers;
-using test::red;
-using test::write_bmp;
-
 // Verifies that negotiation actually produces a usable resource
 TEST_F(ValidatedVulkanMemory, CreatesSupportedDepthImageAndView)
 {
@@ -120,7 +110,7 @@ TEST_P(DepthRenderingTest, OcclusionIsIndependentOfDrawOrder)
 
     // --------------------------------------------------------------------------------------------
     // readback buffers and bytes
-    OffscreenColorTarget const target { *_logical_device, *_allocator, extent };
+    test::OffscreenColorTarget const target { *_logical_device, *_allocator, extent };
     std::array<float, extent.width * extent.height> depth_bytes { };
 
     Buffer const depth_readback {
@@ -168,15 +158,15 @@ TEST_P(DepthRenderingTest, OcclusionIsIndependentOfDrawOrder)
 
     // --------------------------------------------------------------------------------------------
     // build the pipeline
-    auto const pipeline = make_test_pipeline(*_logical_device,
-                                             OffscreenColorTarget::format,
-                                             depth_target.format(),
-                                             "02depth_test.vert.spv",
-                                             "02depth_test.frag.spv",
-                                             { },
-                                             { },
-                                             { },
-                                             { });
+    auto const pipeline = test::make_test_pipeline(*_logical_device,
+                                                   test::OffscreenColorTarget::format,
+                                                   depth_target.format(),
+                                                   "02depth_test.vert.spv",
+                                                   "02depth_test.frag.spv",
+                                                   { },
+                                                   { },
+                                                   { },
+                                                   { });
 
     // --------------------------------------------------------------------------------------------
     // other pipeline-y things
@@ -231,7 +221,7 @@ TEST_P(DepthRenderingTest, OcclusionIsIndependentOfDrawOrder)
 
             target.record_readback(cmd);
 
-            record_image_readback_barriers(
+            test::record_image_readback_barriers(
                 cmd,
                 depth_target.image(),
                 depth_readback,
@@ -246,12 +236,12 @@ TEST_P(DepthRenderingTest, OcclusionIsIndependentOfDrawOrder)
 
     auto const color_bytes = target.read_pixels();
 
-    expect_pixel(color_bytes, extent.width, extent.height, 20U, 24U, red);
-    expect_pixel(color_bytes, extent.width, extent.height, 32U, 24U, green);
-    expect_pixel(color_bytes, extent.width, extent.height, 44U, 24U, green);
-    expect_pixel(color_bytes, extent.width, extent.height, 4U, 4U, black);
+    test::expect_pixel(color_bytes, extent.width, extent.height, 20U, 24U, test::red);
+    test::expect_pixel(color_bytes, extent.width, extent.height, 32U, 24U, test::green);
+    test::expect_pixel(color_bytes, extent.width, extent.height, 44U, 24U, test::green);
+    test::expect_pixel(color_bytes, extent.width, extent.height,  4U,  4U, test::black);
 
-    write_bmp("depth_color.bmp", extent.width, extent.height, color_bytes);
+    test::write_bmp("depth_color.bmp", extent.width, extent.height, color_bytes);
 
     depth_readback.read_into(std::as_writable_bytes(std::span { depth_bytes }));
 
@@ -266,11 +256,11 @@ TEST_P(DepthRenderingTest, OcclusionIsIndependentOfDrawOrder)
     EXPECT_NEAR(depth_at(44U, 24U), 0.25f, 0.0001f);
     EXPECT_NEAR(depth_at(4U, 4U), 1.0f, 0.0001f);
 
-    std::array<Rgba8, extent.width * extent.height> grayscale_depth { };
+    std::array<test::Rgba8, extent.width * extent.height> grayscale_depth { };
 
     std::ranges::transform(depth_bytes,
                            grayscale_depth.begin(),
-                           [](float const depth) -> Rgba8
+                           [](float const depth) -> test::Rgba8
                            {
                                auto const value = static_cast<std::uint8_t>(
                                    std::lround(std::clamp(depth, 0.0f, 1.0f) * 255.0f));
@@ -278,7 +268,7 @@ TEST_P(DepthRenderingTest, OcclusionIsIndependentOfDrawOrder)
                                return { value, value, value, 255U };
                            });
 
-    write_bmp("depth_buffer.bmp", extent.width, extent.height, grayscale_depth);
+    test::write_bmp("depth_buffer.bmp", extent.width, extent.height, grayscale_depth);
 }
 
 INSTANTIATE_TEST_SUITE_P(DrawOrders,
@@ -298,7 +288,7 @@ TEST_F(ValidatedVulkanMemory, ClearsDepthBetweenRenderingPasses)
 
     // --------------------------------------------------------------------------------------------
     // readback buffers and bytes
-    OffscreenColorTarget const target { *_logical_device, *_allocator, extent };
+    test::OffscreenColorTarget const target { *_logical_device, *_allocator, extent };
 
     // Preserve a separate readback for the second pass so the first result
     // remains available after both passes finish.
@@ -350,15 +340,15 @@ TEST_F(ValidatedVulkanMemory, ClearsDepthBetweenRenderingPasses)
 
     // --------------------------------------------------------------------------------------------
     // build the pipeline
-    auto const pipeline = make_test_pipeline(*_logical_device,
-                                              OffscreenColorTarget::format,
-                                              depth_target.format(),
-                                              "02depth_test.vert.spv",
-                                              "02depth_test.frag.spv",
-                                              { },
-                                              { },
-                                              { },
-                                              { });
+    auto const pipeline = test::make_test_pipeline(*_logical_device,
+                                                   test::OffscreenColorTarget::format,
+                                                   depth_target.format(),
+                                                   "02depth_test.vert.spv",
+                                                   "02depth_test.frag.spv",
+                                                   { },
+                                                   { },
+                                                   { },
+                                                   { });
 
     // --------------------------------------------------------------------------------------------
     // other pipeline-y things
@@ -439,7 +429,7 @@ TEST_F(ValidatedVulkanMemory, ClearsDepthBetweenRenderingPasses)
 
             cmd.endRendering();
 
-            record_image_readback_barriers(
+            test::record_image_readback_barriers(
                 cmd,
                 target.image,
                 color_readback_b,
@@ -452,16 +442,16 @@ TEST_F(ValidatedVulkanMemory, ClearsDepthBetweenRenderingPasses)
         });
 
     auto color_bytes = target.read_pixels();
-    expect_pixel(color_bytes, extent.width, extent.height, 20U, 24U, black);
-    expect_pixel(color_bytes, extent.width, extent.height, 32U, 24U, green);
-    expect_pixel(color_bytes, extent.width, extent.height, 44U, 24U, green);
-    expect_pixel(color_bytes, extent.width, extent.height, 4U, 4U, black);
+    test::expect_pixel(color_bytes, extent.width, extent.height, 20U, 24U, test::black);
+    test::expect_pixel(color_bytes, extent.width, extent.height, 32U, 24U, test::green);
+    test::expect_pixel(color_bytes, extent.width, extent.height, 44U, 24U, test::green);
+    test::expect_pixel(color_bytes, extent.width, extent.height,  4U,  4U, test::black);
 
     color_readback_b.read_into(std::as_writable_bytes(std::span { color_bytes }));
-    expect_pixel(color_bytes, extent.width, extent.height, 20U, 24U, red);
-    expect_pixel(color_bytes, extent.width, extent.height, 32U, 24U, red);
-    expect_pixel(color_bytes, extent.width, extent.height, 44U, 24U, black);
-    expect_pixel(color_bytes, extent.width, extent.height, 4U,  4U, black);
+    test::expect_pixel(color_bytes, extent.width, extent.height, 20U, 24U, test::red);
+    test::expect_pixel(color_bytes, extent.width, extent.height, 32U, 24U, test::red);
+    test::expect_pixel(color_bytes, extent.width, extent.height, 44U, 24U, test::black);
+    test::expect_pixel(color_bytes, extent.width, extent.height,  4U,  4U, test::black);
 }
 
 // Preserves the established color-only rendering path.
@@ -469,7 +459,7 @@ TEST_F(ValidatedVulkanMemory, RendersWithoutDepthAttachment)
 {
     vk::Extent2D constexpr extent { .width = 64U, .height = 64U };
 
-    OffscreenColorTarget const target { *_logical_device, *_allocator, extent };
+    test::OffscreenColorTarget const target { *_logical_device, *_allocator, extent };
 
     vk::RenderingAttachmentInfo const color_attachment {
         .imageView = target.view.handle(),
@@ -487,15 +477,15 @@ TEST_F(ValidatedVulkanMemory, RendersWithoutDepthAttachment)
 
     // --------------------------------------------------------------------------------------------
     // build the pipeline
-    auto const pipeline = make_test_pipeline(*_logical_device,
-                                              OffscreenColorTarget::format,
-                                              vk::Format::eUndefined,
-                                              "02depth_test.vert.spv",
-                                              "02depth_test.frag.spv",
-                                              { },
-                                              { },
-                                              { },
-                                              { });
+    auto const pipeline = test::make_test_pipeline(*_logical_device,
+                                                   test::OffscreenColorTarget::format,
+                                                   vk::Format::eUndefined,
+                                                   "02depth_test.vert.spv",
+                                                   "02depth_test.frag.spv",
+                                                   { },
+                                                   { },
+                                                   { },
+                                                   { });
 
     // --------------------------------------------------------------------------------------------
     // other pipeline-y things
@@ -547,10 +537,10 @@ TEST_F(ValidatedVulkanMemory, RendersWithoutDepthAttachment)
 
     auto const color_bytes = target.read_pixels();
 
-    expect_pixel(color_bytes, extent.width, extent.height, 20U, 24U, red);
-    expect_pixel(color_bytes, extent.width, extent.height, 32U, 24U, red);
-    expect_pixel(color_bytes, extent.width, extent.height, 44U, 24U, green);
-    expect_pixel(color_bytes, extent.width, extent.height, 4U, 4U, black);
+    test::expect_pixel(color_bytes, extent.width, extent.height, 20U, 24U, test::red);
+    test::expect_pixel(color_bytes, extent.width, extent.height, 32U, 24U, test::red);
+    test::expect_pixel(color_bytes, extent.width, extent.height, 44U, 24U, test::green);
+    test::expect_pixel(color_bytes, extent.width, extent.height,  4U,  4U, test::black);
 }
 
 } // namespace cb::vulkan

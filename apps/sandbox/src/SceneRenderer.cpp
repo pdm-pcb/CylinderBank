@@ -7,6 +7,7 @@
 #include "MeshVertexFormat.hpp"
 
 #include <array>
+#include <cstdint>
 #include <stdexcept>
 #include <vulkan/vulkan.hpp>
 
@@ -96,7 +97,7 @@ void SceneRenderer::prepare_swapchain(vk::SurfaceFormatKHR const color_format,
 void SceneRenderer::record(vk::CommandBuffer const cmd,
                            vk::ImageView const view,
                            vk::Extent2D const extent,
-                           std::size_t const slot,
+                           std::uint32_t const slot,
                            cb::vulkan::DepthTarget const &depth_target) const
 {
     if(!_pipeline)

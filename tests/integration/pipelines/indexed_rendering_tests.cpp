@@ -27,13 +27,6 @@ static_assert(std::is_nothrow_destructible_v<cb::sandbox::GPUMesh>);
 namespace cb::vulkan
 {
 
-using test::OffscreenColorTarget;
-using test::Rgba8;
-using test::black;
-using test::expect_pixel;
-using test::make_test_pipeline;
-using test::write_bmp;
-
 TEST_F(ValidatedVulkanMemory, UploadsAndTransfersMeshOwnershipWithoutLeaking)
 {
     auto const baseline = allocation_count();
@@ -100,7 +93,7 @@ TEST_F(ValidatedVulkanMemory, DrawsIndexed)
 {
     vk::Extent2D constexpr extent { .width = 64U, .height = 64U };
 
-    OffscreenColorTarget const target { *_logical_device, *_allocator, extent };
+    test::OffscreenColorTarget const target { *_logical_device, *_allocator, extent };
 
     vk::RenderingAttachmentInfo const color_attachment {
         .imageView = target.view.handle(),
@@ -115,14 +108,15 @@ TEST_F(ValidatedVulkanMemory, DrawsIndexed)
 
     // --------------------------------------------------------------------------------------------
     // build the pipeline
-    auto const pipeline = make_test_pipeline(*_logical_device,
-                                              OffscreenColorTarget::format,
-                                              vk::Format::eUndefined,
-                                              "03procedural_mesh.vert.spv",
-                                              "03procedural_mesh.frag.spv",
-                                              cb::sandbox::vertex_bindings,
-                                              cb::sandbox::vertex_attributes,
-                                              { }, { });
+    auto const pipeline = test::make_test_pipeline(*_logical_device,
+                                                   test::OffscreenColorTarget::format,
+                                                   vk::Format::eUndefined,
+                                                   "03procedural_mesh.vert.spv",
+                                                   "03procedural_mesh.frag.spv",
+                                                   cb::sandbox::vertex_bindings,
+                                                   cb::sandbox::vertex_attributes,
+                                                   { },
+                                                   { });
 
     // --------------------------------------------------------------------------------------------
     // other pipeline-y things
@@ -204,19 +198,42 @@ TEST_F(ValidatedVulkanMemory, DrawsIndexed)
 
     auto const color_bytes = target.read_pixels();
 
-    expect_pixel(color_bytes, extent.width, extent.height, 8U, 13U, black);
-    expect_pixel(color_bytes, extent.width, extent.height, 52U, 61U, black);
+    test::expect_pixel(color_bytes, extent.width, extent.height, 8U, 13U, test::black);
+    test::expect_pixel(color_bytes, extent.width, extent.height, 52U, 61U, test::black);
 
-    expect_pixel(color_bytes, extent.width, extent.height, 16U, 16U,
-                 Rgba8 { 188U, 0U, 3U, 255U }, 2);
-    expect_pixel(color_bytes, extent.width, extent.height, 47U, 16U,
-                 Rgba8 { 3U, 185U, 3U, 255U }, 2);
-    expect_pixel(color_bytes, extent.width, extent.height, 40U, 24U,
-                 Rgba8 { 45U, 96U, 51U, 255U }, 2);
-    expect_pixel(color_bytes, extent.width, extent.height, 22U, 35U,
-                 Rgba8 { 101U, 26U, 65U, 255U }, 2);
+    test::expect_pixel(color_bytes,
+                       extent.width,
+                       extent.height,
+                       16U,
+                       16U,
+                       test::Rgba8 { 188U, 0U, 3U, 255U },
+                       2);
 
-    write_bmp("indexed_quad.bmp", extent.width, extent.height, color_bytes);
+    test::expect_pixel(color_bytes,
+                       extent.width,
+                       extent.height,
+                       47U,
+                       16U,
+                       test::Rgba8 { 3U, 185U, 3U, 255U },
+                       2);
+
+    test::expect_pixel(color_bytes,
+                       extent.width,
+                       extent.height,
+                       40U,
+                       24U,
+                       test::Rgba8 { 45U, 96U, 51U, 255U },
+                       2);
+
+    test::expect_pixel(color_bytes,
+                       extent.width,
+                       extent.height,
+                       22U,
+                       35U,
+                       test::Rgba8 { 101U, 26U, 65U, 255U },
+                       2);
+
+    test::write_bmp("indexed_quad.bmp", extent.width, extent.height, color_bytes);
 }
 
 } // namespace cb::vulkan

@@ -72,7 +72,7 @@ SceneBindings::SceneBindings(cb::vulkan::LogicalDevice const &logical_device,
         },
     };
 
-    for(std::size_t i = 0; i != frames_in_flight; ++i)
+    for(std::uint32_t i = 0U; i != frames_in_flight; ++i)
     {
         vk::DescriptorBufferInfo const info {
             .buffer = _uniform_buffers[i].handle(),

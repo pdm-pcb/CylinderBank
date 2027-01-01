@@ -42,13 +42,29 @@ auto const fragment_code = load_spirv(shader_dir / "01triangle.frag.spv");
 
 TEST_F(ValidatedVulkanDevice, CreatesGraphicsPipeline)
 {
-    auto const pipeline = test::make_triangle_pipeline(*_logical_device, vk::Format::eR8G8B8A8Unorm);
+    auto const pipeline = test::make_test_pipeline(*_logical_device,
+                                                   vk::Format::eR8G8B8A8Unorm,
+                                                   vk::Format::eUndefined,
+                                                   "01triangle.vert.spv",
+                                                   "01triangle.frag.spv",
+                                                   { },
+                                                   { },
+                                                   { },
+                                                   { });
     EXPECT_TRUE(pipeline.handle());
 }
 
 TEST_F(ValidatedVulkanDevice, MoveConstructsGraphicsPipeline)
 {
-    auto pipeline_a = test::make_triangle_pipeline(*_logical_device, vk::Format::eR8G8B8A8Unorm);
+    auto pipeline_a = test::make_test_pipeline(*_logical_device,
+                                               vk::Format::eR8G8B8A8Unorm,
+                                               vk::Format::eUndefined,
+                                               "01triangle.vert.spv",
+                                               "01triangle.frag.spv",
+                                               { },
+                                               { },
+                                               { },
+                                               { });
 
     ASSERT_TRUE(pipeline_a.handle());
     auto const handle_a = pipeline_a.handle();
@@ -62,12 +78,28 @@ TEST_F(ValidatedVulkanDevice, MoveConstructsGraphicsPipeline)
 
 TEST_F(ValidatedVulkanDevice, MoveAssignsGraphicsPipeline)
 {
-    auto pipeline_a = test::make_triangle_pipeline(*_logical_device, vk::Format::eR8G8B8A8Unorm);
+    auto pipeline_a = test::make_test_pipeline(*_logical_device,
+                                               vk::Format::eR8G8B8A8Unorm,
+                                               vk::Format::eUndefined,
+                                               "01triangle.vert.spv",
+                                               "01triangle.frag.spv",
+                                               { },
+                                               { },
+                                               { },
+                                               { });
     ASSERT_TRUE(pipeline_a.handle());
 
     auto const handle_a = pipeline_a.handle();
 
-    auto pipeline_b = test::make_triangle_pipeline(*_logical_device, vk::Format::eR8G8B8A8Unorm);
+    auto pipeline_b = test::make_test_pipeline(*_logical_device,
+                                               vk::Format::eR8G8B8A8Unorm,
+                                               vk::Format::eUndefined,
+                                               "01triangle.vert.spv",
+                                               "01triangle.frag.spv",
+                                               { },
+                                               { },
+                                               { },
+                                               { });
     ASSERT_TRUE(pipeline_b.handle());
 
     ASSERT_NE(pipeline_a.handle(), pipeline_b.handle());
@@ -80,7 +112,15 @@ TEST_F(ValidatedVulkanDevice, MoveAssignsGraphicsPipeline)
 
 TEST_F(ValidatedVulkanDevice, SelfMoveAssignsGraphicsPipeline)
 {
-    auto pipeline = test::make_triangle_pipeline(*_logical_device, vk::Format::eR8G8B8A8Unorm);
+    auto pipeline = test::make_test_pipeline(*_logical_device,
+                                             vk::Format::eR8G8B8A8Unorm,
+                                             vk::Format::eUndefined,
+                                             "01triangle.vert.spv",
+                                             "01triangle.frag.spv",
+                                             { },
+                                             { },
+                                             { },
+                                             { });
 
     ASSERT_TRUE(pipeline.handle());
 

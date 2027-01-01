@@ -153,22 +153,15 @@ TEST_F(ValidatedVulkanMemory, ClearsImageAndReadsBack)
 namespace
 {
 
-using test::Rgba8;
-using test::black;
-using test::blue;
-using test::green;
-using test::red;
-using test::white;
-
-Rgba8 constexpr padding { 17U, 34U, 51U, 68U };
+test::Rgba8 constexpr padding { 17U, 34U, 51U, 68U };
 
 }
 
 TEST_F(ValidatedVulkanMemory, UploadsViaImage)
 {
-    std::array<Rgba8, 4> constexpr expected {
-        red,  green,
-        blue, white,
+    std::array<test::Rgba8, 4> constexpr expected {
+        test::red,  test::green,
+        test::blue, test::white,
     };
 
     auto const bytes = std::as_bytes(std::span { expected });
@@ -307,23 +300,23 @@ TEST_F(ValidatedVulkanMemory, UploadsViaImage)
             cmd.pipelineBarrier2(host_copy_info);
         });
 
-    std::array<Rgba8, 4U> actual { };
+    std::array<test::Rgba8, 4U> actual { };
     readback.read_into(std::as_writable_bytes(std::span { actual }));
     EXPECT_EQ(actual, expected);
 }
 
 TEST_F(ValidatedVulkanMemory, CopiesIntoImageSubregion)
 {
-    std::array<Rgba8, 4U> constexpr texels {
-        red,  green,
-        blue, white,
+    std::array<test::Rgba8, 4U> constexpr texels {
+        test::red,  test::green,
+        test::blue, test::white,
     };
 
-    std::array<Rgba8, 16U> constexpr expected {
-        black, black, black, black,
-        black, red,   green, black,
-        black, blue,  white, black,
-        black, black, black, black,
+    std::array<test::Rgba8, 16U> constexpr expected {
+        test::black, test::black, test::black, test::black,
+        test::black, test::red,   test::green, test::black,
+        test::black, test::blue,  test::white, test::black,
+        test::black, test::black, test::black, test::black,
     };
 
     Buffer const upload {
@@ -504,21 +497,21 @@ TEST_F(ValidatedVulkanMemory, CopiesIntoImageSubregion)
             cmd.pipelineBarrier2(host_copy_info);
         });
 
-    std::array<Rgba8, 16U> actual { };
+    std::array<test::Rgba8, 16U> actual { };
     readback.read_into(std::as_writable_bytes(std::span { actual }));
     EXPECT_EQ(actual, expected);
 }
 
 TEST_F(ValidatedVulkanMemory, UploadsImageWithPaddedRows)
 {
-    std::array<Rgba8, 6U> constexpr texels {
-        red,  green, padding,
-        blue, white, padding,
+    std::array<test::Rgba8, 6U> constexpr texels {
+        test::red,  test::green, padding,
+        test::blue, test::white, padding,
     };
 
-    std::array<Rgba8, 4U> constexpr expected {
-        red,  green,
-        blue, white,
+    std::array<test::Rgba8, 4U> constexpr expected {
+        test::red,  test::green,
+        test::blue, test::white,
     };
 
     Buffer const upload {
@@ -688,7 +681,7 @@ TEST_F(ValidatedVulkanMemory, UploadsImageWithPaddedRows)
             cmd.pipelineBarrier2(host_copy_info);
         });
 
-    std::array<Rgba8, 4U> actual { };
+    std::array<test::Rgba8, 4U> actual { };
     readback.read_into(std::as_writable_bytes(std::span { actual }));
     EXPECT_EQ(actual, expected);
 }
@@ -717,9 +710,9 @@ TEST_F(ValidatedVulkanMemory, AccessesMipLevelsIndependently)
     auto range_mip1 = range_mip0;
     range_mip1.baseMipLevel = 1U;
 
-    std::array<Rgba8, 20U> expected { };
-    std::fill_n(expected.begin(), 16U, red);
-    std::fill_n(expected.begin() + 16, 4U, green);
+    std::array<test::Rgba8, 20U> expected { };
+    std::fill_n(expected.begin(), 16U, test::red);
+    std::fill_n(expected.begin() + 16, 4U, test::green);
 
     Buffer const readback {
         *_allocator,
@@ -838,7 +831,7 @@ TEST_F(ValidatedVulkanMemory, AccessesMipLevelsIndependently)
             };
 
             auto region_mip1 = region_mip0;
-            region_mip1.bufferOffset = 16U * sizeof(Rgba8);
+            region_mip1.bufferOffset = 16U * sizeof(test::Rgba8);
             region_mip1.imageSubresource.mipLevel = 1U;
             region_mip1.imageExtent = vk::Extent3D { .width = 2U, .height = 2U, .depth = 1U };
 
@@ -877,7 +870,7 @@ TEST_F(ValidatedVulkanMemory, AccessesMipLevelsIndependently)
             cmd.pipelineBarrier2(host_copy_info);
         });
 
-    std::array<Rgba8, 20> actual { };
+    std::array<test::Rgba8, 20> actual { };
     readback.read_into(std::as_writable_bytes(std::span { actual }));
     EXPECT_EQ(actual, expected);
 }

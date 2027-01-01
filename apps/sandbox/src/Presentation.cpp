@@ -120,18 +120,12 @@ FrameLoopOutcome run_frames(Session const &session,
                             SceneRenderer const &renderer,
                             std::size_t &presented_count)
 {
-    std::size_t frame_index = 0U;
+    if(depth_targets.size() != frames.size())
+    {
+        throw std::logic_error { "Each presentation frame requires a depth target." };
+    }
 
-    auto const &depth_target = depth_targets[frame_index].value();
-
-    auto const recorder =
-        [&renderer, &depth_target, frame_index](
-            vk::CommandBuffer const cmd,
-            vk::ImageView const view,
-            vk::Extent2D const extent)
-        {
-            renderer.record(cmd, view, extent, frame_index, depth_target);
-        };
+    std::uint32_t frame_index = 0U;
 
     while(!session.lifecycle.quit_requested())
     {
@@ -179,6 +173,17 @@ FrameLoopOutcome run_frames(Session const &session,
 
         // The render iteration is the future handoff point for a scene
         // snapshot; simulation ownership and fixed ticks stay outside WSI.
+        auto const &depth_target = depth_targets[frame_index].value();
+
+        auto const recorder =
+            [&renderer, &depth_target, slot = frame_index](
+                vk::CommandBuffer const cmd,
+                vk::ImageView const view,
+                vk::Extent2D const extent)
+            {
+                renderer.record(cmd, view, extent, slot, depth_target);
+            };
+
         auto const result = present_frame(logical_device, swapchain, frames[frame_index], recorder);
 
         switch(result)
@@ -202,7 +207,7 @@ FrameLoopOutcome run_frames(Session const &session,
                 ::SDL_Log("Swapchain generation %zu: first frame presented",
                           session.swapchain_generation);
             }
-            frame_index = (frame_index + 1U) % frames.size();
+            frame_index = (frame_index + 1U) % frames_in_flight;
             break;
 
         case cb::vulkan::FrameResult::TryAgain:

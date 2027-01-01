@@ -42,23 +42,15 @@ using cb::sandbox::SceneBindings;
 using cb::sandbox::SceneRenderer;
 using cb::sandbox::SceneShaders;
 
-using test::OffscreenColorTarget;
-using test::Rgba8;
-using test::black;
-using test::blue;
-using test::expect_pixel;
-using test::green;
-using test::red;
-
 constexpr vk::Extent2D extent {
     .width = 64U,
     .height = 64U,
 };
 
-constexpr auto color_format = OffscreenColorTarget::format;
+constexpr auto color_format = test::OffscreenColorTarget::format;
 
-constexpr Rgba8 terracotta { 128U, 43U, 26U, 255U };
-constexpr Rgba8 teal       {  26U, 102U, 128U, 255U };
+constexpr test::Rgba8 terracotta { 128U, 43U, 26U, 255U };
+constexpr test::Rgba8 teal       {  26U, 102U, 128U, 255U };
 
 constexpr FrameUniforms white_uniform { .tint = { 1.0f, 1.0f, 1.0f, 1.0f } };
 constexpr FrameUniforms red_uniform   { .tint = { 1.0f, 0.0f, 0.0f, 1.0f } };
@@ -166,7 +158,7 @@ struct SceneResources final
 
 void record_binding_probe(vk::raii::CommandBuffer const &command_buffer,
                           SceneResources const &scene,
-                          OffscreenColorTarget const &target,
+                          test::OffscreenColorTarget const &target,
                           std::uint32_t const slot)
 {
     command_buffer.begin(vk::CommandBufferBeginInfo { });
@@ -295,12 +287,12 @@ TEST_F(ValidatedVulkanMemory, AllocatesEachSlotItsOwnSetAndBuffer)
 
             EXPECT_EQ(allocation_count(), baseline + count);
 
-            for(std::size_t i = 0U; i < count; ++i)
+            for(std::uint32_t i = 0U; i < count; ++i)
             {
                 ASSERT_TRUE(bindings.descriptor_set(i));
                 ASSERT_TRUE(bindings.uniform_buffer_handle(i));
 
-                for(std::size_t j = 0U; j < i; ++j)
+                for(std::uint32_t j = 0U; j < i; ++j)
                 {
                     EXPECT_NE(bindings.descriptor_set(i), bindings.descriptor_set(j));
                     EXPECT_NE(bindings.uniform_buffer_handle(i), bindings.uniform_buffer_handle(j));
@@ -317,8 +309,8 @@ TEST_F(ValidatedVulkanMemory, AllocatesEachSlotItsOwnSetAndBuffer)
 TEST_F(ValidatedVulkanMemory, TwoSubmittedSlotsHaveIndependentUniformsWithoutDescriptorRewrite)
 {
     SceneResources  const scene    { *_logical_device, *_allocator, 2U };
-    OffscreenColorTarget const target_a { *_logical_device, *_allocator, extent };
-    OffscreenColorTarget const target_b { *_logical_device, *_allocator, extent };
+    test::OffscreenColorTarget const target_a { *_logical_device, *_allocator, extent };
+    test::OffscreenColorTarget const target_b { *_logical_device, *_allocator, extent };
 
     CommandPool pool {
         *_logical_device,
@@ -427,11 +419,11 @@ TEST_F(ValidatedVulkanMemory, TwoSubmittedSlotsHaveIndependentUniformsWithoutDes
     auto const first_a = target_a.read_pixels();
     auto const first_b = target_b.read_pixels();
 
-    expect_pixel(first_a, extent.width, extent.height, 32U, 29U, red);
-    expect_pixel(first_b, extent.width, extent.height, 32U, 29U, green);
+    test::expect_pixel(first_a, extent.width, extent.height, 32U, 29U, test::red);
+    test::expect_pixel(first_b, extent.width, extent.height, 32U, 29U, test::green);
 
-    expect_pixel(first_a, extent.width, extent.height, 4U, 29U, black);
-    expect_pixel(first_b, extent.width, extent.height, 4U, 29U, black);
+    test::expect_pixel(first_a, extent.width, extent.height, 4U, 29U, test::black);
+    test::expect_pixel(first_b, extent.width, extent.height, 4U, 29U, test::black);
 
     // Recycle slot 0 with a different uniform value.
     scene.bindings.update_frame(0U, blue_uniform);
@@ -450,8 +442,8 @@ TEST_F(ValidatedVulkanMemory, TwoSubmittedSlotsHaveIndependentUniformsWithoutDes
     auto const second_a = target_a.read_pixels();
     auto const second_b = target_b.read_pixels();
 
-    expect_pixel(second_a, extent.width, extent.height, 32U, 29U, blue);
-    expect_pixel(second_b, extent.width, extent.height, 32U, 29U, green);
+    test::expect_pixel(second_a, extent.width, extent.height, 32U, 29U, test::blue);
+    test::expect_pixel(second_b, extent.width, extent.height, 32U, 29U, test::green);
 }
 
 // ================================================================================================
@@ -459,7 +451,7 @@ TEST_F(ValidatedVulkanMemory, TwoSubmittedSlotsHaveIndependentUniformsWithoutDes
 
 TEST_F(ValidatedVulkanMemory, RendersReferenceSceneOffscreen)
 {
-    OffscreenColorTarget const target { *_logical_device, *_allocator, extent };
+    test::OffscreenColorTarget const target { *_logical_device, *_allocator, extent };
     DepthTarget const depth_target {
         *_allocator,
         *_logical_device,
@@ -492,10 +484,10 @@ TEST_F(ValidatedVulkanMemory, RendersReferenceSceneOffscreen)
 
     auto const pixels = target.read_pixels();
 
-    expect_pixel(pixels, extent.width, extent.height, 4U,  4U,  black);
-    expect_pixel(pixels, extent.width, extent.height, 16U, 32U, terracotta, 1);
-    expect_pixel(pixels, extent.width, extent.height, 32U, 32U, teal, 1);
-    expect_pixel(pixels, extent.width, extent.height, 48U, 32U, teal, 1);
+    test::expect_pixel(pixels, extent.width, extent.height, 4U,  4U,  test::black);
+    test::expect_pixel(pixels, extent.width, extent.height, 16U, 32U, terracotta, 1);
+    test::expect_pixel(pixels, extent.width, extent.height, 32U, 32U, teal, 1);
+    test::expect_pixel(pixels, extent.width, extent.height, 48U, 32U, teal, 1);
 }
 
 } // namespace cb::vulkan
