@@ -91,7 +91,7 @@ runs:
             "-DBUILD_DIR=build/$env:CB_CI_PRESET" `
             "-DTOOLCHAIN=msvc" `
             "-DPROFILE=$env:CB_CI_MSVC_PROFILE" `
-            -P tools/civerify_compiler.cmake
+            -P tools/ci/verify_compiler.cmake
 
         if ($LASTEXITCODE -ne 0) {
             exit $LASTEXITCODE
@@ -134,7 +134,7 @@ runs:
         CB_CI_PRESET: ${{ inputs.preset }}
         CB_CI_MSVC_PROFILE: ${{ inputs.profile }}
       run: |
-        python tools/civerify_test_results.py "build/$env:CB_CI_PRESET/test-results.xml"
+        python tools/ci/verify_test_results.py "build/$env:CB_CI_PRESET/test-results.xml"
         if ($LASTEXITCODE -ne 0) {
             exit $LASTEXITCODE
         }
