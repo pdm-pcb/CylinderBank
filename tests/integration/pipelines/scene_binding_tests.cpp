@@ -57,30 +57,17 @@ constexpr vk::Extent2D extent {
 
 constexpr auto color_format = vk::Format::eR8G8B8A8Unorm;
 
-using Pixels = std::array<Rgba8, extent.width * extent.height>;
-
-constexpr Rgba8 blue { 0U, 0U, 255U, 255U };
-
-constexpr FrameUniforms white_uniform {
-    .tint = { 1.0f, 1.0f, 1.0f, 1.0f },
-};
-
-constexpr FrameUniforms red_uniform {
-    .tint = { 1.0f, 0.0f, 0.0f, 1.0f },
-};
-
-constexpr FrameUniforms green_uniform {
-    .tint = { 0.0f, 1.0f, 0.0f, 1.0f },
-};
-
-constexpr FrameUniforms blue_uniform {
-    .tint = { 0.0f, 0.0f, 1.0f, 1.0f },
-};
+constexpr FrameUniforms white_uniform { .tint = { 1.0f, 1.0f, 1.0f, 1.0f } };
+constexpr FrameUniforms red_uniform   { .tint = { 1.0f, 0.0f, 0.0f, 1.0f } };
+constexpr FrameUniforms green_uniform { .tint = { 0.0f, 1.0f, 0.0f, 1.0f } };
+constexpr FrameUniforms blue_uniform  { .tint = { 0.0f, 0.0f, 1.0f, 1.0f } };
 
 constexpr DrawConstants centered_draw {
     .offset = { 0.0f, 0.0f, 0.0f, 0.0f },
     .tint = { 1.0f, 1.0f, 1.0f, 1.0f },
 };
+
+using Pixels = std::array<Rgba8, extent.width * extent.height>;
 
 // ================================================================================================
 // Geometry
