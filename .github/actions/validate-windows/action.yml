@@ -35,7 +35,7 @@ runs:
         CB_CI_PRESET: ${{ inputs.preset }}
         CB_CI_MSVC_PROFILE: ${{ inputs.profile }}
       run: |
-        ./tools/ciinitialize_msvc.ps1 -Profile $env:CB_CI_MSVC_PROFILE
+        ./tools/ci/initialize_msvc.ps1 -Profile $env:CB_CI_MSVC_PROFILE
 
         Get-Command cl.exe
         Get-Command link.exe
@@ -47,7 +47,7 @@ runs:
         CB_CI_PRESET: ${{ inputs.preset }}
         CB_CI_MSVC_PROFILE: ${{ inputs.profile }}
       run: |
-        ./tools/ciinitialize_msvc.ps1 `
+        ./tools/ci/initialize_msvc.ps1 `
             -Profile $env:CB_CI_MSVC_PROFILE
 
         $compiler = Get-Command cl.exe
@@ -70,7 +70,7 @@ runs:
         CB_CI_PRESET: ${{ inputs.preset }}
         CB_CI_MSVC_PROFILE: ${{ inputs.profile }}
       run: |
-        ./tools/ciinitialize_msvc.ps1 -Profile $env:CB_CI_MSVC_PROFILE
+        ./tools/ci/initialize_msvc.ps1 -Profile $env:CB_CI_MSVC_PROFILE
 
         cmake --preset "$env:CB_CI_PRESET" `
             "-DVulkan_INCLUDE_DIR=$env:VULKAN_SDK/Include" `
@@ -85,7 +85,7 @@ runs:
         CB_CI_PRESET: ${{ inputs.preset }}
         CB_CI_MSVC_PROFILE: ${{ inputs.profile }}
       run: |
-        ./tools/ciinitialize_msvc.ps1 -Profile $env:CB_CI_MSVC_PROFILE
+        ./tools/ci/initialize_msvc.ps1 -Profile $env:CB_CI_MSVC_PROFILE
 
         cmake `
             "-DBUILD_DIR=build/$env:CB_CI_PRESET" `
@@ -102,7 +102,7 @@ runs:
         CB_CI_PRESET: ${{ inputs.preset }}
         CB_CI_MSVC_PROFILE: ${{ inputs.profile }}
       run: |
-        ./tools/ciinitialize_msvc.ps1 -Profile $env:CB_CI_MSVC_PROFILE
+        ./tools/ci/initialize_msvc.ps1 -Profile $env:CB_CI_MSVC_PROFILE
 
         cmake --build `
             --preset "$($env:CB_CI_PRESET)-build" `
@@ -117,7 +117,7 @@ runs:
         CB_CI_PRESET: ${{ inputs.preset }}
         CB_CI_MSVC_PROFILE: ${{ inputs.profile }}
       run: |
-        ./tools/ciinitialize_msvc.ps1 -Profile $env:CB_CI_MSVC_PROFILE
+        ./tools/ci/initialize_msvc.ps1 -Profile $env:CB_CI_MSVC_PROFILE
 
         ctest `
             --preset "$($env:CB_CI_PRESET)-test" `
