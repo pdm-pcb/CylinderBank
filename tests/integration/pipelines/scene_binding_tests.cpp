@@ -349,6 +349,39 @@ void record_reusable_scene(vk::raii::CommandBuffer const &cmd,
 // ================================================================================================
 // Integration tests
 
+TEST_F(ValidatedVulkanMemory, RejectsOutOfRangeFrameSlot)
+{
+    SceneBindings const bindings {
+        *_logical_device,
+        *_allocator,
+        2U,
+    };
+
+    EXPECT_THROW(bindings.update_frame(2U, white_uniform),
+                 std::out_of_range);
+
+    EXPECT_THROW(static_cast<void>(bindings.descriptor_set(2U)),
+                 std::out_of_range);
+
+    EXPECT_THROW(static_cast<void>(bindings.uniform_buffer_handle(2U)),
+                 std::out_of_range);
+}
+
+TEST_F(ValidatedVulkanMemory, RejectsZeroFrameSlots)
+{
+    auto const baseline = allocation_count();
+
+    EXPECT_THROW(
+        static_cast<void>(SceneBindings {
+            *_logical_device,
+            *_allocator,
+            0U,
+        }),
+        std::invalid_argument);
+
+    EXPECT_EQ(allocation_count(), baseline);
+}
+
 TEST_F(ValidatedVulkanMemory, AllocatesEachSlotItsOwnSetAndBuffer)
 {
     std::array constexpr slot_counts { 1U, 2U, 3U };

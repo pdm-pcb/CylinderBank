@@ -7,6 +7,9 @@
 
 #include <array>
 #include <type_traits>
+#include <cstddef>
+#include <cstdint>
+#include <vector>
 
 namespace cb::vulkan
 {
@@ -47,12 +50,22 @@ public:
                   cb::vulkan::MemoryAllocator const &allocator,
                   std::uint32_t frames_in_flight);
 
+    SceneBindings(cb::vulkan::LogicalDevice const &&,
+                  cb::vulkan::MemoryAllocator const &,
+                  std::uint32_t) = delete;
+
+    SceneBindings(cb::vulkan::LogicalDevice const &,
+                  cb::vulkan::MemoryAllocator const &&,
+                  std::uint32_t) = delete;
+
     SceneBindings(SceneBindings const &) = delete;
     SceneBindings(SceneBindings &&) = delete;
     SceneBindings &operator=(SceneBindings const &) = delete;
     SceneBindings &operator=(SceneBindings &&) = delete;
 
-    void update_frame(std::size_t slot, FrameUniforms const &uniforms) const;
+    // Caller must ensure no conflicting GPU access to the written range is
+    // pending
+    void update_frame(std::uint32_t slot, FrameUniforms const &uniforms) const;
 
     [[nodiscard]]
     vk::DescriptorSetLayout set_layout() const noexcept
@@ -61,13 +74,13 @@ public:
     }
 
     [[nodiscard]]
-    vk::DescriptorSet descriptor_set(std::size_t const slot) const
+    vk::DescriptorSet descriptor_set(std::uint32_t const slot) const
     {
         return *_descriptor_sets.at(slot);
     }
 
     [[nodiscard]]
-    vk::Buffer uniform_buffer_handle(std::size_t const slot) const
+    vk::Buffer uniform_buffer_handle(std::uint32_t const slot) const
     {
         return _uniform_buffers.at(slot).handle();
     }

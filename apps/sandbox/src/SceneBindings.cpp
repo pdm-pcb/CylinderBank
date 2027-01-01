@@ -5,6 +5,7 @@
 #include <vulkan/vulkan.hpp>
 
 #include <span>
+#include <stdexcept>
 
 namespace cb::sandbox
 {
@@ -18,18 +19,20 @@ SceneBindings::SceneBindings(cb::vulkan::LogicalDevice const &logical_device,
     {
         throw std::invalid_argument { "Frames in flight must be greater than zero." };
     }
+
     _uniform_buffers.reserve(frames_in_flight);
     for(std::uint32_t i = 0; i != frames_in_flight; ++i)
     {
-        _uniform_buffers.emplace_back(cb::vulkan::Buffer {
+        _uniform_buffers.emplace_back(
             allocator,
-            {
+            cb::vulkan::Buffer::Config {
                 .size = sizeof(FrameUniforms),
                 .usage = vk::BufferUsageFlagBits::eUniformBuffer,
                 .access = cb::vulkan::MemoryAccess::Upload,
-            }
-        });
+            });
     }
+
+
 
     auto const &native = logical_device.native();
 
@@ -90,9 +93,9 @@ SceneBindings::SceneBindings(cb::vulkan::LogicalDevice const &logical_device,
 }
 
 // ================================================================================================
-void SceneBindings::update_frame(std::size_t const slot, FrameUniforms const &uniforms) const
+void SceneBindings::update_frame(std::uint32_t const slot, FrameUniforms const &uniforms) const
 {
-    _uniform_buffers[slot].write_from(std::as_bytes(std::span { &uniforms, 1U }));
+    _uniform_buffers.at(slot).write_from(std::as_bytes(std::span { &uniforms, 1U }));
 }
 
 } // namespace cb::sandbox
