@@ -85,7 +85,7 @@ runs:
       if: inputs.integration == 'true'
       shell: bash
       run: |
-        bash tools/ciprovision_lavapipe.sh
+        bash tools/ci/provision_lavapipe.sh
     - name: Verify software Vulkan environment
       if: inputs.integration == 'true'
       shell: bash
