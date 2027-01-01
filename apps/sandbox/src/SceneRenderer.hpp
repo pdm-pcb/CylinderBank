@@ -3,6 +3,7 @@
 
 #include "CylinderBank/vulkan/pipelines/GraphicsPipeline.hpp"
 #include "CylinderBank/vulkan/pipelines/PipelineLayout.hpp"
+#include "SceneBindings.hpp"
 
 #include <cstdint>
 #include <optional>
@@ -31,8 +32,13 @@ struct SceneShaders
 class SceneRenderer final
 {
 public:
-    explicit SceneRenderer(cb::vulkan::LogicalDevice const &device);
-    explicit SceneRenderer(cb::vulkan::LogicalDevice const &&) = delete;
+    SceneRenderer(cb::vulkan::LogicalDevice const &device,
+                  cb::vulkan::MemoryAllocator const &allocator,
+                  std::uint32_t frames_in_flight);
+
+    SceneRenderer(cb::vulkan::LogicalDevice const &&,
+                  cb::vulkan::MemoryAllocator const &,
+                  std::size_t) = delete;
 
     SceneRenderer(SceneRenderer const &) = delete;
     SceneRenderer(SceneRenderer &&) = delete;
@@ -47,6 +53,7 @@ public:
 
 private:
     cb::vulkan::LogicalDevice const &_device;
+    SceneBindings _bindings;
     cb::vulkan::PipelineLayout _layout;
     std::optional<cb::vulkan::GraphicsPipeline> _pipeline;
     vk::SurfaceFormatKHR _format { };

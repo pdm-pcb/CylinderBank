@@ -111,10 +111,12 @@ if(CB_ENABLE_VULKAN)
                 "integration/presentation/presentation_frame_tests.cpp"
                 "integration/images/depth_rendering_tests.cpp"
                 "integration/pipelines/indexed_rendering_tests.cpp"
+                "integration/pipelines/scene_binding_tests.cpp"
 
                 # Will eventually move into an engine subsystem
                 "${PROJECT_SOURCE_DIR}/apps/sandbox/src/MeshData.cpp"
-                "${PROJECT_SOURCE_DIR}/apps/sandbox/src/GPUMesh.cpp"
+            "${PROJECT_SOURCE_DIR}/apps/sandbox/src/GPUMesh.cpp"
+            "${PROJECT_SOURCE_DIR}/apps/sandbox/src/SceneBindings.cpp"
         )
 
         target_link_libraries(

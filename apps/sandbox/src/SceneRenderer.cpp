@@ -11,6 +11,7 @@
 namespace cb::sandbox
 {
 
+// ================================================================================================
 SceneShaders load_scene_shaders()
 {
     return {
@@ -19,12 +20,39 @@ SceneShaders load_scene_shaders()
     };
 }
 
-SceneRenderer::SceneRenderer(cb::vulkan::LogicalDevice const &device)
-    : _device { device },
-      _layout { device, { }, { } }
+// ================================================================================================
+namespace
+{
+
+[[nodiscard]]
+cb::vulkan::PipelineLayout make_scene_layout(cb::vulkan::LogicalDevice const &logical_device,
+                                             vk::DescriptorSetLayout const set_layout)
+{
+    std::array const layouts { set_layout };
+    std::array const ranges {
+        vk::PushConstantRange {
+            .stageFlags = vk::ShaderStageFlagBits::eVertex,
+            .offset = 0U,
+            .size = sizeof(DrawConstants),
+        },
+    };
+
+    return { logical_device, layouts, ranges };
+}
+
+}
+
+// ================================================================================================
+SceneRenderer::SceneRenderer(cb::vulkan::LogicalDevice const &logical_device,
+                             cb::vulkan::MemoryAllocator const &allocator,
+                             std::uint32_t const frames_in_flight) :
+    _device { logical_device },
+    _bindings { logical_device, allocator, frames_in_flight },
+    _layout { make_scene_layout(logical_device, _bindings.set_layout()) }
 {
 }
 
+// ================================================================================================
 void SceneRenderer::prepare_swapchain(vk::SurfaceFormatKHR const format,
                                       SceneShaders const &shaders)
 {
@@ -48,6 +76,7 @@ void SceneRenderer::prepare_swapchain(vk::SurfaceFormatKHR const format,
     _format = format;
 }
 
+// ================================================================================================
 void SceneRenderer::record(vk::CommandBuffer const cmd,
                            vk::ImageView const view,
                            vk::Extent2D const extent) const

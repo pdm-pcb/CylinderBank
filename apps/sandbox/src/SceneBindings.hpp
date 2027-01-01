@@ -1,7 +1,20 @@
 #ifndef CB_SANDBOX_SCENEBINDINGS_HPP
 #define CB_SANDBOX_SCENEBINDINGS_HPP
 
+#include "CylinderBank/vulkan/memory/Buffer.hpp"
+
+#include <vulkan/vulkan_raii.hpp>
+
 #include <array>
+#include <type_traits>
+
+namespace cb::vulkan
+{
+
+class LogicalDevice;
+class MemoryAllocator;
+
+} // namespace cb::vulkan
 
 namespace cb::sandbox
 {
@@ -26,6 +39,45 @@ static_assert(offsetof(DrawConstants, tint) == 16U);
 
 static_assert(std::is_trivially_copyable_v<FrameUniforms>);
 static_assert(std::is_trivially_copyable_v<DrawConstants>);
+
+class SceneBindings final
+{
+public:
+    SceneBindings(cb::vulkan::LogicalDevice const &logical_device,
+                  cb::vulkan::MemoryAllocator const &allocator,
+                  std::uint32_t frames_in_flight);
+
+    SceneBindings(SceneBindings const &) = delete;
+    SceneBindings(SceneBindings &&) = delete;
+    SceneBindings &operator=(SceneBindings const &) = delete;
+    SceneBindings &operator=(SceneBindings &&) = delete;
+
+    void update_frame(std::size_t slot, FrameUniforms const &uniforms) const;
+
+    [[nodiscard]]
+    vk::DescriptorSetLayout set_layout() const noexcept
+    {
+        return *_set_layout;
+    }
+
+    [[nodiscard]]
+    vk::DescriptorSet descriptor_set(std::size_t const slot) const
+    {
+        return *_descriptor_sets.at(slot);
+    }
+
+    [[nodiscard]]
+    vk::Buffer uniform_buffer_handle(std::size_t const slot) const
+    {
+        return _uniform_buffers.at(slot).handle();
+    }
+
+private:
+    std::vector<cb::vulkan::Buffer> _uniform_buffers;
+    vk::raii::DescriptorSetLayout _set_layout { nullptr };
+    vk::raii::DescriptorPool _descriptor_pool { nullptr };
+    vk::raii::DescriptorSets _descriptor_sets { nullptr };
+};
 
 } // namespace cb::sandbox
 

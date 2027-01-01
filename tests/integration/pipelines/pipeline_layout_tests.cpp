@@ -160,6 +160,33 @@ TEST_F(ValidatedVulkanDevice, RejectsMisalignedPushConstantSize)
     );
 }
 
+TEST_F(ValidatedVulkanDevice, RejectsMisalignedPushRange)
+{
+    std::array constexpr invalid_ranges {
+        vk::PushConstantRange {
+            .stageFlags = vk::ShaderStageFlagBits::eVertex,
+            .offset = 2U,
+            .size = 16U,
+        },
+        vk::PushConstantRange {
+            .stageFlags = vk::ShaderStageFlagBits::eVertex,
+            .offset = 0U,
+            .size = 14U,
+        },
+    };
+
+    for(auto const &range : invalid_ranges)
+    {
+        EXPECT_THROW(
+            static_cast<void>(PipelineLayout {
+                *_logical_device,
+                {},
+                std::span { &range, 1U },
+            }),
+            std::invalid_argument);
+    }
+}
+
 // Rejects a range starting outside available storage
 TEST_F(ValidatedVulkanDevice, RejectsPushConstantOffsetOutsideDeviceLimits)
 {
@@ -168,9 +195,9 @@ TEST_F(ValidatedVulkanDevice, RejectsPushConstantOffsetOutsideDeviceLimits)
 
     std::array const ranges {
         vk::PushConstantRange {
-            .stageFlags = vk::ShaderStageFlagBits::eCompute,
+            .stageFlags = vk::ShaderStageFlagBits::eVertex,
             .offset = too_big,
-            .size = 32U,
+            .size = 8U,
         },
     };
 
@@ -188,9 +215,9 @@ TEST_F(ValidatedVulkanDevice, RejectsPushConstantRangeExceedingDeviceLimits)
 
     std::array const ranges {
         vk::PushConstantRange {
-            .stageFlags = vk::ShaderStageFlagBits::eCompute,
-            .offset = too_big - 32U,
-            .size = 64U,
+            .stageFlags = vk::ShaderStageFlagBits::eVertex,
+            .offset = too_big - 4U,
+            .size = 8U,
         },
     };
 
@@ -205,7 +232,7 @@ TEST_F(ValidatedVulkanDevice, RejectsEmptyPushConstantStageMask)
 {
     std::array const ranges {
         vk::PushConstantRange {
-            .stageFlags = vk::ShaderStageFlagBits::eCompute,
+            .stageFlags = { },
             .offset = 4U,
             .size = 32U,
         },
@@ -262,25 +289,31 @@ TEST_F(ValidatedVulkanDevice, AcceptsOverlappingRangesWithDisjointStages)
 // Verifies successful creation with meaningful resource bindings
 TEST_F(ValidatedVulkanDevice, CreatesPipelineLayoutWithDescriptorSetsAndPushConstants)
 {
-    auto const valid_layout =
-        _logical_device->native().createDescriptorSetLayout(vk::DescriptorSetLayoutCreateInfo { });
+    vk::DescriptorSetLayoutBinding const binding {
+        .binding = 0U,
+        .descriptorType = vk::DescriptorType::eUniformBuffer,
+        .descriptorCount = 1U,
+        .stageFlags = vk::ShaderStageFlagBits::eVertex,
+    };
 
-    std::array const layouts { *valid_layout, *valid_layout };
+    auto const set_layout =
+        _logical_device->native().createDescriptorSetLayout({
+            .bindingCount = 1U,
+            .pBindings = &binding,
+        });
+
+    std::array const layouts { *set_layout };
 
     std::array const ranges {
         vk::PushConstantRange {
             .stageFlags = vk::ShaderStageFlagBits::eVertex,
             .offset = 0U,
-            .size = 16U,
-        },
-        vk::PushConstantRange {
-            .stageFlags = vk::ShaderStageFlagBits::eFragment,
-            .offset = 8U,
-            .size = 16U,
+            .size = 32U,
         },
     };
 
-    auto const layout = PipelineLayout { *_logical_device, layouts, ranges };
+    PipelineLayout const layout { *_logical_device, layouts, ranges };
+
     EXPECT_TRUE(layout.handle());
 }
 

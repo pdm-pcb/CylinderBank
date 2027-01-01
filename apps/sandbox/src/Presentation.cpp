@@ -8,6 +8,7 @@
 #include "CylinderBank/vulkan/presentation/PresentationFrame.hpp"
 #include "CylinderBank/vulkan/presentation/Swapchain.hpp"
 #include "CylinderBank/vulkan/presentation/present_frame.hpp"
+#include "CylinderBank/vulkan/memory/MemoryAllocator.hpp"
 
 #include "Diagnostics.hpp"
 #include "SDLVideo.hpp"
@@ -18,6 +19,8 @@
 #include <SDL3/SDL_log.h>
 #include <SDL3/SDL_timer.h>
 
+#include <vulkan/vulkan.hpp>
+
 #include <array>
 #include <cstddef>
 #include <cstdint>
@@ -25,14 +28,14 @@
 #include <optional>
 #include <stdexcept>
 #include <string>
-#include <vulkan/vulkan.hpp>
 
 namespace cb::sandbox
 {
 namespace
 {
 
-using FrameSlots = std::array<cb::vulkan::PresentationFrame, 2U>;
+constexpr std::uint32_t frames_in_flight = 2U;
+using FrameSlots = std::array<cb::vulkan::PresentationFrame, frames_in_flight>;
 
 enum class FrameLoopResult
 {
@@ -75,6 +78,7 @@ struct Session
     std::size_t swapchain_generation { 0U };
 };
 
+// ================================================================================================
 void finish_presentable_generation(cb::vulkan::LogicalDevice const &device, FrameSlots &frames)
 {
     // Existing core-WSI baseline, not a presentation-fence guarantee.
@@ -85,6 +89,7 @@ void finish_presentable_generation(cb::vulkan::LogicalDevice const &device, Fram
     }
 }
 
+// ================================================================================================
 void wait_idle_after_failure(cb::vulkan::LogicalDevice const &device) noexcept
 {
     // If a submit failed after fence reset, recycling that slot may wait on
@@ -103,6 +108,7 @@ void wait_idle_after_failure(cb::vulkan::LogicalDevice const &device) noexcept
     }
 }
 
+// ================================================================================================
 [[nodiscard]]
 FrameLoopOutcome run_frames(Session const &session,
                             cb::vulkan::LogicalDevice const &device,
@@ -114,12 +120,13 @@ FrameLoopOutcome run_frames(Session const &session,
 {
     std::size_t frame_index = 0U;
 
-    auto const recorder = [&renderer](vk::CommandBuffer const cmd,
-                                      vk::ImageView const view,
-                                      vk::Extent2D const extent)
-    {
-        renderer.record(cmd, view, extent);
-    };
+    auto const recorder =
+        [&renderer](vk::CommandBuffer const cmd,
+                    vk::ImageView const view,
+                    vk::Extent2D const extent)
+        {
+            renderer.record(cmd, view, extent);
+        };
 
     while(!session.lifecycle.quit_requested())
     {
@@ -202,6 +209,7 @@ FrameLoopOutcome run_frames(Session const &session,
     return { .result = FrameLoopResult::Quit, .reason = "quit" };
 }
 
+// ================================================================================================
 // All device/scene resources are scoped to this invocation. The caller
 // holds the native-surface lease, including during exception unwinding.
 [[nodiscard]]
@@ -238,7 +246,9 @@ SurfaceResult render_surface(Session &session, bool &made_progress)
     cb::vulkan::LogicalDevice const device { physical_device };
     log_api_version("Device", device.api_version());
 
-    SceneRenderer renderer { device };
+    cb::vulkan::MemoryAllocator const allocator { device };
+
+    SceneRenderer renderer { device, allocator, frames_in_flight };
     FrameSlots frames {
         cb::vulkan::PresentationFrame { device },
         cb::vulkan::PresentationFrame { device },
@@ -397,6 +407,7 @@ SurfaceResult render_surface(Session &session, bool &made_progress)
     }
 }
 
+// ================================================================================================
 [[nodiscard]] SurfaceOutcome run_surface_generation(Session &session)
 {
     // Must outlive render_surface and every resource created in that scope.
@@ -452,6 +463,7 @@ SurfaceResult render_surface(Session &session, bool &made_progress)
 
 } // namespace
 
+// ================================================================================================
 void run_presentation(WindowLifecycle &lifecycle,
                       cb::vulkan::RequestedExtensions const &required_extensions,
                       cb::vulkan::Instance const &instance,

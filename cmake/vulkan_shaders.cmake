@@ -26,6 +26,8 @@ if(BUILD_TESTING AND CB_ENABLE_VULKAN_INTEGRATION_TESTS)
         "02depth_test.frag"
         "03procedural_mesh.vert"
         "03procedural_mesh.frag"
+        "04scene.vert"
+        "04scene.frag"
     )
 endif()
 

@@ -12,6 +12,7 @@ set(sandbox_sources
     "src/WindowLifecycle.cpp"
     "src/MeshData.cpp"
     "src/GPUMesh.cpp"
+    "src/SceneBindings.cpp"
 )
 
 if(ANDROID)
@@ -19,7 +20,7 @@ if(ANDROID)
         cylinderbank_sandbox
         SHARED
             ${sandbox_sources}
-            src/AndroidSurface.cpp
+            "src/AndroidSurface.cpp"
     )
 
     set_target_properties(
